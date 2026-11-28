@@ -282,7 +282,7 @@ Group Varint (Varint-GB) encodes four integers together. The first byte contains
 
 ## Benchmark Setup
 
-All of these benchmarks run on my M1 Pro MacBook with Go 1.25.5 (`-count=3 -benchtime=250ms`), and the numbers below are the means across those three runs. Each benchmark processes 10,000 integers at a time and reuses buffers small enough to stay in CPU cache.
+All of these benchmarks run on my M1 Pro MacBook with Go 1.27.4 (`-count=3 -benchtime=250ms`), and the numbers below are the means across those three runs. Each benchmark processes 10,000 integers at a time and reuses buffers small enough to stay in CPU cache.
 
 My hand-rolled decoders also cheat a bit. They assume the input is valid and the output slice is already large enough, so they skip the bounds and error checks that `encoding/binary` and `protowire` have to run on every call.
 
@@ -507,22 +507,22 @@ There's also not much point in using a varint for something like a random 64-bit
 {
   "type": "bar",
   "data": {
-    "labels": ["Fixed64 Unsafe", "Fixed64", "OmniBuf", "QUIC", "MsgPack", "Prefix-9 (fast1B)", "LEB128 (fast1B)", "Prefix-9", "LEB128 (protowire)", "LEB128 (stdlib)"],
+    "labels": ["Fixed64 Unsafe", "Fixed64", "OmniBuf", "MsgPack", "LEB128 (fast1B)", "QUIC", "Prefix-9 (fast1B)", "Prefix-9", "LEB128 (stdlib)", "LEB128 (protowire)"],
     "datasets": [
       {
         "label": "ns/op",
-        "data": [954, 7410, 8560, 12557, 13662, 14117, 18691, 28690, 37062, 40458],
+        "data": [927, 7501, 9465, 10365, 10582, 12537, 15960, 28824, 33448, 40911],
         "backgroundColor": [
           "rgba(192, 132, 252, 0.95)",
           "rgba(168, 85, 247, 0.55)",
           "rgba(45, 212, 191, 0.85)",
-          "rgba(56, 189, 248, 0.85)",
           "rgba(251, 191, 36, 0.85)",
-          "rgba(148, 163, 184, 0.95)",
           "rgba(255, 107, 74, 0.85)",
+          "rgba(56, 189, 248, 0.85)",
+          "rgba(148, 163, 184, 0.95)",
           "rgba(148, 163, 184, 0.55)",
-          "rgba(255, 107, 74, 0.6)",
-          "rgba(255, 107, 74, 0.35)"
+          "rgba(255, 107, 74, 0.35)",
+          "rgba(255, 107, 74, 0.6)"
         ],
         "borderWidth": 0
       }
@@ -544,17 +544,17 @@ There's also not much point in using a varint for something like a random 64-bit
 {
   "type": "bar",
   "data": {
-    "labels": ["Fixed64 Unsafe", "Prefix-9 (fast1B)", "MsgPack", "OmniBuf", "LEB128 (fast1B)", "Fixed64", "QUIC", "LEB128 (stdlib)", "LEB128 (protowire)", "Prefix-9"],
+    "labels": ["Fixed64 Unsafe", "MsgPack", "OmniBuf", "LEB128 (fast1B)", "Prefix-9 (fast1B)", "Fixed64", "QUIC", "LEB128 (stdlib)", "LEB128 (protowire)", "Prefix-9"],
     "datasets": [
       {
         "label": "ns/op",
-        "data": [974, 6336, 6389, 6466, 6470, 7753, 8087, 15901, 22082, 29115],
+        "data": [920, 6264, 6305, 6335, 6340, 7459, 8456, 13359, 20969, 28638],
         "backgroundColor": [
           "rgba(192, 132, 252, 0.95)",
-          "rgba(148, 163, 184, 0.95)",
           "rgba(251, 191, 36, 0.85)",
           "rgba(45, 212, 191, 0.85)",
           "rgba(255, 107, 74, 0.85)",
+          "rgba(148, 163, 184, 0.95)",
           "rgba(168, 85, 247, 0.55)",
           "rgba(56, 189, 248, 0.85)",
           "rgba(255, 107, 74, 0.35)",
@@ -581,17 +581,17 @@ There's also not much point in using a varint for something like a random 64-bit
 {
   "type": "bar",
   "data": {
-    "labels": ["Fixed64 Unsafe", "Fixed64", "QUIC", "MsgPack", "OmniBuf", "Prefix-9 (fast1B)", "Prefix-9", "LEB128 (protowire)", "LEB128 (fast1B)", "LEB128 (stdlib)"],
+    "labels": ["Fixed64 Unsafe", "Fixed64", "QUIC", "OmniBuf", "MsgPack", "Prefix-9 (fast1B)", "Prefix-9", "LEB128 (protowire)", "LEB128 (fast1B)", "LEB128 (stdlib)"],
     "datasets": [
       {
         "label": "ns/op",
-        "data": [992, 7547, 11275, 15851, 16490, 29864, 30033, 31976, 34520, 54440],
+        "data": [947, 7428, 9444, 15651, 15712, 28143, 28552, 29969, 32862, 43897],
         "backgroundColor": [
           "rgba(192, 132, 252, 0.95)",
           "rgba(168, 85, 247, 0.55)",
           "rgba(56, 189, 248, 0.85)",
-          "rgba(251, 191, 36, 0.85)",
           "rgba(45, 212, 191, 0.85)",
+          "rgba(251, 191, 36, 0.85)",
           "rgba(148, 163, 184, 0.95)",
           "rgba(148, 163, 184, 0.55)",
           "rgba(255, 107, 74, 0.6)",
@@ -618,15 +618,15 @@ There's also not much point in using a varint for something like a random 64-bit
 {
   "type": "bar",
   "data": {
-    "labels": ["Fixed64 Unsafe", "Fixed64", "Prefix-9", "Prefix-9 (fast1B)", "MsgPack", "OmniBuf", "LEB128 (protowire)", "LEB128 (fast1B)", "LEB128 (stdlib)"],
+    "labels": ["Fixed64 Unsafe", "Prefix-9", "Fixed64", "Prefix-9 (fast1B)", "MsgPack", "OmniBuf", "LEB128 (protowire)", "LEB128 (fast1B)", "LEB128 (stdlib)"],
     "datasets": [
       {
         "label": "ns/op",
-        "data": [956, 7424, 9955, 10608, 15612, 15647, 67850, 79632, 105586],
+        "data": [932, 7187, 8139, 8288, 15629, 15729, 65361, 79249, 98850],
         "backgroundColor": [
           "rgba(192, 132, 252, 0.95)",
-          "rgba(168, 85, 247, 0.55)",
           "rgba(148, 163, 184, 0.55)",
+          "rgba(168, 85, 247, 0.55)",
           "rgba(148, 163, 184, 0.95)",
           "rgba(251, 191, 36, 0.85)",
           "rgba(45, 212, 191, 0.85)",
@@ -654,19 +654,19 @@ There's also not much point in using a varint for something like a random 64-bit
 {
   "type": "bar",
   "data": {
-    "labels": ["Fixed64 Unsafe", "Fixed64", "OmniBuf", "QUIC", "Prefix-9 (fast1B)", "Prefix-9", "MsgPack", "LEB128 (fast1B)", "LEB128 (protowire)", "LEB128 (stdlib)"],
+    "labels": ["Fixed64 Unsafe", "Fixed64", "OmniBuf", "MsgPack", "Prefix-9", "Prefix-9 (fast1B)", "QUIC", "LEB128 (fast1B)", "LEB128 (protowire)", "LEB128 (stdlib)"],
     "datasets": [
       {
         "label": "ns/op",
-        "data": [929, 7456, 18940, 20417, 27659, 28701, 39606, 50911, 60640, 71539],
+        "data": [925, 7491, 21589, 25216, 29969, 30635, 34263, 36932, 60815, 63278],
         "backgroundColor": [
           "rgba(192, 132, 252, 0.95)",
           "rgba(168, 85, 247, 0.55)",
           "rgba(45, 212, 191, 0.85)",
-          "rgba(56, 189, 248, 0.85)",
-          "rgba(148, 163, 184, 0.95)",
-          "rgba(148, 163, 184, 0.55)",
           "rgba(251, 191, 36, 0.85)",
+          "rgba(148, 163, 184, 0.55)",
+          "rgba(148, 163, 184, 0.95)",
+          "rgba(56, 189, 248, 0.85)",
           "rgba(255, 107, 74, 0.85)",
           "rgba(255, 107, 74, 0.6)",
           "rgba(255, 107, 74, 0.35)"
@@ -691,11 +691,11 @@ There's also not much point in using a varint for something like a random 64-bit
 {
   "type": "bar",
   "data": {
-    "labels": ["Fixed64 Unsafe", "Fixed64", "QUIC", "OmniBuf", "MsgPack", "LEB128 (fast1B)", "Prefix-9 (fast1B)", "LEB128 (protowire)", "Prefix-9", "LEB128 (stdlib)"],
+    "labels": ["Fixed64 Unsafe", "Fixed64", "QUIC", "OmniBuf", "MsgPack", "LEB128 (fast1B)", "Prefix-9 (fast1B)", "LEB128 (protowire)", "LEB128 (stdlib)", "Prefix-9"],
     "datasets": [
       {
         "label": "ns/op",
-        "data": [983, 7698, 10070, 10695, 11801, 19431, 23217, 25660, 28708, 33553],
+        "data": [916, 7511, 9704, 10706, 11946, 18881, 22789, 25045, 26983, 28673],
         "backgroundColor": [
           "rgba(192, 132, 252, 0.95)",
           "rgba(168, 85, 247, 0.55)",
@@ -705,8 +705,8 @@ There's also not much point in using a varint for something like a random 64-bit
           "rgba(255, 107, 74, 0.85)",
           "rgba(148, 163, 184, 0.95)",
           "rgba(255, 107, 74, 0.6)",
-          "rgba(148, 163, 184, 0.55)",
-          "rgba(255, 107, 74, 0.35)"
+          "rgba(255, 107, 74, 0.35)",
+          "rgba(148, 163, 184, 0.55)"
         ],
         "borderWidth": 0
       }
@@ -730,22 +730,22 @@ There's also not much point in using a varint for something like a random 64-bit
 
 | Codec | Small | Large | FullWidth | Skewed | Skewed (ns/int) | MixedRandom | MixedSorted |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Fixed64 Unsafe** | **974** | **992** | **956** | **954** | **0.10** | **929** | **983** |
-| **Fixed64** | 7,753 | 7,547 | 7,424 | 7,410 | 0.74 | 7,456 | 7,698 |
-| **OmniBuf** | 6,466 | 16,490 | 15,647 | 8,560 | 0.86 | 18,940 | 10,695 |
-| **QUIC** | 8,087 | 11,275 | N/A | 12,557 | 1.26 | 20,417 | 10,070 |
-| **MsgPack** | 6,389 | 15,851 | 15,612 | 13,662 | 1.37 | 39,606 | 11,801 |
-| **Prefix-9 (fast1B)** | 6,336 | 29,864 | 10,608 | 14,117 | 1.41 | 27,659 | 23,217 |
-| **LEB128 (fast1B)** | 6,470 | 34,520 | 79,632 | 18,691 | 1.87 | 50,911 | 19,431 |
-| **Prefix-9** | 29,115 | 30,033 | 9,955 | 28,690 | 2.87 | 28,701 | 28,708 |
-| **LEB128 (protowire)** | 22,082 | 31,976 | 67,850 | 37,062 | 3.71 | 60,640 | 25,660 |
-| **LEB128 (stdlib)** | 15,901 | 54,440 | 105,586 | 40,458 | 4.05 | 71,539 | 33,553 |
+| **Fixed64 Unsafe** | **920** | **947** | **932** | **927** | **0.09** | **925** | **916** |
+| **Fixed64** | 7,459 | 7,428 | 8,139 | 7,501 | 0.75 | 7,491 | 7,511 |
+| **OmniBuf** | 6,305 | 15,651 | 15,729 | 9,465 | 0.95 | 21,589 | 10,706 |
+| **MsgPack** | 6,264 | 15,712 | 15,629 | 10,365 | 1.04 | 25,216 | 11,946 |
+| **LEB128 (fast1B)** | 6,335 | 32,862 | 79,249 | 10,582 | 1.06 | 36,932 | 18,881 |
+| **QUIC** | 8,456 | 9,444 | N/A | 12,537 | 1.25 | 34,263 | 9,704 |
+| **Prefix-9 (fast1B)** | 6,340 | 28,143 | 8,288 | 15,960 | 1.60 | 30,635 | 22,789 |
+| **Prefix-9** | 28,638 | 28,552 | 7,187 | 28,824 | 2.88 | 29,969 | 28,673 |
+| **LEB128 (stdlib)** | 13,359 | 43,897 | 98,850 | 33,448 | 3.34 | 63,278 | 26,983 |
+| **LEB128 (protowire)** | 20,969 | 29,969 | 65,361 | 40,911 | 4.09 | 60,815 | 25,045 |
 
 </details>
 
-On `Small`, every hand-rolled decoder with a 1-byte fast path takes around 6.4 µs: Prefix-9 (fast1B), MsgPack, OmniBuf, and LEB128 (fast1B). Neither library implementation matches the hand-rolled fast path on `Small`; function-call overhead and input validation are likely contributors. On `FullWidth`, protowire's unrolling beats both other LEB128 decoders, but it is still over 4x slower than OmniBuf and nearly 7x slower than Prefix-9. Prefix-9 has an advantage here because it checks for the 9-byte escape first, while OmniBuf has to check the other three widths before reaching that case.
+On `Small`, every hand-rolled decoder with a 1-byte fast path takes around 6.3 µs: MsgPack, OmniBuf, LEB128 (fast1B), and Prefix-9 (fast1B). Neither library implementation matches the hand-rolled fast path on `Small`; function-call overhead and input validation are likely contributors. On `FullWidth`, protowire's unrolling beats both other LEB128 decoders, but it is still over 4x slower than OmniBuf and about 9x slower than Prefix-9. Prefix-9 has an advantage here because it checks for the 9-byte escape first, while OmniBuf has to check the other three widths before reaching that case.
 
-I should point out the scale of these numbers. The difference between OmniBuf and my LEB128 (fast1B) decoder on `Skewed` works out to about one nanosecond per integer. If your Protobuf message has five integer fields, you probably have more important things to optimize.
+I should point out the scale of these numbers. The difference between OmniBuf and LEB128 (protowire) on `Skewed` works out to about three nanoseconds per integer. If your Protobuf message has five integer fields, you probably have more important things to optimize.
 
 ## Encode Speed
 
@@ -755,19 +755,19 @@ I should point out the scale of these numbers. The difference between OmniBuf an
 {
   "type": "bar",
   "data": {
-    "labels": ["Fixed64 Unsafe", "Fixed64", "Prefix-9", "QUIC", "OmniBuf", "MsgPack", "LEB128 (fast1B)", "LEB128 (stdlib)", "LEB128 (protowire)"],
+    "labels": ["Fixed64 Unsafe", "Fixed64", "OmniBuf", "QUIC", "LEB128 (fast1B)", "Prefix-9", "MsgPack", "LEB128 (stdlib)", "LEB128 (protowire)"],
     "datasets": [
       {
         "label": "ns/op",
-        "data": [939, 3946, 15241, 17137, 17479, 21493, 21993, 26113, 39831],
+        "data": [1046, 4283, 14595, 18125, 18478, 18867, 21087, 27225, 41712],
         "backgroundColor": [
           "rgba(192, 132, 252, 0.95)",
           "rgba(168, 85, 247, 0.55)",
-          "rgba(148, 163, 184, 0.85)",
-          "rgba(56, 189, 248, 0.85)",
           "rgba(45, 212, 191, 0.85)",
-          "rgba(251, 191, 36, 0.85)",
+          "rgba(56, 189, 248, 0.85)",
           "rgba(255, 107, 74, 0.85)",
+          "rgba(148, 163, 184, 0.85)",
+          "rgba(251, 191, 36, 0.85)",
           "rgba(255, 107, 74, 0.35)",
           "rgba(255, 107, 74, 0.6)"
         ],
@@ -791,19 +791,19 @@ I should point out the scale of these numbers. The difference between OmniBuf an
 {
   "type": "bar",
   "data": {
-    "labels": ["Fixed64 Unsafe", "Fixed64", "MsgPack", "LEB128 (fast1B)", "Prefix-9", "QUIC", "OmniBuf", "LEB128 (stdlib)", "LEB128 (protowire)"],
+    "labels": ["Fixed64 Unsafe", "Fixed64", "QUIC", "OmniBuf", "LEB128 (fast1B)", "MsgPack", "Prefix-9", "LEB128 (stdlib)", "LEB128 (protowire)"],
     "datasets": [
       {
         "label": "ns/op",
-        "data": [928, 3924, 6316, 6320, 6400, 6503, 6539, 9479, 20480],
+        "data": [1027, 3977, 6322, 6398, 6409, 6445, 6547, 9539, 20725],
         "backgroundColor": [
           "rgba(192, 132, 252, 0.95)",
           "rgba(168, 85, 247, 0.55)",
-          "rgba(251, 191, 36, 0.85)",
-          "rgba(255, 107, 74, 0.85)",
-          "rgba(148, 163, 184, 0.85)",
           "rgba(56, 189, 248, 0.85)",
           "rgba(45, 212, 191, 0.85)",
+          "rgba(255, 107, 74, 0.85)",
+          "rgba(251, 191, 36, 0.85)",
+          "rgba(148, 163, 184, 0.85)",
           "rgba(255, 107, 74, 0.35)",
           "rgba(255, 107, 74, 0.6)"
         ],
@@ -827,21 +827,21 @@ I should point out the scale of these numbers. The difference between OmniBuf an
 {
   "type": "bar",
   "data": {
-    "labels": ["Fixed64 Unsafe", "Fixed64", "QUIC", "OmniBuf", "MsgPack", "Prefix-9", "LEB128 (stdlib)", "LEB128 (protowire)", "LEB128 (fast1B)"],
+    "labels": ["Fixed64 Unsafe", "Fixed64", "QUIC", "OmniBuf", "Prefix-9", "MsgPack", "LEB128 (stdlib)", "LEB128 (fast1B)", "LEB128 (protowire)"],
     "datasets": [
       {
         "label": "ns/op",
-        "data": [937, 3924, 15623, 18967, 21878, 21934, 31494, 34597, 34668],
+        "data": [955, 4364, 15646, 18769, 21861, 24618, 31650, 34969, 37996],
         "backgroundColor": [
           "rgba(192, 132, 252, 0.95)",
           "rgba(168, 85, 247, 0.55)",
           "rgba(56, 189, 248, 0.85)",
           "rgba(45, 212, 191, 0.85)",
-          "rgba(251, 191, 36, 0.85)",
           "rgba(148, 163, 184, 0.85)",
+          "rgba(251, 191, 36, 0.85)",
           "rgba(255, 107, 74, 0.35)",
-          "rgba(255, 107, 74, 0.6)",
-          "rgba(255, 107, 74, 0.85)"
+          "rgba(255, 107, 74, 0.85)",
+          "rgba(255, 107, 74, 0.6)"
         ],
         "borderWidth": 0
       }
@@ -867,7 +867,7 @@ I should point out the scale of these numbers. The difference between OmniBuf an
     "datasets": [
       {
         "label": "ns/op",
-        "data": [944, 4054, 18748, 23736, 34579, 68311, 73782, 76063],
+        "data": [1048, 3956, 18763, 21876, 34569, 70750, 74935, 77876],
         "backgroundColor": [
           "rgba(192, 132, 252, 0.95)",
           "rgba(168, 85, 247, 0.55)",
@@ -898,20 +898,20 @@ I should point out the scale of these numbers. The difference between OmniBuf an
 {
   "type": "bar",
   "data": {
-    "labels": ["Fixed64 Unsafe", "Fixed64", "Prefix-9", "OmniBuf", "QUIC", "LEB128 (fast1B)", "MsgPack", "LEB128 (stdlib)", "LEB128 (protowire)"],
+    "labels": ["Fixed64 Unsafe", "Fixed64", "QUIC", "OmniBuf", "Prefix-9", "LEB128 (fast1B)", "LEB128 (stdlib)", "MsgPack", "LEB128 (protowire)"],
     "datasets": [
       {
         "label": "ns/op",
-        "data": [970, 4320, 33720, 34309, 34977, 45089, 47485, 50517, 55254],
+        "data": [918, 3932, 30974, 32179, 43931, 46156, 51982, 51984, 69636],
         "backgroundColor": [
           "rgba(192, 132, 252, 0.95)",
           "rgba(168, 85, 247, 0.55)",
-          "rgba(148, 163, 184, 0.85)",
-          "rgba(45, 212, 191, 0.85)",
           "rgba(56, 189, 248, 0.85)",
+          "rgba(45, 212, 191, 0.85)",
+          "rgba(148, 163, 184, 0.85)",
           "rgba(255, 107, 74, 0.85)",
-          "rgba(251, 191, 36, 0.85)",
           "rgba(255, 107, 74, 0.35)",
+          "rgba(251, 191, 36, 0.85)",
           "rgba(255, 107, 74, 0.6)"
         ],
         "borderWidth": 0
@@ -934,16 +934,16 @@ I should point out the scale of these numbers. The difference between OmniBuf an
 {
   "type": "bar",
   "data": {
-    "labels": ["Fixed64 Unsafe", "Fixed64", "OmniBuf", "QUIC", "Prefix-9", "MsgPack", "LEB128 (stdlib)", "LEB128 (fast1B)", "LEB128 (protowire)"],
+    "labels": ["Fixed64 Unsafe", "Fixed64", "QUIC", "OmniBuf", "Prefix-9", "MsgPack", "LEB128 (stdlib)", "LEB128 (fast1B)", "LEB128 (protowire)"],
     "datasets": [
       {
         "label": "ns/op",
-        "data": [1008, 4192, 12100, 12533, 13540, 16082, 19714, 21482, 25525],
+        "data": [955, 3994, 11890, 11990, 13591, 16327, 19750, 21560, 27502],
         "backgroundColor": [
           "rgba(192, 132, 252, 0.95)",
           "rgba(168, 85, 247, 0.55)",
-          "rgba(45, 212, 191, 0.85)",
           "rgba(56, 189, 248, 0.85)",
+          "rgba(45, 212, 191, 0.85)",
           "rgba(148, 163, 184, 0.85)",
           "rgba(251, 191, 36, 0.85)",
           "rgba(255, 107, 74, 0.35)",
@@ -972,15 +972,15 @@ I should point out the scale of these numbers. The difference between OmniBuf an
 
 | Codec | Small | Large | FullWidth | Skewed | MixedRandom | MixedSorted |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Fixed64 Unsafe** | **928** | **937** | **944** | **939** | **970** | **1,008** |
-| **Fixed64** | 3,924 | 3,924 | 4,054 | 3,946 | 4,320 | 4,192 |
-| **OmniBuf** | 6,539 | 18,967 | 18,748 | 17,479 | 34,309 | 12,100 |
-| **QUIC** | 6,503 | 15,623 | N/A | 17,137 | 34,977 | 12,533 |
-| **Prefix-9** | 6,400 | 21,934 | 34,579 | 15,241 | 33,720 | 13,540 |
-| **MsgPack** | 6,316 | 21,878 | 23,736 | 21,493 | 47,485 | 16,082 |
-| **LEB128 (fast1B)** | 6,320 | 34,668 | 73,782 | 21,993 | 45,089 | 21,482 |
-| **LEB128 (stdlib)** | 9,479 | 31,494 | 68,311 | 26,113 | 50,517 | 19,714 |
-| **LEB128 (protowire)** | 20,480 | 34,597 | 76,063 | 39,831 | 55,254 | 25,525 |
+| **Fixed64 Unsafe** | **1,027** | **955** | **1,048** | **1,046** | **918** | **955** |
+| **Fixed64** | 3,977 | 4,364 | 3,956 | 4,283 | 3,932 | 3,994 |
+| **OmniBuf** | 6,398 | 18,769 | 18,763 | 14,595 | 32,179 | 11,990 |
+| **QUIC** | 6,322 | 15,646 | N/A | 18,125 | 30,974 | 11,890 |
+| **LEB128 (fast1B)** | 6,409 | 34,969 | 74,935 | 18,478 | 46,156 | 21,560 |
+| **Prefix-9** | 6,547 | 21,861 | 34,569 | 18,867 | 43,931 | 13,591 |
+| **MsgPack** | 6,445 | 24,618 | 21,876 | 21,087 | 51,984 | 16,327 |
+| **LEB128 (stdlib)** | 9,539 | 31,650 | 70,750 | 27,225 | 51,982 | 19,750 |
+| **LEB128 (protowire)** | 20,725 | 37,996 | 77,876 | 41,712 | 69,636 | 27,502 |
 
 </details>
 
@@ -998,18 +998,18 @@ Comparing `MixedSorted` against `MixedRandom` gives us a good indication of how 
 {
   "type": "bar",
   "data": {
-    "labels": ["Fixed64 Unsafe", "Fixed64", "OmniBuf", "QUIC", "Prefix-9 (fast1B)", "Prefix-9", "MsgPack", "LEB128 (fast1B)", "LEB128 (protowire)", "LEB128 (stdlib)"],
+    "labels": ["Fixed64 Unsafe", "Fixed64", "OmniBuf", "MsgPack", "Prefix-9", "Prefix-9 (fast1B)", "QUIC", "LEB128 (fast1B)", "LEB128 (protowire)", "LEB128 (stdlib)"],
     "datasets": [
       {
         "label": "Sorted",
-        "data": [983, 7698, 10695, 10070, 23217, 28708, 11801, 19431, 25660, 33553],
+        "data": [916, 7511, 10706, 11946, 28673, 22789, 9704, 18881, 25045, 26983],
         "backgroundColor": "rgba(45, 212, 191, 0.85)",
         "barPercentage": 0.85,
         "categoryPercentage": 0.75
       },
       {
         "label": "Shuffled",
-        "data": [929, 7456, 18940, 20417, 27659, 28701, 39606, 50911, 60640, 71539],
+        "data": [925, 7491, 21589, 25216, 29969, 30635, 34263, 36932, 60815, 63278],
         "backgroundColor": "rgba(255, 107, 74, 0.85)",
         "barPercentage": 0.85,
         "categoryPercentage": 0.75
@@ -1028,11 +1028,11 @@ Comparing `MixedSorted` against `MixedRandom` gives us a good indication of how 
 }
 {{< /chart >}}
 
-MessagePack is the most affected by shuffling (3.4x slower), followed by the LEB128 implementations (2.1x to 2.6x). QUIC and OmniBuf take roughly twice as long. Prefix-9 (fast1B) only slows down by 19%, while the original Prefix-9 and both Fixed64 implementations are largely unaffected.
+QUIC is the most affected by shuffling (3.5x slower), followed by the LEB128 implementations (2.0x to 2.4x). MessagePack and OmniBuf take roughly twice as long. Prefix-9 (fast1B) slows down by 34%, while the original Prefix-9 and both Fixed64 implementations are largely unaffected.
 
 ### Why Branchless Decoding Was Slower
 
-Prefix-9 stayed around 29 µs whether the input was sorted or shuffled. Even on `MixedRandom`, though, it still lost to OmniBuf. And on `FullWidth`, where nearly every integer skips the branchless path and takes the 9-byte escape, it suddenly ran almost three times as fast.
+Prefix-9 stayed around 29 µs whether the input was sorted or shuffled. Even on `MixedRandom`, though, it still lost to OmniBuf. And on `FullWidth`, where nearly every integer skips the branchless path and takes the 9-byte escape, it suddenly ran about four times as fast.
 
 So what happened here? I expected the branchless version to do much better on `MixedRandom`.
 
@@ -1048,7 +1048,7 @@ Adding a 1-byte fast path to Prefix-9 fixed most of that on `Small` and cut `Ske
 
 For all this effort trying to encode integers efficiently, it's worth looking at what happens when we don't do any of it.
 
-With a bit of `unsafe` Go code, we can copy all 80 KB of `Fixed64` data in around a microsecond. That's more than 50 times as fast as my `LEB128 (fast1B)` decoder on `MixedRandom`. Even with safe Go, the fixed-width implementation wins five of the six decode benchmarks against the varint implementations and all of the encode benchmarks.
+With a bit of `unsafe` Go code, we can copy all 80 KB of `Fixed64` data in around a microsecond. That's about 40 times as fast as my `LEB128 (fast1B)` decoder on `MixedRandom` (and over 65 times as fast as `protowire`). Even with safe Go, the fixed-width implementation wins four of the six decode benchmarks against the varint implementations and all of the encode benchmarks.
 
 There's another advantage that none of the benchmarks capture. If I want the 500th integer in an array of `uint64` values, I know exactly where it is. With any of these varint formats, I'd need to scan through the preceding integers or maintain some sort of index.
 
@@ -1080,14 +1080,14 @@ It doesn't work out quite so well on `Skewed`. We're still sending about 43% mor
     "datasets": [
       {
         "label": "Encode + zstd",
-        "data": [42888, 154255, 392237],
+        "data": [46715, 149725, 387509],
         "backgroundColor": "rgba(255, 107, 74, 0.85)",
         "barPercentage": 0.85,
         "categoryPercentage": 0.72
       },
       {
         "label": "zstd + Decode",
-        "data": [39326, 12883, 102567],
+        "data": [42100, 14800, 101280],
         "backgroundColor": "rgba(45, 212, 191, 0.85)",
         "barPercentage": 0.85,
         "categoryPercentage": 0.72

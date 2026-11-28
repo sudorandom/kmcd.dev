@@ -1,6 +1,6 @@
 module varintbench
 
-go 1.25.5
+go 1.27.4
 
 require (
 	github.com/klauspost/compress v1.19.2
