@@ -5,11 +5,13 @@ run:
 build:
   ./ensure-build-server.sh
   hugo --gc --minify --cleanDestinationDir --baseURL "https://kmcd.dev/" --destination=live
+  go run ./cmd/devto-publish -all -asset-dir=live/devto
   npx -y pagefind --site live
 
 build-future:
   ./ensure-build-server.sh
   hugo --gc --minify --cleanDestinationDir --baseURL "https://shhh.kmcd.dev/" --buildFuture  --buildDrafts --destination=future
+  go run ./cmd/devto-publish -all -include-future -asset-dir=future/devto -base-url=https://shhh.kmcd.dev
   npx -y pagefind --site future
 
 # Usage: just new-post "My Post Title" [date]
@@ -94,3 +96,18 @@ cover-debug path:
 # Usage: just mov-to-webp video.mov animated.webp
 mov-to-webp input output width="500" fps="15" quality="100":
     ffmpeg -i {{input}} -vcodec libwebp -filter:v "fps={{fps}},scale={{width}}:-1" -lossless 0 -compression_level 4 -q:v {{quality}} -loop 0 {{output}}
+
+# Prepare a post for dev.to (renders SVG/chart PNGs into live/devto/<slug>/ and previews metadata)
+# Usage: just devto-prep content/posts/2026/omnibuf
+devto-prep path:
+    go run ./cmd/devto-publish {{path}}
+
+# Create or update a draft on dev.to (loads DEVTO_API_KEY from .env; assets deployed via `just build`)
+# Usage: just devto-draft content/posts/2026/omnibuf
+devto-draft path:
+    go run ./cmd/devto-publish -push -skip-render {{path}}
+
+# Publish a post live on dev.to (loads DEVTO_API_KEY from .env; assets deployed via `just build`)
+# Usage: just devto-publish content/posts/2026/omnibuf
+devto-publish path:
+    go run ./cmd/devto-publish -push -live -skip-render {{path}}

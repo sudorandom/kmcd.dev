@@ -13,6 +13,8 @@ resources/_gen
 .vscode
 
 env
+.env
+.env.*
 
 assets/mastodon
 data/mastodon

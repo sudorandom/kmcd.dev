@@ -9,7 +9,7 @@ cover: "cover.svg"
 images: ["/posts/omnibuf/cover.svg"]
 slug: "omnibuf"
 type: "posts"
-devtoSkip: true
+devtoSkip: false
 canonical_url: https://kmcd.dev/posts/omnibuf/
 ---
 
