@@ -1103,9 +1103,384 @@ function initStickyHeader() {
   update();
 }
 
+function initLogoStampEasterEgg() {
+  const header = document.querySelector("header.site-header");
+  const brand = header?.querySelector(".site-brand");
+  const stamp = brand?.querySelector(".riso-logo-stamp");
+  if (!header || !brand || !stamp) return;
+
+  const FALL_THRESHOLD = 13;
+  const PEEK_THRESHOLD = 8;
+  const REST_ANGLE = -1.5;
+  const FLOOR_MARGIN = 10;
+  const WALL_MARGIN = 12;
+
+  const EYES_SVG =
+    '<svg class="site-brand-eyes" viewBox="0 0 26 10" shape-rendering="crispEdges" aria-hidden="true">' +
+    '<g class="eye-lid">' +
+    '<rect x="2" y="1" width="8" height="8" rx="1" fill="#e2f7ff" />' +
+    '<g class="eye-pupil">' +
+    '<rect x="4" y="3" width="4" height="4" fill="#0d1220" />' +
+    '<rect x="5" y="3" width="1" height="1" fill="#67e8f9" />' +
+    "</g></g>" +
+    '<g class="eye-lid">' +
+    '<rect x="16" y="1" width="8" height="8" rx="1" fill="#e2f7ff" />' +
+    '<g class="eye-pupil">' +
+    '<rect x="18" y="3" width="4" height="4" fill="#0d1220" />' +
+    '<rect x="19" y="3" width="1" height="1" fill="#67e8f9" />' +
+    "</g></g></svg>";
+
+  const secrets = [
+    { type: "eyes" },
+    { type: "text", text: "404: logo" },
+    { type: "text", text: "put it back!" },
+    { type: "text", text: "nice job." },
+    { type: "text", text: "don't look" },
+    { type: "text", text: "oops." },
+  ];
+
+  const secretEl = document.createElement("span");
+  secretEl.className = "site-brand-secret";
+  secretEl.setAttribute("aria-hidden", "true");
+  brand.insertBefore(secretEl, stamp);
+
+  let revealIndex = 0;
+  let lastSecretIndex = -1;
+  let secretArmed = false;
+
+  function armSecret() {
+    if (secretArmed) return;
+    secretArmed = true;
+    let idx = 0;
+    if (revealIndex > 0) {
+      do {
+        idx = Math.floor(Math.random() * secrets.length);
+      } while (secrets.length > 1 && idx === lastSecretIndex);
+    }
+    revealIndex += 1;
+    lastSecretIndex = idx;
+    const item = secrets[idx];
+    if (item.type === "eyes") {
+      secretEl.innerHTML = EYES_SVG;
+    } else {
+      secretEl.textContent = item.text;
+    }
+  }
+
+  const looseStages = {
+    6: { origin: "50% 50%", y: 1, angle: -3.2, overshoot: 2.8, swing: 3.5 },
+    7: { origin: "50% 50%", y: 1.5, angle: -4.8, overshoot: 3.8, swing: 4.5 },
+    8: { origin: "12% 18%", y: 1.5, angle: 4.5, overshoot: 11, swing: 4.5 },
+    9: { origin: "12% 18%", y: 1, angle: 13, overshoot: 22, swing: 6.5 },
+    10: { origin: "12% 18%", y: 1, angle: 24, overshoot: 35, swing: 8 },
+    11: { origin: "12% 18%", y: 1, angle: 37, overshoot: 50, swing: 9 },
+    12: { origin: "12% 18%", y: 1, angle: 52, overshoot: 66, swing: 10 },
+  };
+
+  let hoverCount = 0;
+  let state = "attached"; // attached | falling | fallen | reattaching
+  let currentAngle = REST_ANGLE;
+  let currentY = 0;
+  let wobbleAnim = null;
+  let lastTouchTime = 0;
+
+  function prefersReducedMotion() {
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+
+  function getLiveRotationDeg(el, fallbackDeg) {
+    const raw = window.getComputedStyle(el).transform;
+    if (!raw || raw === "none") return fallbackDeg;
+    const match = raw.match(/matrix\(([^)]+)\)/);
+    if (!match) return fallbackDeg;
+    const parts = match[1].split(",").map(Number);
+    if (parts.length < 2 || Number.isNaN(parts[0]) || Number.isNaN(parts[1])) {
+      return fallbackDeg;
+    }
+    return (Math.atan2(parts[1], parts[0]) * 180) / Math.PI;
+  }
+
+  function applyLooseStage(stage) {
+    const prevAngle = getLiveRotationDeg(stamp, currentAngle);
+    const prevY = currentY;
+    if (wobbleAnim) {
+      wobbleAnim.cancel();
+      wobbleAnim = null;
+    }
+
+    if (hoverCount >= PEEK_THRESHOLD) {
+      armSecret();
+      brand.classList.add("is-peeking");
+    }
+
+    stamp.setAttribute("data-loose", String(hoverCount));
+    stamp.style.transformOrigin = stage.origin;
+    stamp.style.transform = `translateY(${stage.y}px) rotate(${stage.angle}deg)`;
+    currentAngle = stage.angle;
+    currentY = stage.y;
+
+    if (!prefersReducedMotion() && typeof stamp.animate === "function") {
+      wobbleAnim = stamp.animate(
+        [
+          { transform: `translateY(${prevY}px) rotate(${prevAngle}deg)` },
+          { transform: `translateY(${stage.y}px) rotate(${stage.overshoot}deg)`, offset: 0.32 },
+          { transform: `translateY(${stage.y}px) rotate(${stage.angle - stage.swing * 0.55}deg)`, offset: 0.58 },
+          { transform: `translateY(${stage.y}px) rotate(${stage.angle + stage.swing * 0.28}deg)`, offset: 0.8 },
+          { transform: `translateY(${stage.y}px) rotate(${stage.angle}deg)` },
+        ],
+        { duration: 540, easing: "cubic-bezier(0.25, 0.8, 0.35, 1)" }
+      );
+      wobbleAnim.onfinish = () => {
+        wobbleAnim = null;
+      };
+    }
+  }
+
+  function dropStamp() {
+    state = "falling";
+
+    const rect = stamp.getBoundingClientRect();
+    const w = stamp.offsetWidth;
+    const h = stamp.offsetHeight;
+    let angle = getLiveRotationDeg(stamp, currentAngle);
+
+    if (wobbleAnim) {
+      wobbleAnim.cancel();
+      wobbleAnim = null;
+    }
+
+    const fallen = document.createElement("button");
+    fallen.type = "button";
+    fallen.className = header.hasAttribute("data-scrolled")
+      ? "riso-logo-stamp-fallen is-scrolled"
+      : "riso-logo-stamp-fallen";
+    fallen.textContent = stamp.textContent;
+    fallen.title = "Click to put kmcd.dev back";
+    fallen.setAttribute("aria-label", "Put kmcd.dev logo back in the header");
+    fallen.style.width = `${w}px`;
+    fallen.style.height = `${h}px`;
+
+    armSecret();
+    brand.classList.remove("is-peeking");
+    brand.classList.add("is-detached");
+    document.body.appendChild(fallen);
+
+    let cx = rect.left + rect.width / 2;
+    let cy = rect.top + rect.height / 2;
+    let vx = 40 + Math.random() * 45;
+    let vy = -45;
+    let vAngle = 150 + Math.random() * 80;
+    let rafId = null;
+    let lastTime = performance.now();
+
+    function getExtents(deg) {
+      const rad = (deg * Math.PI) / 180;
+      const absCos = Math.abs(Math.cos(rad));
+      const absSin = Math.abs(Math.sin(rad));
+      return {
+        halfX: (w / 2) * absCos + (h / 2) * absSin,
+        halfY: (w / 2) * absSin + (h / 2) * absCos,
+      };
+    }
+
+    function renderFallen() {
+      fallen.style.transform = `translate3d(${cx - w / 2}px, ${cy - h / 2}px, 0) rotate(${angle}deg)`;
+    }
+
+    function onResize() {
+      const { halfX, halfY } = getExtents(angle);
+      const minX = halfX + WALL_MARGIN;
+      const maxX = Math.max(minX, window.innerWidth - halfX - WALL_MARGIN);
+      cx = Math.min(maxX, Math.max(minX, cx));
+      const floorY = window.innerHeight - FLOOR_MARGIN - halfY;
+      if (state === "fallen" || cy > floorY) {
+        cy = floorY;
+      }
+      renderFallen();
+    }
+
+    window.addEventListener("resize", onResize, { passive: true });
+
+    function finishReattach() {
+      fallen.remove();
+      stamp.removeAttribute("data-loose");
+      stamp.style.transform = "";
+      stamp.style.transformOrigin = "";
+      brand.classList.remove("is-detached", "is-peeking");
+      hoverCount = 0;
+      secretArmed = false;
+      currentAngle = REST_ANGLE;
+      currentY = 0;
+      state = "attached";
+
+      if (!prefersReducedMotion() && typeof stamp.animate === "function") {
+        stamp.animate(
+          [
+            { transform: "rotate(-2.4deg) scale(1.06)" },
+            { transform: `rotate(${REST_ANGLE}deg) scale(1)` },
+          ],
+          { duration: 180, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+        );
+      }
+    }
+
+    function snapBack() {
+      if (state === "reattaching") return;
+      state = "reattaching";
+
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      window.removeEventListener("resize", onResize);
+      fallen.classList.remove("is-resting");
+
+      if (prefersReducedMotion() || typeof fallen.animate !== "function") {
+        finishReattach();
+        return;
+      }
+
+      const targetRect = brand.getBoundingClientRect();
+      const targetCx = targetRect.left + targetRect.width / 2;
+      const targetCy = targetRect.top + targetRect.height / 2;
+      const scaleX = w > 0 ? targetRect.width / w : 1;
+      const scaleY = h > 0 ? targetRect.height / h : 1;
+      const normStart = ((((angle + 180) % 360) + 360) % 360) - 180;
+
+      const returnAnim = fallen.animate(
+        [
+          {
+            transform: `translate3d(${cx - w / 2}px, ${cy - h / 2}px, 0) rotate(${normStart}deg) scale(1, 1)`,
+          },
+          {
+            transform: `translate3d(${targetCx - w / 2}px, ${targetCy - h / 2}px, 0) rotate(${REST_ANGLE}deg) scale(${scaleX}, ${scaleY})`,
+          },
+        ],
+        { duration: 480, easing: "cubic-bezier(0.34, 1.28, 0.64, 1)", fill: "forwards" }
+      );
+
+      let finished = false;
+      const done = () => {
+        if (finished) return;
+        finished = true;
+        finishReattach();
+      };
+      returnAnim.onfinish = done;
+      returnAnim.oncancel = done;
+    }
+
+    fallen.addEventListener("click", snapBack);
+
+    if (prefersReducedMotion()) {
+      angle = 0;
+      const { halfY } = getExtents(angle);
+      cy = window.innerHeight - FLOOR_MARGIN - halfY;
+      renderFallen();
+      fallen.classList.add("is-resting");
+      state = "fallen";
+      return;
+    }
+
+    renderFallen();
+
+    const gravity = 2600;
+    function step(now) {
+      const dt = Math.min(Math.max((now - lastTime) / 1000, 0.001), 0.05);
+      lastTime = now;
+
+      vy += gravity * dt;
+      cx += vx * dt;
+      cy += vy * dt;
+      angle += vAngle * dt;
+
+      const { halfX, halfY } = getExtents(angle);
+      const minX = halfX + WALL_MARGIN;
+      const maxX = Math.max(minX, window.innerWidth - halfX - WALL_MARGIN);
+      if (cx < minX) {
+        cx = minX;
+        vx = Math.abs(vx) * 0.5;
+      } else if (cx > maxX) {
+        cx = maxX;
+        vx = -Math.abs(vx) * 0.5;
+      }
+
+      const floorY = window.innerHeight - FLOOR_MARGIN;
+      let onFloor = false;
+      let nearestFlat = 0;
+      let angleDiff = 0;
+
+      if (cy + halfY >= floorY) {
+        cy = floorY - halfY;
+        onFloor = true;
+        nearestFlat = Math.round(angle / 180) * 180;
+        angleDiff = nearestFlat - angle;
+
+        if (vy > 110) {
+          vy = -vy * 0.38;
+          vx *= 0.72;
+          vAngle = vAngle * 0.48 + angleDiff * 3.2;
+        } else {
+          vy = 0;
+          vx *= Math.pow(0.06, dt);
+          vAngle += angleDiff * 42 * dt;
+          vAngle *= Math.pow(0.002, dt);
+        }
+      }
+
+      if (
+        onFloor &&
+        Math.abs(vy) < 1 &&
+        Math.abs(vx) < 4 &&
+        Math.abs(vAngle) < 6 &&
+        Math.abs(angleDiff) < 0.8
+      ) {
+        angle = nearestFlat;
+        const finalExtents = getExtents(angle);
+        cy = floorY - finalExtents.halfY;
+        renderFallen();
+        fallen.classList.add("is-resting");
+        state = "fallen";
+        rafId = null;
+        return;
+      }
+
+      renderFallen();
+      rafId = window.requestAnimationFrame(step);
+    }
+
+    rafId = window.requestAnimationFrame(step);
+  }
+
+  brand.addEventListener(
+    "touchstart",
+    () => {
+      lastTouchTime = Date.now();
+    },
+    { passive: true }
+  );
+
+  brand.addEventListener("mouseenter", () => {
+    if (state !== "attached") return;
+    if (Date.now() - lastTouchTime < 800) return;
+
+    hoverCount += 1;
+
+    if (hoverCount >= FALL_THRESHOLD) {
+      dropStamp();
+      return;
+    }
+
+    const stage = looseStages[hoverCount];
+    if (stage) {
+      applyLooseStage(stage);
+    }
+  });
+}
+
 function initAll() {
   initSocialDropdown();
   initStickyHeader();
+  initLogoStampEasterEgg();
   initImageFadeIn();
   initArchiveTags();
   initThemeAndPaletteControls();

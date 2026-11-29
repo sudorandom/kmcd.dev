@@ -328,6 +328,7 @@ body.is-home header.site-header[data-scrolled] .header-inner {
 }
 
 .site-brand {
+  position: relative;
   display: inline-flex;
   align-items: center;
   text-decoration: none;
@@ -338,6 +339,8 @@ body.is-home header.site-header[data-scrolled] .header-inner {
   letter-spacing: -0.03em;
 
   .riso-logo-stamp {
+    position: relative;
+    z-index: 1;
     padding: 7px 14px;
     background: #6d28d9;
     color: #f0f6ff;
@@ -361,14 +364,111 @@ body.is-home header.site-header[data-scrolled] .header-inner {
       box-shadow var(--header-motion);
   }
 
-  &:hover .riso-logo-stamp {
+  &:hover .riso-logo-stamp:not([data-loose]) {
     transform: rotate(1deg) scale(1.03);
+  }
+
+  .site-brand-secret {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 8px;
+    border-radius: 10px;
+    border: 2px dashed color-mix(in srgb, var(--ink-border) 60%, transparent);
+    background-color: #0d1220;
+    background-image:
+      radial-gradient(circle at 8px 8px, rgba(255, 255, 255, 0.24) 1.5px, transparent 1.8px),
+      radial-gradient(circle at calc(100% - 8px) calc(100% - 8px), rgba(255, 255, 255, 0.16) 1.5px, transparent 1.8px);
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.55);
+    color: #67e8f9;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    white-space: nowrap;
+    transform: rotate(-1.5deg);
+    opacity: 0;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: opacity 0.16s ease, border-radius var(--header-motion), font-size var(--header-motion);
+  }
+
+  .site-brand-eyes {
+    display: block;
+    width: 34px;
+    height: 14px;
+    overflow: visible;
+
+    .eye-lid {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: brand-eyes-blink 4.2s infinite;
+    }
+
+    .eye-pupil {
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translate(1px, 0.5px);
+    }
+  }
+
+  &.is-peeking .site-brand-secret,
+  &.is-detached .site-brand-secret {
+    opacity: 1;
+  }
+
+  &.is-detached {
+    .riso-logo-stamp {
+      visibility: hidden;
+    }
+
+    .site-brand-eyes .eye-pupil {
+      transform: translate(0px, 2px);
+      animation: brand-eyes-look 6.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
   }
 
   svg {
     stroke: var(--accent-primary);
     width: 22px;
     height: 22px;
+  }
+
+  svg.site-brand-eyes {
+    stroke: none;
+    width: 34px;
+    height: 14px;
+  }
+}
+
+@keyframes brand-eyes-blink {
+  0%, 92%, 100% {
+    transform: scaleY(1);
+  }
+  95%, 97% {
+    transform: scaleY(0.12);
+  }
+}
+
+@keyframes brand-eyes-look {
+  0%, 18% {
+    transform: translate(0px, 2px);
+  }
+  21%, 31% {
+    transform: translate(-2px, 0px);
+  }
+  34%, 44% {
+    transform: translate(2px, 0px);
+  }
+  47%, 54% {
+    transform: translate(-2px, 0px);
+  }
+  58%, 100% {
+    transform: translate(0px, 2px);
   }
 }
 
@@ -379,6 +479,23 @@ header.site-header[data-scrolled] .site-brand .riso-logo-stamp {
   box-shadow: 2px 2px 0px #163b4a;
 }
 
+header.site-header[data-scrolled] .site-brand .site-brand-secret {
+  border-radius: 8px;
+  font-size: 9.5px;
+  padding: 0 6px;
+}
+
+header.site-header[data-scrolled] .site-brand svg.site-brand-eyes {
+  width: 28px;
+  height: 12px;
+}
+
+[data-theme="light"] .site-brand .site-brand-secret {
+  background-color: #1b2238;
+  border-color: var(--ink-border);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
 [data-theme="light"] .site-brand .riso-logo-stamp {
   background: var(--riso-coral);
   color: #fffdf9;
@@ -387,6 +504,64 @@ header.site-header[data-scrolled] .site-brand .riso-logo-stamp {
 
 [data-theme="light"] header.site-header[data-scrolled] .site-brand .riso-logo-stamp {
   box-shadow: 2px 2px 0px #1b2238;
+}
+
+.riso-logo-stamp-fallen {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+  margin: 0;
+  padding: 7px 14px;
+  background: #6d28d9;
+  color: #f0f6ff;
+  border: 2px solid #8b5cf6;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  box-shadow: var(--riso-shadow-sm);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 20px;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transform-origin: 50% 50%;
+  will-change: transform;
+  transition: filter 0.15s ease, box-shadow 0.15s ease;
+
+  &.is-scrolled {
+    padding: 4px 10px;
+    font-size: 16px;
+    border-radius: 8px;
+    box-shadow: 2px 2px 0px #163b4a;
+  }
+
+  &.is-resting:hover {
+    filter: brightness(1.08);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35), var(--riso-shadow-sm);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--accent-primary);
+    outline-offset: 4px;
+  }
+}
+
+[data-theme="light"] .riso-logo-stamp-fallen {
+  background: var(--riso-coral);
+  color: #fffdf9;
+  border-color: var(--ink-border);
+
+  &.is-scrolled {
+    box-shadow: 2px 2px 0px #1b2238;
+  }
 }
 
 .site-nav .nav-links {
@@ -688,6 +863,9 @@ header.site-header[data-scrolled] .riso-theme-btn {
   header.site-header,
   .site-header .header-inner,
   .site-brand .riso-logo-stamp,
+  .site-brand .site-brand-secret,
+  .site-brand .site-brand-eyes .eye-pupil,
+  .riso-logo-stamp-fallen,
   .site-nav .nav-links,
   .site-nav .nav-links a,
   .header-actions,
@@ -698,6 +876,11 @@ header.site-header[data-scrolled] .riso-theme-btn {
   .riso-theme-btn,
   .riso-theme-btn svg {
     transition: none !important;
+  }
+
+  .site-brand .site-brand-eyes .eye-lid,
+  .site-brand .site-brand-eyes .eye-pupil {
+    animation: none !important;
   }
 }
 
