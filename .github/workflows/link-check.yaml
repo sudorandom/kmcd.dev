@@ -1,0 +1,77 @@
+name: External Link Check
+
+on:
+  schedule:
+    # Weekly on Mondays at 09:00 UTC
+    - cron: "0 9 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: link-check
+  cancel-in-progress: true
+
+jobs:
+  external-links:
+    runs-on: ubuntu-latest
+    name: Check External Links
+    permissions:
+      contents: read
+    env:
+      HUGO_CACHEDIR: ${{ github.workspace }}/.hugo_cache
+    steps:
+      - uses: actions/checkout@v7
+      - name: Setup environment
+        uses: jdx/mise-action@v4
+        with:
+          experimental: true
+      - name: Cache Hugo
+        uses: actions/cache@v5
+        with:
+          path: |
+            resources/_gen
+            .hugo_cache
+          key: ${{ runner.os }}-hugo-live-${{ hashFiles('content/**/*.md', 'content/**/*.svg', 'cmd/devto-publish/*.go', 'config.yaml', 'go.mod', 'go.sum') }}
+          restore-keys: |
+            ${{ runner.os }}-hugo-live-
+            ${{ runner.os }}-hugo-
+      - name: Build site
+        run: |
+          ./ensure-build-server.sh
+          trap 'if [ -f /tmp/kmcd-render.pid ]; then kill "$(cat /tmp/kmcd-render.pid)" 2>/dev/null || true; rm -f /tmp/kmcd-render.pid; fi' EXIT
+          hugo --gc --minify --cleanDestinationDir --baseURL "https://kmcd.dev/" --destination=live
+          pagefind --site live
+      - name: Check external links
+        id: lychee
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: >-
+            --extensions html
+            --root-dir ${{ github.workspace }}/live
+            --index-files index.html
+            --remap '^https://kmcd\.dev/(.*) file://${{ github.workspace }}/live/$1'
+            --exclude '#shortcuts$'
+            --exclude '^https?://(127\.0\.0\.1|localhost)(:|/|$)'
+            --exclude '^https?://(www\.)?linkedin\.com/'
+            --exclude '^https?://(www\.)?(x|twitter)\.com/'
+            --exclude '^https://news\.ycombinator\.com/submitlink'
+            --exclude '^https://lobste\.rs/stories/new'
+            --exclude '^https://bsky\.app/intent/'
+            --exclude-path '/devto/'
+            --exclude-path '/pagefind/'
+            --max-retries 2
+            --timeout 20
+            --accept 200..=204,429
+            --no-progress
+            ./live
+          fail: false
+          format: markdown
+          output: lychee/out.md
+      - name: Publish report to job summary
+        if: always()
+        run: |
+          if [ -f lychee/out.md ]; then
+            cat lychee/out.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [ "${{ steps.lychee.outputs.exit_code }}" != "0" ]; then
+            echo "::warning::Broken external links detected. See the job summary for the full report."
+          fi

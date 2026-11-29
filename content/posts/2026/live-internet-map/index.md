@@ -21,7 +21,7 @@ I made a map that lets us listen in on this conversation, but in a relaxing, aes
 
 In my [last post](/posts/internet-map-2026/), I mentioned a [websocket-based streaming API from RIPE](https://ris-live.ripe.net/). At the time, I set it aside. Soon, it became my obsession and the live view was born. While this visualization occasionally stumbles into being practically useful for spotting global outages, my primary requirement was simply to build a really cool looking map.
 
-You can check out the source code for this project on [GitHub](https://github.com/sudorandom/bgp-stream/) or watch the map in action on my [YouTube channel](http://livemap.kmcd.dev) or here:
+You can check out the source code for this project on [GitHub](https://github.com/sudorandom/bgp-stream/) or watch the map in action on my [YouTube channel](https://livemap.kmcd.dev) or here:
 
 {{< youtube-live channel="UCA9eO4Gt-Ua6lAEGzWQHQFA" >}}
 
@@ -249,7 +249,7 @@ Handling 30,000+ BGP updates per second takes more than plotting points on a can
 
 ### Why a Stream?
 
-I originally planned to build this as a standard web frontend, similar to my [previous map](https://kmcd.dev). However, I hit two massive walls almost immediately.
+I originally planned to build this as a standard web frontend, similar to my [previous map](https://kmcd.dev/). However, I hit two massive walls almost immediately.
 
 The first problem was the sheer volume of data. BGP updates can easily peak at over 30,000 events per second. Forcing a web browser to process that firehose while maintaining a smooth 30 FPS with complex blending is just not in the cards today.
 
@@ -717,9 +717,9 @@ To make these determinations, the engine analyzes the last five minutes of event
 
 Here is the final result, which I've gazed at for far too long already:
 
-{{< a href="http://livemap.kmcd.dev" target="_blank" >}}
+{{< a href="https://livemap.kmcd.dev" target="_blank" >}}
 {{< diagram >}}
-{{< figure src="map-animation.webp" caption="🔴 [livemap.kmcd.dev](http://livemap.kmcd.dev)" animate="true" width="600px" >}}
+{{< figure src="map-animation.webp" caption="🔴 [livemap.kmcd.dev](https://livemap.kmcd.dev)" animate="true" width="600px" >}}
 {{< /diagram >}}
 {{< /a >}}
 

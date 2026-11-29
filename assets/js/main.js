@@ -1477,7 +1477,16 @@ function initLogoStampEasterEgg() {
   });
 }
 
+function initRandomPostButtons() {
+  document.querySelectorAll("[data-random-post]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      window.location.href = "/random/";
+    });
+  });
+}
+
 function initAll() {
+  initRandomPostButtons();
   initSocialDropdown();
   initStickyHeader();
   initLogoStampEasterEgg();

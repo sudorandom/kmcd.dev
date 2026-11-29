@@ -7,7 +7,7 @@ series: [irc-logs]
 description: "A tired sysadmin accidentally deletes the production database and discovers that all five backup mechanisms have failed."
 ---
 
-# The Incident Log: January 31, 2017
+## The Incident Log: January 31, 2017
 
 {{< chat >}}
 {{< chat-server time="23:00" >}}Topic: DB Replication Lag | Status: 🔴 Critical{{< /chat-server >}}

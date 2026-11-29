@@ -52,6 +52,23 @@ jobs:
         run: go tool playwright install --only-shell chromium
       - name: Build
         run: just build
+      - name: Check internal links
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: >-
+            --offline
+            --include-fragments
+            --extensions html
+            --root-dir ${{ github.workspace }}/live
+            --index-files index.html
+            --remap '^https://kmcd\.dev/(.*) file://${{ github.workspace }}/live/$1'
+            --exclude '^https?://'
+            --exclude '#shortcuts$'
+            --exclude-path '/devto/'
+            --exclude-path '/pagefind/'
+            --no-progress
+            ./live
+          fail: true
       - name: Deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

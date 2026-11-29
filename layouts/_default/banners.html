@@ -16,18 +16,21 @@
             {{ $cover := (.Resources.Get (or .Params.Cover .Params.Featured))}}
             {{- if $cover -}}
                 {{- if ne $cover.MediaType.SubType "svg" -}}
-                    {{- $cover = $cover.Fit "800x800 Center webp q100" -}}
+                    {{- $cover = $cover.Fit "800x800 Center webp q82" -}}
                 {{- end -}}
                 <div class="grid-item">
                     <a href="{{.Permalink}}">
-                        <img src="{{ $cover.Permalink }}" alt="{{.Title}}">
+                        <img src="{{ $cover.Permalink }}" alt="{{.Title}}" loading="lazy" decoding="async">
                     </a>
                 </div>
             {{end}}
         {{ end }}
+        </div>
+        </div>
+        </div>
     </main>
 
-<script src="https://cdn.jsdelivr.net/npm/macy@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/macy@2.5.1/dist/macy.js"></script>
 <script defer>
 (function () {
     var macy = Macy({

@@ -1,5 +1,5 @@
 ---
-description: "Fictional and humorous IRC logs"
+description: "Satirical, fictional IRC chat logs capturing production outages, questionable engineering decisions, and remote standup chaos."
 title: "IRC Logs"
 titleIcon: "fa-comment-dots"
 subtitle: ""

@@ -5,8 +5,6 @@
 {{ if .IsHome }}
     <meta property="og:image" content="{{ $siteImage.Permalink }}"/>
 {{ else }}
-    {{- with .Date.Local -}}<meta property="article:published_time" content="{{ dateFormat "2006-01-02" . }}" />{{ end }}
-    {{- with .Lastmod -}}<meta property="article:modified_time" content="{{ dateFormat "2006-01-02" . }}" />{{ end }}
     {{- $page := . -}}
 
     {{ $rectBg := resources.Get "images/og_card_base.png" }}
@@ -190,12 +188,13 @@
     <meta property="og:image" content="{{ $squareImg.Permalink }}"/>
 {{ end }}
 
+{{- $ogDesc := or .Description .Summary site.Params.description | plainify | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace | truncate 160 -}}
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="{{ $twitterImage }}">
 {{- with or .Title site.Title site.Params.title | plainify }}
   <meta name="twitter:title" content="{{ . }}">
 {{- end }}
-{{- with or .Description .Summary site.Params.description | plainify | htmlUnescape | chomp }}
+{{- with $ogDesc }}
   <meta name="twitter:description" content="{{ . }}">
 {{- end }}
 
@@ -209,7 +208,7 @@
   <meta property="og:title" content="{{ . }}">
 {{- end }}
 
-{{- with or .Description .Summary site.Params.description | plainify | htmlUnescape | chomp }}
+{{- with $ogDesc }}
   <meta property="og:description" content="{{ . }}">
 {{- end }}
 

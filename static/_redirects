@@ -1,0 +1,22 @@
+# Cloudflare Pages HTTP 301 redirects (replaces Hugo HTML meta-refresh alias pages)
+/about /me/ 301
+/shop /me/ 301
+/pseudorandom /me/ 301
+/portfolio /projects/ 301
+/stuff /projects/ 301
+/portfolio/submarine-cable-map /posts/internet-map-2022/ 301
+/posts/internet-map-v1 /posts/internet-map-2022/ 301
+/posts/submarine-cable-map.svg /posts/internet-map-2022/ 301
+/posts/internet-map-v2 /posts/internet-map-2023/ 301
+/posts/introducing-protoc-gen-connect-openapi /posts/protoc-gen-connect-openapi/ 301
+/posts/portfolio/sun-spectra-v1 /posts/sun-spectra-image.svg/ 301
+/posts/portfolio/sun-spectra-v2 /posts/sun-spectra-image-v2.svg/ 301
+/posts/protobuf-in-2024 /posts/working-with-protobuf-in-2024/ 301
+/posts/texas-in-denmark /posts/texans-in-denmark/ 301
+/tags/go /tags/golang/ 301
+/updates /prompts/ 301
+/updates/pages/2 /prompts/ 301
+/prompts/page/1 /prompts/ 301
+/categories/:cat/page/1 /categories/:cat/ 301
+/series/:ser/page/1 /series/:ser/ 301
+/series/grpc-over-http%23473 /series/grpc-over-http3/ 301

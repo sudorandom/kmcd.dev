@@ -1129,6 +1129,9 @@ aside.tree-nav {
 
   .toc-mascot-link {
     display: inline-flex;
+    padding: 0;
+    margin: 0;
+    cursor: pointer;
     text-decoration: none !important;
     border: none !important;
     background: transparent !important;

@@ -1,5 +1,5 @@
 +++
-description = "Find the list of posts meant to be read in a series"
+description = "Browse multi-part blog post series on kmcd.dev, including HTTP from Scratch, gRPC from Scratch, Internet Map, and IRC Logs."
 title = "Series"
 titleIcon = "fa-layer-group"
 subtitle = "Find my posts in a series."

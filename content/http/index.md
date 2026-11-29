@@ -1,5 +1,5 @@
 ---
-description: "What version of HTTP are you connecting with?"
+description: "Check which HTTP protocol version your browser uses to connect (HTTP/1.1, HTTP/2, or HTTP/3 over QUIC) and explore the features of each version."
 linktitle: ""
 title: "What version of HTTP are you connecting with?"
 titleIcon: "fa-globe"

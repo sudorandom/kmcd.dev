@@ -3,15 +3,57 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <meta name="author" content="{{ if .Params.author }}{{ .Params.author }}{{ else }}{{ range .Site.Author }}{{ . }} {{ end }}{{ end }}">
 
-{{ if .IsHome }}
-    <meta name="description" content="{{ .Site.Params.Description }}" />
-{{ else if .Params.Description }}
-    <meta name="description" content="{{ .Params.Description | truncate 160 }}" />
-{{ else if .Summary }}
-    <meta name="description" content="{{ .Summary | plainify }}" />
-{{ else }}
-    <meta name="description" content="{{ .Title }} :: {{ with $.Site.Params.Description }} — {{ . }}{{ end }}" />
-{{ end }}
+{{- $paginator := "" -}}
+{{- if and (eq .Kind "section") (eq .Section "prompts") -}}
+    {{- $paginator = .Paginate .Data.Pages.ByDate.Reverse -}}
+{{- else if and (eq .Kind "term") (or (eq .Type "categories") (eq .Type "series")) -}}
+    {{- $paginator = .Paginate .Data.Pages -}}
+{{- end -}}
+{{- $pageNum := 1 -}}
+{{- $canonicalURL := or .Params.canonical_url .Permalink -}}
+{{- if $paginator -}}
+    {{- $pageNum = $paginator.PageNumber -}}
+    {{- if gt $pageNum 1 -}}
+        {{- $canonicalURL = $paginator.URL | absURL -}}
+    {{- end -}}
+{{- end -}}
+
+{{- $metaDesc := "" -}}
+{{- if .IsHome -}}
+    {{- $metaDesc = .Site.Params.Description -}}
+{{- else if and .IsPage (eq .Type "prompts") -}}
+    {{- $promptText := .Title | plainify | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace -}}
+    {{- $summaryText := "" -}}
+    {{- if .Summary -}}
+        {{- $summaryText = .Summary | plainify | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace -}}
+    {{- end -}}
+    {{- if and $summaryText (not (in $summaryText $promptText)) -}}
+        {{- $metaDesc = printf "Daily Prompt (%s): %s %s" (.Date.Format "2006-01-02") $promptText $summaryText | truncate 155 -}}
+    {{- else -}}
+        {{- $metaDesc = printf "Daily tech writing prompt (%s): %s" (.Date.Format "2006-01-02") $promptText | truncate 155 -}}
+    {{- end -}}
+{{- else if .Params.Description -}}
+    {{- $d := .Params.Description | plainify | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace -}}
+    {{- if and (lt (len $d) 110) .IsPage .Summary -}}
+        {{- $s := .Summary | plainify | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace -}}
+        {{- if and $s (not (hasPrefix $s $d)) -}}
+            {{- $sep := " " -}}
+            {{- if not (findRE `[.!?]$` $d) -}}{{- $sep = ". " -}}{{- end -}}
+            {{- $d = printf "%s%s%s" $d $sep $s -}}
+        {{- end -}}
+    {{- end -}}
+    {{- $metaDesc = $d | truncate 155 -}}
+{{- else if .Summary -}}
+    {{- $metaDesc = .Summary | plainify | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace | truncate 155 -}}
+{{- else if eq .Kind "term" -}}
+    {{- $metaDesc = printf "Browse all %s articles and tutorials on kmcd.dev covering networking, programming, web development, and software engineering." (.Title | plainify | htmlUnescape) | truncate 155 -}}
+{{- else -}}
+    {{- $metaDesc = printf "%s on kmcd.dev. %s" (.Title | plainify | htmlUnescape) $.Site.Params.Description | truncate 155 -}}
+{{- end -}}
+{{- if gt $pageNum 1 -}}
+    {{- $metaDesc = printf "Page %d: %s" $pageNum $metaDesc | truncate 155 -}}
+{{- end -}}
+<meta name="description" content="{{ $metaDesc }}" />
 
 <meta name="keywords" content="{{ .Site.Params.keywords }}{{ with .Params.tags }}{{ range . }}, {{ . }}{{ end }}{{ end }}{{ with .Params.keywords }}{{ range . }}, {{ . }}{{ end }}{{ end }}" />
 {{ if .Params.noindex }}
@@ -20,24 +62,52 @@
 <meta name="robots" content="index, archive" />
 {{ end }}
 <meta name="theme-color" content="{{ .Site.Params.themeColor }}" />
-<link rel="canonical" href="{{ or .Params.canonical_url .Permalink }}" />
+<link rel="canonical" href="{{ $canonicalURL }}" />
+{{- if $paginator -}}
+    {{- if $paginator.HasPrev }}
+<link rel="prev" href="{{ $paginator.Prev.URL | absURL }}" />
+    {{- end -}}
+    {{- if $paginator.HasNext }}
+<link rel="next" href="{{ $paginator.Next.URL | absURL }}" />
+    {{- end -}}
+{{- end }}
 
-{{ block "title" . }}
-    <title>
-        {{ if .IsHome }}
-            {{ $.Site.Title }} {{ with $.Site.Params.Subtitle }} — {{ . }} {{ end }}
-        {{ else }}
-            {{ if eq .Type "tags" }}
-                {{ if eq .Kind "taxonomy" }}{{ .Title }}{{ with .Params.Subtitle }} - {{ . }}{{ end }}{{ else }}Posts that match tag: {{ .Title | lower }}{{ end }}
-            {{ else if eq .Type "categories" }}
-                {{ if eq .Kind "taxonomy" }}{{ .Title }}{{ with .Params.Subtitle }} - {{ . }}{{ end }}{{ else }}Posts that match category: {{ .Title }}{{ end }}
-            {{ else }}
-                {{ .Title }}{{ with .Params.Subtitle }} - {{ . }}{{ end }}
-                {{ if eq .Kind "section" }} :: {{ $.Site.Title }}{{end}}
-            {{ end}}
-        {{ end }}
-    </title>
-{{ end }}
+{{- $pageTitle := "" -}}
+{{- if .IsHome -}}
+    {{- $pageTitle = printf "%s | Networking, Programming & Tech" $.Site.Title -}}
+{{- else if and .IsPage (eq .Type "prompts") -}}
+    {{- $pageTitle = printf "Daily Prompt (%s): %s" (.Date.Format "2006-01-02") (.Title | plainify | htmlUnescape) | truncate 60 -}}
+{{- else if eq .Type "tags" -}}
+    {{- if eq .Kind "taxonomy" -}}
+        {{- $pageTitle = printf "Browse Posts by Tag | %s" $.Site.Title -}}
+    {{- else -}}
+        {{- $pageTitle = printf "Posts tagged #%s | %s" (.Title | lower) $.Site.Title -}}
+    {{- end -}}
+{{- else if eq .Type "categories" -}}
+    {{- if eq .Kind "taxonomy" -}}
+        {{- $pageTitle = printf "Browse Posts by Category | %s" $.Site.Title -}}
+    {{- else -}}
+        {{- $pageTitle = printf "Category: %s | %s" .Title $.Site.Title -}}
+    {{- end -}}
+{{- else if eq .Type "series" -}}
+    {{- if eq .Kind "taxonomy" -}}
+        {{- $pageTitle = printf "Multi-Part Post Series | %s" $.Site.Title -}}
+    {{- else -}}
+        {{- $pageTitle = printf "%s Series | %s" (.Title | plainify | htmlUnescape) $.Site.Title -}}
+    {{- end -}}
+{{- else -}}
+    {{- $pageTitle = .Title | plainify | htmlUnescape -}}
+    {{- if and (lt (len $pageTitle) 18) .Params.Subtitle -}}
+        {{- $pageTitle = printf "%s - %s" $pageTitle (.Params.Subtitle | plainify | htmlUnescape) -}}
+    {{- end -}}
+    {{- if lt (len $pageTitle) 48 -}}
+        {{- $pageTitle = printf "%s | %s" $pageTitle $.Site.Title -}}
+    {{- end -}}
+{{- end -}}
+{{- if gt $pageNum 1 -}}
+    {{- $pageTitle = printf "%s (Page %d)" $pageTitle $pageNum -}}
+{{- end -}}
+<title>{{ $pageTitle | truncate 65 }}</title>
 
 
 
@@ -123,14 +193,6 @@
     {{ partial "opengraph.html" . }}
 {{ end }}
 
-{{ range .Params.categories }}
-    <meta property="article:section" content="{{ . }}" />
-{{ end }}
-
-{{ if isset .Params "date" }}
-    <meta property="article:published_time" content="{{ time .Date }}" />
-{{ end }}
-
 <!-- RSS -->
 {{ with .OutputFormats.Get "rss" -}}
     {{ printf `<link rel="%s" type="%s" href="%s" title="%s" />` .Rel .MediaType.Type .Permalink $.Site.Title | safeHTML }}
@@ -143,7 +205,7 @@
 {{ with .OutputFormats.Get "jsonfeed" -}}
 <link rel="alternate" type="application/json" href="{{ .Permalink }}" title="{{ $.Site.Title }}" />
 {{ else }}
-<link rel="alternate" type="application/json" href="{{ (printf "%sfeed.json" site.BaseURL) | safeURL }}" title="{{ site.Title }}" />
+<link rel="alternate" type="application/json" href="{{ (printf "%sposts/feed.json" site.BaseURL) | safeURL }}" title="{{ site.Title }}" />
 {{ end -}}
 
 <!-- LLMs.txt for AI agents / scrapers -->
@@ -160,9 +222,6 @@
 {{- if templates.Exists "partials/extra-head.html" -}}
     {{ partial "extra-head.html" . }}
 {{- end }}
-
-<!-- spotlight.js for image gallary -->
-<script src="/js/spotlight.bundle.js" async></script>
 
 <!-- mermaid -->
 {{ if .Page.Store.Get "hasMermaid" }}

@@ -3,11 +3,30 @@
 	<head>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-	<title>OpenAPI Documentation</title>
+	<title>OpenAPI Documentation Demo | kmcd.dev</title>
+	<meta name="description" content="Interactive OpenAPI documentation demo generated from Protobuf using protoc-gen-connect-openapi for ConnectRPC and gRPC services.">
+	<link rel="canonical" href="https://kmcd.dev/posts/self-documenting-connect-services/openapi.html">
+	<meta property="og:title" content="OpenAPI Documentation Demo | kmcd.dev">
+	<meta property="og:description" content="Interactive OpenAPI documentation demo generated from Protobuf using protoc-gen-connect-openapi for ConnectRPC and gRPC services.">
+	<meta property="og:type" content="website">
+	<meta property="og:url" content="https://kmcd.dev/posts/self-documenting-connect-services/openapi.html">
+	<meta name="twitter:card" content="summary">
+	<meta name="twitter:title" content="OpenAPI Documentation Demo | kmcd.dev">
+	<meta name="twitter:description" content="Interactive OpenAPI documentation demo generated from Protobuf using protoc-gen-connect-openapi for ConnectRPC and gRPC services.">
 	<script src="https://unpkg.com/@stoplight/elements@8.3.4/web-components.min.js"></script>
 	<link rel="stylesheet" href="https://unpkg.com/@stoplight/elements@8.3.4/styles.min.css">
+	<style>
+		.demo-bar { display: flex; align-items: center; justify-content: space-between; padding: 0.6rem 1.25rem; background: #1e293b; color: #f8fafc; font-family: system-ui, -apple-system, sans-serif; font-size: 0.9rem; }
+		.demo-bar h1 { margin: 0; font-size: 1rem; font-weight: 600; }
+		.demo-bar a { color: #5eead4; text-decoration: none; font-weight: 500; }
+		.demo-bar a:hover { text-decoration: underline; }
+	</style>
 	</head>
 	<body>
+	<header class="demo-bar">
+		<h1>OpenAPI Documentation Demo (protoc-gen-connect-openapi)</h1>
+		<a href="/posts/self-documenting-connect-services/">&larr; Back to Self-Documenting Connect Services</a>
+	</header>
 
 	<elements-api
 		id="docs"

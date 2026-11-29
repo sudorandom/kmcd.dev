@@ -5,6 +5,7 @@ copyright: "All Rights Reserved"
 IsMultiLingual: false
 defaultContentLanguage: en
 enableGitInfo: true
+disableAliases: true
 summaryLength: 90
 
 pagination:

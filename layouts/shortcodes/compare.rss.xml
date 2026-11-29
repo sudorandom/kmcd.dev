@@ -12,7 +12,7 @@
     {{ if eq $before_original.MediaType.SubType "svg" }}
         {{ $before_image = $before_original }}
     {{ else }}
-        {{ $before_image = $before_original.Resize "1200x" }}
+        {{ $before_image = $before_original.Resize "1200x webp q85" }}
     {{ end }}
 {{ end }}
 
@@ -20,7 +20,7 @@
     {{ if eq $after_original.MediaType.SubType "svg" }}
         {{ $after_image = $after_original }}
     {{ else }}
-        {{ $after_image = $after_original.Resize "1200x" }}
+        {{ $after_image = $after_original.Resize "1200x webp q85" }}
     {{ end }}
 {{ end }}
 

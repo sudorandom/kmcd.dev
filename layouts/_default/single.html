@@ -163,19 +163,35 @@
                 updateElementsCache();
                 draw();
                 
+                var resizeTimer = null;
                 if (window.ResizeObserver) {
                     var resizeObserver = new ResizeObserver(function() {
-                        updateElementsCache();
-                        draw();
+                        clearTimeout(resizeTimer);
+                        resizeTimer = setTimeout(function() {
+                            updateElementsCache();
+                            draw();
+                        }, 150);
                     });
                     resizeObserver.observe(content);
                 }
-                
-                window.addEventListener('scroll', draw);
+
+                var scrollTicking = false;
+                window.addEventListener('scroll', function() {
+                    if (!scrollTicking) {
+                        window.requestAnimationFrame(function() {
+                            draw();
+                            scrollTicking = false;
+                        });
+                        scrollTicking = true;
+                    }
+                }, { passive: true });
                 window.addEventListener('resize', function() {
-                    updateElementsCache();
-                    draw();
-                });
+                    clearTimeout(resizeTimer);
+                    resizeTimer = setTimeout(function() {
+                        updateElementsCache();
+                        draw();
+                    }, 150);
+                }, { passive: true });
                 
                 // Fallback timeouts to ensure late-rendering items are cached
                 setTimeout(function() {

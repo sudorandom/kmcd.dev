@@ -1,5 +1,5 @@
 ---
-description: "Tracking the evolution of global Internet infrastructure: cables, IXPs, and BGP/IP usage."
+description: "Tracking the evolution of global Internet infrastructure across undersea fiber-optic cables, IXPs, peering hubs, and BGP routing tables."
 title: "Internet Map"
 titleIcon: "fa-network-wired"
 subtitle: "Visualizing the physical reality of the internet."

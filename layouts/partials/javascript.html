@@ -1,10 +1,18 @@
 {{ $main := resources.Get "js/main.js" }}
 {{ $menu := resources.Get "js/menu.js" }}
-{{ $prism := resources.Get "js/prism.js" }}
 {{ $compare := resources.Get "js/compare.js" }}
 {{ $tabs := resources.Get "js/tabs.js" }}
-{{ $secureJS := slice $main $menu $prism $compare $tabs | resources.Concat "bundle.js" | resources.Minify | resources.Fingerprint "sha512" }}
+{{ $secureJS := slice $main $menu $compare $tabs | resources.Concat "bundle.js" | resources.Minify | resources.Fingerprint "sha512" }}
 <script type="text/javascript" src="{{ $secureJS.RelPermalink }}" integrity="{{ $secureJS.Data.Integrity }}" defer></script>
+
+{{ if .Page.Store.Get "hasProtoscope" }}
+    {{ $prism := resources.Get "js/prism.js" | resources.Minify | resources.Fingerprint "sha512" }}
+    <script type="text/javascript" src="{{ $prism.RelPermalink }}" integrity="{{ $prism.Data.Integrity }}" defer></script>
+{{ end }}
+
+{{ if .Page.Store.Get "hasSpotlight" }}
+    <script src="/js/spotlight.bundle.js" defer></script>
+{{ end }}
 
 {{ range $val := $.Site.Params.customJS }}
     {{ if gt (len $val) 0 }}

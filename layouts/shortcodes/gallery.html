@@ -1,3 +1,4 @@
+{{- .Page.Store.Set "hasSpotlight" true -}}
 {{ $glob := .Get 0 }}
 {{ $images := .Page.Resources.Match $glob }}
 
@@ -80,10 +81,16 @@
   </style>
 
   {{ range $images }}
+  {{- $slideImg := . -}}
+  {{- $lightImg := . -}}
+  {{- if and (ne .MediaType.SubType "svg") (ne .MediaType.SubType "gif") -}}
+    {{- $slideImg = .Resize "1200x webp q85" -}}
+    {{- $lightImg = .Fit "2000x2000 webp q85" -}}
+  {{- end -}}
   <div class="mySlides">
     <figure>
-      <a href="{{ .Permalink }}">
-          <img src="{{ .RelPermalink }}" loading="lazy" alt="{{ .Title | default "Gallery image" }}" />
+      <a href="{{ $lightImg.Permalink }}">
+          <img src="{{ $slideImg.RelPermalink }}" loading="lazy" alt="{{ .Title | default "Gallery image" }}" />
       </a>
   </figure>
   </div>
@@ -165,8 +172,12 @@
 
   const images = [
     {{ range $index, $image := $images }}
+    {{- $lightImg := . -}}
+    {{- if and (ne .MediaType.SubType "svg") (ne .MediaType.SubType "gif") -}}
+      {{- $lightImg = .Fit "2000x2000 webp q85" -}}
+    {{- end -}}
     {
-      src: "{{ .Permalink }}",
+      src: "{{ $lightImg.Permalink }}",
       title: "{{ .Title | default "Gallery image" }}"
     },
     {{ end }}

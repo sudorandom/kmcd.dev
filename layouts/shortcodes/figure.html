@@ -1,3 +1,4 @@
+{{- .Page.Store.Set "hasSpotlight" true -}}
 {{- $widthParam := .Get "width" -}}
 {{- $figureStyle := "" -}}
 {{- if $widthParam -}}
@@ -7,8 +8,39 @@
         {{- $figureStyle = printf "max-width: %spx;" (replace $widthParam "px" "") -}}
     {{- end -}}
 {{- end -}}
+{{- $src := .Get "src" -}}
+{{- $original := .Page.Resources.GetMatch $src -}}
+{{- $image := "" -}}
+{{- $lightboxURL := printf "%s%s" .Page.Permalink $src -}}
+{{- $isSVG := hasSuffix $src ".svg" -}}
+{{- $animate := .Get "animate" -}}
+{{- if $original -}}
+    {{- if or (eq $original.MediaType.SubType "svg") $animate (eq $original.MediaType.SubType "gif") -}}
+        {{- $image = $original -}}
+        {{- if eq $original.MediaType.SubType "svg" -}}
+            {{- $isSVG = true -}}
+        {{- end -}}
+    {{- else -}}
+        {{- $resizeString := "" -}}
+        {{- with .Get "width" -}}
+            {{- if hasSuffix . "%" -}}
+                {{- $resizeString = "1200x" -}}
+            {{- else -}}
+                {{- $targetPx := mul (replace . "px" "" | int) 2 -}}
+                {{- if gt $targetPx $original.Width -}}
+                    {{- $targetPx = $original.Width -}}
+                {{- end -}}
+                {{- $resizeString = printf "%dx" $targetPx -}}
+            {{- end -}}
+        {{- else -}}
+            {{- $resizeString = "1200x" -}}
+        {{- end -}}
+        {{- $image = $original.Resize (printf "%s webp q85" $resizeString) -}}
+        {{- $lightboxImg := $original.Fit "2000x2000 webp q85" -}}
+        {{- $lightboxURL = $lightboxImg.Permalink -}}
+    {{- end -}}
+{{- end -}}
 <figure{{ with .Get "class" }} class="md__image {{ . }}"{{ end }}{{ with $figureStyle }} style="{{ . | safeCSS }}"{{ end }}>
-    {{- $src := .Get "src" -}}
     {{- if .Get "link" -}}
         <a href="{{ .Page.Permalink }}{{ .Get "link" }}"
             {{ with .Get "target" }} target="{{ . }}"{{ end }}
@@ -26,37 +58,8 @@
             data-fit="cover"
             aria-label="{{ with .Get "alt" }}{{ . }}{{ else }}{{ .Get "caption" | plainify }}{{ end }}">
     {{- else -}}
-        <a href="{{ .Page.Permalink }}{{ $src }}"{{ with .Get "target" }} target="{{ . }}"{{ end }}{{ with .Get "rel" }} rel="{{ . }}"{{ end }} class="spotlight" data-download="true" aria-label="{{ with .Get "alt" }}{{ . }}{{ else }}{{ .Get "caption" | plainify }}{{ end }}">
+        <a href="{{ $lightboxURL }}"{{ with .Get "target" }} target="{{ . }}"{{ end }}{{ with .Get "rel" }} rel="{{ . }}"{{ end }} class="spotlight" data-download="true" aria-label="{{ with .Get "alt" }}{{ . }}{{ else }}{{ .Get "caption" | plainify }}{{ end }}">
     {{- end -}}
-
-    {{ $original := .Page.Resources.GetMatch $src }}
-    {{ $image := "" }}
-    {{ $isSVG := hasSuffix $src ".svg" }}
-    {{ $animate := .Get "animate" }}
-    {{ if $original }}
-        {{ if or (eq $original.MediaType.SubType "svg") $animate }}
-            {{ $image = $original }}
-            {{ if eq $original.MediaType.SubType "svg" }}
-                {{ $isSVG = true }}
-            {{ end }}
-        {{ else }}
-            {{ $resizeString := "" }}
-            {{ with .Get "width" }}
-                {{ if hasSuffix . "%" }}
-                    {{ $resizeString = "1200x" }}
-                {{ else }}
-                    {{ $targetPx := mul (replace . "px" "" | int) 2 }}
-                    {{ if gt $targetPx $original.Width }}
-                        {{ $targetPx = $original.Width }}
-                    {{ end }}
-                    {{ $resizeString = printf "%dx" $targetPx }}
-                {{ end }}
-            {{ else }}
-                {{ $resizeString = "1200x" }}
-            {{ end }}
-            {{ $image = $original.Resize $resizeString }}
-        {{ end }}
-    {{ end }}
 
     {{ $imgWidth := 0 }}
     {{ $imgHeight := 0 }}

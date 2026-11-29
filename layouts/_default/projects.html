@@ -307,7 +307,7 @@
             {{ $kmcdDevImg := (resources.Get "images/screenshots/kmcd.dev.png") }}
             {{ if $kmcdDevImg }}
             {{ $resizedKmcdDevImg := $kmcdDevImg.Fit "900x540 webp" }}
-            <a href="https://kmcd.dev" target="_blank" rel="noopener" class="featured-bento-media" tabindex="-1" aria-hidden="true">
+            <a href="https://kmcd.dev/" target="_blank" rel="noopener" class="featured-bento-media" tabindex="-1" aria-hidden="true">
               <img src="{{ $resizedKmcdDevImg.RelPermalink }}" alt="Screenshot of kmcd.dev website" loading="lazy" decoding="async" />
               <span class="featured-series-badge">★ BLOG</span>
             </a>
@@ -319,7 +319,7 @@
                 <span>Hugo Static Site</span>
               </div>
               <h3 class="featured-bento-title">
-                <a href="https://kmcd.dev" target="_blank" rel="noopener">kmcd.dev</a>
+                <a href="https://kmcd.dev/" target="_blank" rel="noopener">kmcd.dev</a>
               </h3>
               <p class="featured-bento-deck">Weekly engineering deep-dives, interactive tools, and technical field notes.</p>
               <p class="featured-bento-excerpt">

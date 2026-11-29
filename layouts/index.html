@@ -257,9 +257,9 @@
                             <a href="{{ "posts/" | relLangURL }}" class="posts-footer-archive">
                                 <i class="fa-solid fa-box-archive"></i> Browse all {{ len $allPosts }} posts &rarr;
                             </a>
-                            <a href="{{ "random/" | relLangURL }}" class="posts-footer-random">
+                            <button type="button" data-random-post class="posts-footer-random" style="cursor:pointer;">
                                 <i class="fa-solid fa-dice"></i> Let Nibble pick one
-                            </a>
+                            </button>
                         </div>
                     </div>
                 </div>

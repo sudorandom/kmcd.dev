@@ -1,5 +1,5 @@
 ---
-description: "Cover images and banners used across all posts on kmcd.dev."
+description: "Gallery of custom generative SVG and illustrated cover art banners created for every blog post published on kmcd.dev."
 title: "Banners"
 titleIcon: "fa-image"
 subtitle: "Cover images used in all of my posts"

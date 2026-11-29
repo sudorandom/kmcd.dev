@@ -27,7 +27,7 @@
                 {{ $cover := (.Resources.Get .Params.Cover)}}
                 {{- if $cover -}}
                    {{- if ne $cover.MediaType.SubType "svg" -}}
-                        {{- $cover = $cover.Fit "1520x600 Center webp q100" -}}
+                        {{- $cover = $cover.Fit "1520x600 Center webp q85" -}}
                     {{- end -}}
                   {{- `<p> <img hspace="5" src="` | safeHTML -}}{{ $cover.Permalink }}{{- `" />` | safeHTML }} </p>
                 {{ end }}

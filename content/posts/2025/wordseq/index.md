@@ -24,7 +24,7 @@ In `wordseq`, you swap letters to form words, but the deeper you go, the more th
 I'm excited to share a look behind the scenes of my new daily word puzzle game, `wordseq`. If you haven't tried it yet, you can [play the latest puzzle here!](https://wordseq.com). `wordseq` is a game where you swap adjacent letters to form new words, aiming to find the longest possible sequence. Here's what it looks like to play the game (by a super unrealistically fast player).
 
 {{< diagram >}}
-{{< image src="gameplay.gif" class="center" alt="wordseq gameplay" >}}
+{{< image src="gameplay.webp" animate="true" class="center" alt="wordseq gameplay" >}}
 {{< /diagram >}}
 
 One of the most challenging and rewarding aspects of building `wordseq` was developing the system that generates the daily puzzles. My goal was to create levels that are not just solvable, but also consistently engaging, fair, and offer that satisfying "aha!" moment where the answer you've been looking for hits you in the face. Conversely, I want to avoid the "Huh, is this actually the solution?" moments.
@@ -50,17 +50,17 @@ Here is what the movement looks like.
 
 Bad move, results in no new words. Don't you like the little wiggle? It's the small things that really shape the experience:
 {{< diagram >}}
-{{< image src="bad-move.gif" width="400px" class="center" alt="letters wiggling and turning red" >}}
+{{< image src="bad-move.webp" animate="true" width="400px" class="center" alt="letters wiggling and turning red" >}}
 {{< /diagram >}}
 
 Non-optimal move, a move that sets you up to fail. You may think that you made a clever move and discovered a word just slightly askew, but there are many times where there's another word that you need to find first to best set up the longest sequence. You will be greeted by a not-as-scary orange color. Usually you will want to undo your move and look for another:
 {{< diagram >}}
-{{< image src="non-optimal-move.gif" width="400px" class="center" alt="letters swapping and a newly completed word turning orange" >}}
+{{< image src="non-optimal-move.webp" animate="true" width="400px" class="center" alt="letters swapping and a newly completed word turning orange" >}}
 {{< /diagram >}}
 
 And, of course, the optimal move, the move that finds a new word but also sets you up for the most followup words.
 {{< diagram >}}
-{{< image src="optimal-move.gif" width="400px" class="center" alt="letters swapping and a newly completed word turning green" >}}
+{{< image src="optimal-move.webp" animate="true" width="400px" class="center" alt="letters swapping and a newly completed word turning green" >}}
 {{< /diagram >}}
 
 The challenge with this game isn't only finding/completing words, but also setting yourself up for the next one. Don't worry, there's no downside for finding the 'wrong' paths.
