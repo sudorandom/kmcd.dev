@@ -1012,17 +1012,14 @@ aside.tree-nav {
   }
 
   .tree-nav-card {
-    max-height: calc(100vh - 315px);
+    box-sizing: border-box;
+    max-height: calc(100vh - 96px);
     overflow-y: auto;
     background: var(--bg-secondary);
     border: 2px solid var(--ink-border);
     border-radius: 14px;
     padding: 18px 20px;
     box-shadow: var(--riso-shadow-sunflower);
-  }
-
-  &:has(.nibble-follow-panel:not([hidden])) .tree-nav-card {
-    max-height: calc(100vh - 405px);
   }
 
   .toc-mascot-panel {
