@@ -3,16 +3,22 @@ run:
   hugo server -w --buildDrafts --buildFuture --minify --noHTTPCache
 
 build:
+  #!/usr/bin/env bash
+  set -euo pipefail
   ./ensure-build-server.sh
+  trap 'if [ -f /tmp/kmcd-render.pid ]; then kill "$(cat /tmp/kmcd-render.pid)" 2>/dev/null || true; rm -f /tmp/kmcd-render.pid; fi' EXIT
   hugo --gc --minify --cleanDestinationDir --baseURL "https://kmcd.dev/" --destination=live
   go run ./cmd/devto-publish -all -asset-dir=live/devto
-  npx -y pagefind --site live
+  pagefind --site live
 
 build-future:
+  #!/usr/bin/env bash
+  set -euo pipefail
   ./ensure-build-server.sh
-  hugo --gc --minify --cleanDestinationDir --baseURL "https://shhh.kmcd.dev/" --buildFuture  --buildDrafts --destination=future
+  trap 'if [ -f /tmp/kmcd-render.pid ]; then kill "$(cat /tmp/kmcd-render.pid)" 2>/dev/null || true; rm -f /tmp/kmcd-render.pid; fi' EXIT
+  hugo --gc --minify --cleanDestinationDir --baseURL "https://shhh.kmcd.dev/" --buildFuture --buildDrafts --destination=future
   go run ./cmd/devto-publish -all -include-future -asset-dir=future/devto -base-url=https://shhh.kmcd.dev
-  npx -y pagefind --site future
+  pagefind --site future
 
 # Usage: just new-post "My Post Title" [date]
 # Examples:

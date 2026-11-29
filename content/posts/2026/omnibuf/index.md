@@ -10,6 +10,8 @@ images: ["/posts/omnibuf/cover.svg"]
 slug: "omnibuf"
 type: "posts"
 devtoSkip: false
+devtoId: 5144792
+devtoPublished: false
 canonical_url: https://kmcd.dev/posts/omnibuf/
 ---
 

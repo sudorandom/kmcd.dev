@@ -2,6 +2,8 @@ package main
 
 import (
 	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -37,8 +39,9 @@ type ConvertOptions struct {
 	Slug         string // e.g. omnibuf
 	BaseURL      string // e.g. https://kmcd.dev
 	GitURL       string // e.g. https://github.com/sudorandom/kmcd.dev
-	AssetDir     string // e.g. static/devto
+	AssetDir     string // e.g. live/devto
 	AssetURLPath string // e.g. /devto
+	Theme        string // e.g. dark or light (used for cache-busting version hash)
 }
 
 // ConvertResult holds the converted dev.to Markdown, collected render tasks, and warnings.
@@ -203,10 +206,31 @@ func (c *converter) uniqueFilename(base, ext string) string {
 	return fmt.Sprintf("%s-%d%s", base, n+1, ext)
 }
 
-func (c *converter) assetPaths(filename string) (localPath, publicURL string) {
+func (c *converter) assetPaths(filename, versionHash string) (localPath, publicURL string) {
 	localPath = filepath.Join(c.opts.AssetDir, c.opts.Slug, filename)
 	publicURL = fmt.Sprintf("%s%s/%s/%s", c.opts.BaseURL, c.opts.AssetURLPath, c.opts.Slug, filename)
+	if versionHash != "" {
+		publicURL += "?v=" + versionHash
+	}
 	return localPath, publicURL
+}
+
+func shortContentHash(theme string, parts ...[]byte) string {
+	h := sha256.New()
+	if theme != "" {
+		h.Write([]byte(theme))
+		h.Write([]byte("|"))
+	}
+	var total int
+	for _, p := range parts {
+		total += len(p)
+		h.Write(p)
+		h.Write([]byte("|"))
+	}
+	if total == 0 {
+		return ""
+	}
+	return hex.EncodeToString(h.Sum(nil))[:8]
 }
 
 func (c *converter) convertShortcodes(input string) string {
@@ -339,12 +363,13 @@ func (c *converter) handleImageLike(attrs map[string]string) string {
 		imgURL = src
 	case strings.HasSuffix(lowerSrc, ".svg"):
 		svgPath := filepath.Join(c.opts.PostDir, src)
+		svgBytes, _ := os.ReadFile(svgPath)
 		if alt == "" {
-			alt = readSVGAriaLabel(svgPath)
+			alt = readSVGAriaLabelBytes(svgBytes)
 		}
 		base := strings.TrimSuffix(filepath.Base(src), filepath.Ext(src))
 		filename := c.uniqueFilename(base, ".png")
-		localPath, publicURL := c.assetPaths(filename)
+		localPath, publicURL := c.assetPaths(filename, shortContentHash(c.opts.Theme, svgBytes))
 		c.tasks = append(c.tasks, RenderTask{
 			Kind:       RenderSVG,
 			SourcePath: svgPath,
@@ -400,13 +425,14 @@ func (c *converter) handleChart(attrs map[string]string, inner string) string {
 			base = fmt.Sprintf("chart-%d-%s", c.chartIdx, slug)
 		}
 	}
-	filename := c.uniqueFilename(base, ".png")
-	localPath, publicURL := c.assetPaths(filename)
-
 	sortAttr := attrs["sort"]
 	if sortAttr == "" {
 		sortAttr = "true"
 	}
+
+	filename := c.uniqueFilename(base, ".png")
+	ver := shortContentHash(c.opts.Theme, []byte(rawJSON), []byte(attrs["unit"]), []byte(sortAttr))
+	localPath, publicURL := c.assetPaths(filename, ver)
 
 	c.tasks = append(c.tasks, RenderTask{
 		Kind:       RenderChart,
@@ -427,12 +453,13 @@ func (c *converter) handleChart(attrs map[string]string, inner string) string {
 
 func (c *converter) handleD2(attrs map[string]string, inner string) string {
 	c.d2Idx++
+	rawD2 := strings.TrimSpace(inner)
 	filename := c.uniqueFilename(fmt.Sprintf("diagram-%d", c.d2Idx), ".png")
-	localPath, publicURL := c.assetPaths(filename)
+	localPath, publicURL := c.assetPaths(filename, shortContentHash(c.opts.Theme, []byte(rawD2)))
 
 	c.tasks = append(c.tasks, RenderTask{
 		Kind:       RenderD2,
-		RawContent: strings.TrimSpace(inner),
+		RawContent: rawD2,
 		OutputPath: localPath,
 		PublicURL:  publicURL,
 	})
@@ -567,9 +594,8 @@ func formatBlockquote(prefix, inner string) string {
 	return "\n" + strings.Join(out, "\n") + "\n"
 }
 
-func readSVGAriaLabel(path string) string {
-	data, err := os.ReadFile(path)
-	if err != nil {
+func readSVGAriaLabelBytes(data []byte) string {
+	if len(data) == 0 {
 		return ""
 	}
 	if m := ariaLabelRe.FindSubmatch(data); len(m) > 1 {

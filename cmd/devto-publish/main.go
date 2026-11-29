@@ -31,7 +31,7 @@ func main() {
 		baseURL       = flag.String("base-url", "https://kmcd.dev", "Site base URL")
 		assetDir      = flag.String("asset-dir", "live/devto", "Local directory for rendered PNG assets")
 		cacheDir      = flag.String("cache-dir", defaultCacheDir, "Content-hash cache directory for rendered PNGs (empty to disable)")
-		theme         = flag.String("theme", "light", "Theme for rendered SVGs and charts (light or dark)")
+		theme         = flag.String("theme", "dark", "Theme for rendered SVGs and charts (light or dark)")
 		force         = flag.Bool("force", false, "Process even if devtoSkip: true or draft: true")
 	)
 	flag.Usage = func() {
@@ -258,6 +258,7 @@ func processPost(postPath string, cfg processConfig) error {
 		BaseURL:      cfg.baseURL,
 		AssetDir:     cfg.assetDir,
 		AssetURLPath: "/devto",
+		Theme:        cfg.renderer.Theme,
 	})
 
 	// Handle cover image (render cover.svg -> 1000x420 PNG, or link raster cover directly).
@@ -268,8 +269,12 @@ func processPost(postPath string, cfg processConfig) error {
 			mainImage = fm.Cover
 		} else if strings.HasSuffix(lowerCover, ".svg") {
 			coverSrc := filepath.Join(postDir, fm.Cover)
+			coverBytes, _ := os.ReadFile(coverSrc)
 			outPath := filepath.Join(cfg.assetDir, fm.Slug, "cover.png")
 			publicURL := fmt.Sprintf("%s/devto/%s/cover.png", cfg.baseURL, fm.Slug)
+			if v := shortContentHash(cfg.renderer.Theme, coverBytes); v != "" {
+				publicURL += "?v=" + v
+			}
 			res.RenderTasks = append([]RenderTask{{
 				Kind:       RenderCover,
 				SourcePath: coverSrc,

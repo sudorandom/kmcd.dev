@@ -6,6 +6,10 @@ on:
     - cron: "42 */3 * * *"
   workflow_dispatch:
 
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -27,22 +31,35 @@ jobs:
           path: |
             resources/_gen
             .hugo_cache
-          key: ${{ runner.os }}-hugo-live-${{ hashFiles('**/config.yaml', 'go.sum', 'go.mod') }}
+          key: ${{ runner.os }}-hugo-live-${{ hashFiles('content/**/*.md', 'content/**/*.svg', 'cmd/devto-publish/*.go', 'config.yaml', 'go.mod', 'go.sum') }}
           restore-keys: |
             ${{ runner.os }}-hugo-live-
             ${{ runner.os }}-hugo-
-      - name: Install Playwright driver (via Go module)
-        run: go tool playwright install --with-deps
+      - name: Cache Go & Playwright
+        id: playwright-cache
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/.cache/ms-playwright
+            ~/.cache/ms-playwright-go
+            ~/go/pkg/mod
+            ~/.cache/go-build
+          key: ${{ runner.os }}-playwright-go-${{ hashFiles('go.sum') }}
+          restore-keys: |
+            ${{ runner.os }}-playwright-go-
+      - name: Install Playwright Chromium
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: go tool playwright install --only-shell chromium
       - name: Build
         run: just build
-      - name: deploy
-        uses: cloudflare/wrangler-action@v4
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy --project-name=kmcd-dev ./live
+      - name: Deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: wrangler pages deploy --project-name=kmcd-dev --commit-dirty=true ./live
 
   deploy-future:
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     name: Deploy Future
     permissions:
@@ -62,17 +79,29 @@ jobs:
           path: |
             resources/_gen
             .hugo_cache
-          key: ${{ runner.os }}-hugo-future-${{ hashFiles('**/config.yaml', 'go.sum', 'go.mod') }}
+          key: ${{ runner.os }}-hugo-future-${{ hashFiles('content/**/*.md', 'content/**/*.svg', 'cmd/devto-publish/*.go', 'config.yaml', 'go.mod', 'go.sum') }}
           restore-keys: |
             ${{ runner.os }}-hugo-future-
             ${{ runner.os }}-hugo-
-      - name: Install Playwright driver (via Go module)
-        run: go tool playwright install --with-deps
+      - name: Cache Go & Playwright
+        id: playwright-cache
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/.cache/ms-playwright
+            ~/.cache/ms-playwright-go
+            ~/go/pkg/mod
+            ~/.cache/go-build
+          key: ${{ runner.os }}-playwright-go-${{ hashFiles('go.sum') }}
+          restore-keys: |
+            ${{ runner.os }}-playwright-go-
+      - name: Install Playwright Chromium
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: go tool playwright install --only-shell chromium
       - name: Build
         run: just build-future
-      - name: deploy
-        uses: cloudflare/wrangler-action@v4
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy --project-name=kmcd-dev-future ./future
+      - name: Deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: wrangler pages deploy --project-name=kmcd-dev-future --commit-dirty=true ./future

@@ -63,7 +63,7 @@ func (r *Renderer) RenderAll(tasks []RenderTask) error {
 		return nil
 	}
 	if r.Theme == "" {
-		r.Theme = "light"
+		r.Theme = "dark"
 	}
 	for _, t := range tasks {
 		if err := os.MkdirAll(filepath.Dir(t.OutputPath), 0o755); err != nil {
