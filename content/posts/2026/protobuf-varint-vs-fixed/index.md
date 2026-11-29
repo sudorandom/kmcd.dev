@@ -9,6 +9,8 @@ cover: "cover.svg"
 images: ["/posts/protobuf-varint-vs-fixed/cover.svg"]
 type: "posts"
 devtoSkip: false
+devtoId: 5144992
+devtoPublished: false
 ---
 
 When you define an integer field in a Protocol Buffers schema, `int64` is a common default. Varint encoding compresses small numbers into a byte or two, keeping network payloads lean.
