@@ -1,0 +1,69 @@
+syntax = "proto3";
+
+package gateway.v1;
+
+option go_package = "omnibuf-api-gateway/gen/gateway/v1;gatewayv1";
+
+// UserMetadata is populated exclusively by the Auth API Gateway from verified JWT claims.
+// Every request message reserves field #15 for UserMetadata.
+message UserMetadata {
+  string user_id = 1;
+  string tenant_id = 2;
+  string email = 3;
+  repeated string roles = 4;
+  int64 authenticated_at_unix = 5;
+  string token_id = 6;
+}
+
+message OrderItem {
+  string sku = 1;
+  string name = 2;
+  uint32 quantity = 3;
+  int64 unit_price_cents = 4;
+  repeated string modifiers = 5;
+}
+
+message CreateOrderRequest {
+  string order_id = 1;
+  string customer_email = 2;
+  string currency = 3;
+  string notes = 4;
+  repeated string tags = 5;
+  map<string, uint64> fee_breakdown_cents = 6;
+  repeated OrderItem items = 7;
+
+  // Reserved gateway-injected auth metadata (stripped if supplied by untrusted clients).
+  UserMetadata user_meta = 15;
+}
+
+message CreateOrderResponse {
+  string order_id = 1;
+  string status = 2;
+  uint32 item_count = 3;
+  int64 total_cents = 4;
+  UserMetadata verified_user = 5;
+}
+
+message TelemetryEvent {
+  string event_id = 1;
+  string name = 2;
+  int64 timestamp_unix_ms = 3;
+  double value = 4;
+  repeated string labels = 5;
+}
+
+message IngestEventsRequest {
+  string batch_id = 1;
+  string source = 2;
+  map<string, uint64> metric_totals = 3;
+  repeated TelemetryEvent events = 4;
+
+  // Same reserved field #15 convention across all backend request schemas.
+  UserMetadata user_meta = 15;
+}
+
+message IngestEventsResponse {
+  string batch_id = 1;
+  uint32 accepted_count = 2;
+  UserMetadata verified_user = 3;
+}

@@ -1,0 +1,12 @@
+version: v2
+modules:
+  - path: proto
+lint:
+  use:
+    - STANDARD
+    - REQUEST_USER_METADATA_FIELD_15
+plugins:
+  - plugin: [go, run, ./cmd/buf-plugin-gateway-meta]
+breaking:
+  use:
+    - FILE
