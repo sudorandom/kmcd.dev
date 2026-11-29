@@ -1,0 +1,102 @@
+<svg class="osi-endian" xmlns="http://www.w3.org/2000/svg" width="460" viewBox="0 0 460 304" role="img" aria-label="OSI model layers and byte order" font-family="var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+  <style>
+    .osi-endian {
+      --oe-ink: #f0f6ff;
+      --oe-muted: #98add1;
+      --oe-stroke: #33466b;
+      --oe-card-bg: #131c31;
+      --oe-badge-bg: #1e2c4a;
+      --oe-be-bg: #ff6b4a; --oe-be-fg: #0d121f;
+      --oe-le-bg: #fbbf24; --oe-le-fg: #0d121f;
+      --oe-mix-bg: #38bdf8; --oe-mix-fg: #0d121f;
+      --oe-bit-bg: #2dd4bf; --oe-bit-fg: #0d121f;
+    }
+    @media (prefers-color-scheme: light) {
+      :root:not([data-theme="dark"]) .osi-endian {
+        --oe-ink: #111111;
+        --oe-muted: #555555;
+        --oe-stroke: #cfc9bc;
+        --oe-card-bg: #f1ede4;
+        --oe-badge-bg: #e2dcd0;
+        --oe-be-bg: #e84c27; --oe-be-fg: #ffffff;
+        --oe-le-bg: #d97706; --oe-le-fg: #ffffff;
+        --oe-mix-bg: #0284c7; --oe-mix-fg: #ffffff;
+        --oe-bit-bg: #0d9488; --oe-bit-fg: #ffffff;
+      }
+    }
+    [data-theme="light"] .osi-endian {
+      --oe-ink: #111111;
+      --oe-muted: #555555;
+      --oe-stroke: #cfc9bc;
+      --oe-card-bg: #f1ede4;
+      --oe-badge-bg: #e2dcd0;
+      --oe-be-bg: #e84c27; --oe-be-fg: #ffffff;
+      --oe-le-bg: #d97706; --oe-le-fg: #ffffff;
+      --oe-mix-bg: #0284c7; --oe-mix-fg: #ffffff;
+      --oe-bit-bg: #0d9488; --oe-bit-fg: #ffffff;
+    }
+  </style>
+
+  <!-- L7 -->
+  <rect x="8" y="8" width="444" height="36" rx="7" fill="var(--oe-card-bg)" stroke="var(--oe-stroke)" stroke-width="1.2"/>
+  <rect x="16" y="15" width="28" height="22" rx="5" fill="var(--oe-badge-bg)"/>
+  <text x="30" y="30" fill="var(--oe-ink)" font-size="10.5" font-weight="700" text-anchor="middle">L7</text>
+  <text x="54" y="30" fill="var(--oe-ink)" font-size="12" font-weight="700">Application</text>
+  <text x="162" y="30" fill="var(--oe-muted)" font-size="10.5">DNS · FlatBuffers · OmniBuf</text>
+  <rect x="352" y="15" width="92" height="22" rx="11" fill="var(--oe-le-bg)"/>
+  <text x="398" y="30" fill="var(--oe-le-fg)" font-size="10.5" font-weight="700" text-anchor="middle">Mixed</text>
+
+  <!-- L6 -->
+  <rect x="8" y="50" width="444" height="36" rx="7" fill="var(--oe-card-bg)" stroke="var(--oe-stroke)" stroke-width="1.2"/>
+  <rect x="16" y="57" width="28" height="22" rx="5" fill="var(--oe-badge-bg)"/>
+  <text x="30" y="72" fill="var(--oe-ink)" font-size="10.5" font-weight="700" text-anchor="middle">L6</text>
+  <text x="54" y="72" fill="var(--oe-ink)" font-size="12" font-weight="700">Presentation</text>
+  <text x="162" y="72" fill="var(--oe-muted)" font-size="10.5">TLS · ASN.1 · PNG</text>
+  <rect x="352" y="57" width="92" height="22" rx="11" fill="var(--oe-be-bg)"/>
+  <text x="398" y="72" fill="var(--oe-be-fg)" font-size="10.5" font-weight="700" text-anchor="middle">Big-endian</text>
+
+  <!-- L5 -->
+  <rect x="8" y="92" width="444" height="36" rx="7" fill="var(--oe-card-bg)" stroke="var(--oe-stroke)" stroke-width="1.2"/>
+  <rect x="16" y="99" width="28" height="22" rx="5" fill="var(--oe-badge-bg)"/>
+  <text x="30" y="114" fill="var(--oe-ink)" font-size="10.5" font-weight="700" text-anchor="middle">L5</text>
+  <text x="54" y="114" fill="var(--oe-ink)" font-size="12" font-weight="700">Session</text>
+  <text x="162" y="114" fill="var(--oe-muted)" font-size="10.5">HTTP/2 · QUIC streams</text>
+  <rect x="352" y="99" width="92" height="22" rx="11" fill="var(--oe-be-bg)"/>
+  <text x="398" y="114" fill="var(--oe-be-fg)" font-size="10.5" font-weight="700" text-anchor="middle">Big-endian</text>
+
+  <!-- L4 -->
+  <rect x="8" y="134" width="444" height="36" rx="7" fill="var(--oe-card-bg)" stroke="var(--oe-stroke)" stroke-width="1.2"/>
+  <rect x="16" y="141" width="28" height="22" rx="5" fill="var(--oe-badge-bg)"/>
+  <text x="30" y="156" fill="var(--oe-ink)" font-size="10.5" font-weight="700" text-anchor="middle">L4</text>
+  <text x="54" y="156" fill="var(--oe-ink)" font-size="12" font-weight="700">Transport</text>
+  <text x="162" y="156" fill="var(--oe-muted)" font-size="10.5">TCP · UDP · QUIC</text>
+  <rect x="352" y="141" width="92" height="22" rx="11" fill="var(--oe-be-bg)"/>
+  <text x="398" y="156" fill="var(--oe-be-fg)" font-size="10.5" font-weight="700" text-anchor="middle">Big-endian</text>
+
+  <!-- L3 -->
+  <rect x="8" y="176" width="444" height="36" rx="7" fill="var(--oe-card-bg)" stroke="var(--oe-stroke)" stroke-width="1.2"/>
+  <rect x="16" y="183" width="28" height="22" rx="5" fill="var(--oe-badge-bg)"/>
+  <text x="30" y="198" fill="var(--oe-ink)" font-size="10.5" font-weight="700" text-anchor="middle">L3</text>
+  <text x="54" y="198" fill="var(--oe-ink)" font-size="12" font-weight="700">Network</text>
+  <text x="162" y="198" fill="var(--oe-muted)" font-size="10.5">IPv4 · IPv6 · ICMP</text>
+  <rect x="352" y="183" width="92" height="22" rx="11" fill="var(--oe-be-bg)"/>
+  <text x="398" y="198" fill="var(--oe-be-fg)" font-size="10.5" font-weight="700" text-anchor="middle">Big-endian</text>
+
+  <!-- L2 -->
+  <rect x="8" y="218" width="444" height="36" rx="7" fill="var(--oe-card-bg)" stroke="var(--oe-stroke)" stroke-width="1.2"/>
+  <rect x="16" y="225" width="28" height="22" rx="5" fill="var(--oe-badge-bg)"/>
+  <text x="30" y="240" fill="var(--oe-ink)" font-size="10.5" font-weight="700" text-anchor="middle">L2</text>
+  <text x="54" y="240" fill="var(--oe-ink)" font-size="12" font-weight="700">Data Link</text>
+  <text x="162" y="240" fill="var(--oe-muted)" font-size="10.5">Ethernet · Wi-Fi (LE)</text>
+  <rect x="352" y="225" width="92" height="22" rx="11" fill="var(--oe-mix-bg)"/>
+  <text x="398" y="240" fill="var(--oe-mix-fg)" font-size="10.5" font-weight="700" text-anchor="middle">Mostly BE</text>
+
+  <!-- L1 -->
+  <rect x="8" y="260" width="444" height="36" rx="7" fill="var(--oe-card-bg)" stroke="var(--oe-stroke)" stroke-width="1.2"/>
+  <rect x="16" y="267" width="28" height="22" rx="5" fill="var(--oe-badge-bg)"/>
+  <text x="30" y="282" fill="var(--oe-ink)" font-size="10.5" font-weight="700" text-anchor="middle">L1</text>
+  <text x="54" y="282" fill="var(--oe-ink)" font-size="12" font-weight="700">Physical</text>
+  <text x="162" y="282" fill="var(--oe-muted)" font-size="10.5">Ethernet · UART</text>
+  <rect x="352" y="267" width="92" height="22" rx="11" fill="var(--oe-bit-bg)"/>
+  <text x="398" y="282" fill="var(--oe-bit-fg)" font-size="10.5" font-weight="700" text-anchor="middle">LSB-first</text>
+</svg>

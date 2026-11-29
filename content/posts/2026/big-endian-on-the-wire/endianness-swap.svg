@@ -1,0 +1,91 @@
+<svg class="endian-swap" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 218" role="img" aria-label="Byte swapping between little-endian and big-endian using bswap or rev" font-family="var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+  <style>
+    .endian-swap {
+      --es-ink: #f0f6ff;
+      --es-muted: #98add1;
+      --es-stroke: #475c8a;
+      --es-pill-bg: #1b2844;
+      --es-b0-bg: #ff6b4a; --es-b0-fg: #0d121f;
+      --es-b1-bg: #38bdf8; --es-b1-fg: #0d121f;
+      --es-b2-bg: #2dd4bf; --es-b2-fg: #0d121f;
+      --es-b3-bg: #fbbf24; --es-b3-fg: #0d121f;
+    }
+    @media (prefers-color-scheme: light) {
+      :root:not([data-theme="dark"]) .endian-swap {
+        --es-ink: #111111;
+        --es-muted: #555555;
+        --es-stroke: #222222;
+        --es-pill-bg: #ebe6db;
+        --es-b0-bg: #e84c27; --es-b0-fg: #ffffff;
+        --es-b1-bg: #0284c7; --es-b1-fg: #ffffff;
+        --es-b2-bg: #0d9488; --es-b2-fg: #ffffff;
+        --es-b3-bg: #d97706; --es-b3-fg: #ffffff;
+      }
+    }
+    [data-theme="light"] .endian-swap {
+      --es-ink: #111111;
+      --es-muted: #555555;
+      --es-stroke: #222222;
+      --es-pill-bg: #ebe6db;
+      --es-b0-bg: #e84c27; --es-b0-fg: #ffffff;
+      --es-b1-bg: #0284c7; --es-b1-fg: #ffffff;
+      --es-b2-bg: #0d9488; --es-b2-fg: #ffffff;
+      --es-b3-bg: #d97706; --es-b3-fg: #ffffff;
+    }
+  </style>
+
+  <!-- Byte column headers -->
+  <text x="210" y="18" fill="var(--es-muted)" font-size="10.5" font-weight="600" text-anchor="middle">Byte 0</text>
+  <text x="300" y="18" fill="var(--es-muted)" font-size="10.5" font-weight="600" text-anchor="middle">Byte 1</text>
+  <text x="390" y="18" fill="var(--es-muted)" font-size="10.5" font-weight="600" text-anchor="middle">Byte 2</text>
+  <text x="480" y="18" fill="var(--es-muted)" font-size="10.5" font-weight="600" text-anchor="middle">Byte 3</text>
+
+  <!-- Top row: Little-endian -->
+  <text x="16" y="52" fill="var(--es-ink)" font-size="13" font-weight="700">Little-endian</text>
+
+  <rect x="172" y="28" width="76" height="38" rx="6" fill="var(--es-b3-bg)" stroke="var(--es-stroke)" stroke-width="1.5"/>
+  <text x="210" y="52" fill="var(--es-b3-fg)" font-size="13.5" font-weight="700" text-anchor="middle">0x78</text>
+
+  <rect x="262" y="28" width="76" height="38" rx="6" fill="var(--es-b2-bg)" stroke="var(--es-stroke)" stroke-width="1.5"/>
+  <text x="300" y="52" fill="var(--es-b2-fg)" font-size="13.5" font-weight="700" text-anchor="middle">0x56</text>
+
+  <rect x="352" y="28" width="76" height="38" rx="6" fill="var(--es-b1-bg)" stroke="var(--es-stroke)" stroke-width="1.5"/>
+  <text x="390" y="52" fill="var(--es-b1-fg)" font-size="13.5" font-weight="700" text-anchor="middle">0x34</text>
+
+  <rect x="442" y="28" width="76" height="38" rx="6" fill="var(--es-b0-bg)" stroke="var(--es-stroke)" stroke-width="1.5"/>
+  <text x="480" y="52" fill="var(--es-b0-fg)" font-size="13.5" font-weight="700" text-anchor="middle">0x12</text>
+
+  <!-- Instruction pill -->
+  <rect x="16" y="99" width="124" height="32" rx="7" fill="var(--es-pill-bg)" stroke="var(--es-stroke)" stroke-width="1.5"/>
+  <text x="78" y="119" fill="var(--es-ink)" font-size="12" font-weight="700" text-anchor="middle">bswap / rev</text>
+
+  <!-- Crossing byte-swap lanes -->
+  <path d="M 210,70 C 210,115 480,115 480,160" fill="none" stroke="var(--es-b3-bg)" stroke-width="3" stroke-linecap="round" opacity="0.9"/>
+  <path d="M 300,70 C 300,115 390,115 390,160" fill="none" stroke="var(--es-b2-bg)" stroke-width="3" stroke-linecap="round" opacity="0.9"/>
+  <path d="M 390,70 C 390,115 300,115 300,160" fill="none" stroke="var(--es-b1-bg)" stroke-width="3" stroke-linecap="round" opacity="0.9"/>
+  <path d="M 480,70 C 480,115 210,115 210,160" fill="none" stroke="var(--es-b0-bg)" stroke-width="3" stroke-linecap="round" opacity="0.9"/>
+
+  <circle cx="210" cy="70" r="3.5" fill="var(--es-b3-bg)"/>
+  <circle cx="480" cy="160" r="3.5" fill="var(--es-b3-bg)"/>
+  <circle cx="300" cy="70" r="3.5" fill="var(--es-b2-bg)"/>
+  <circle cx="390" cy="160" r="3.5" fill="var(--es-b2-bg)"/>
+  <circle cx="390" cy="70" r="3.5" fill="var(--es-b1-bg)"/>
+  <circle cx="300" cy="160" r="3.5" fill="var(--es-b1-bg)"/>
+  <circle cx="480" cy="70" r="3.5" fill="var(--es-b0-bg)"/>
+  <circle cx="210" cy="160" r="3.5" fill="var(--es-b0-bg)"/>
+
+  <!-- Bottom row: Big-endian -->
+  <text x="16" y="188" fill="var(--es-ink)" font-size="13" font-weight="700">Big-endian</text>
+
+  <rect x="172" y="164" width="76" height="38" rx="6" fill="var(--es-b0-bg)" stroke="var(--es-stroke)" stroke-width="1.5"/>
+  <text x="210" y="188" fill="var(--es-b0-fg)" font-size="13.5" font-weight="700" text-anchor="middle">0x12</text>
+
+  <rect x="262" y="164" width="76" height="38" rx="6" fill="var(--es-b1-bg)" stroke="var(--es-stroke)" stroke-width="1.5"/>
+  <text x="300" y="188" fill="var(--es-b1-fg)" font-size="13.5" font-weight="700" text-anchor="middle">0x34</text>
+
+  <rect x="352" y="164" width="76" height="38" rx="6" fill="var(--es-b2-bg)" stroke="var(--es-stroke)" stroke-width="1.5"/>
+  <text x="390" y="188" fill="var(--es-b2-fg)" font-size="13.5" font-weight="700" text-anchor="middle">0x56</text>
+
+  <rect x="442" y="164" width="76" height="38" rx="6" fill="var(--es-b3-bg)" stroke="var(--es-stroke)" stroke-width="1.5"/>
+  <text x="480" y="188" fill="var(--es-b3-fg)" font-size="13.5" font-weight="700" text-anchor="middle">0x78</text>
+</svg>

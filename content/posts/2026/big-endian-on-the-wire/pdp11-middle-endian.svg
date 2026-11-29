@@ -1,0 +1,72 @@
+<svg class="pdp-diag" xmlns="http://www.w3.org/2000/svg" width="540" viewBox="0 0 540 162" role="img" aria-label="PDP-11 middle-endian byte order for 0x12345678 compared to big-endian and little-endian" font-family="var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+  <style>
+    .pdp-diag {
+      --pd-ink: #f0f6ff;
+      --pd-muted: #98add1;
+      --pd-stroke: #475c8a;
+      --pd-b0-bg: #ff6b4a; --pd-b0-fg: #0d121f;
+      --pd-b1-bg: #38bdf8; --pd-b1-fg: #0d121f;
+      --pd-b2-bg: #2dd4bf; --pd-b2-fg: #0d121f;
+      --pd-b3-bg: #fbbf24; --pd-b3-fg: #0d121f;
+    }
+    @media (prefers-color-scheme: light) {
+      :root:not([data-theme="dark"]) .pdp-diag {
+        --pd-ink: #111111;
+        --pd-muted: #555555;
+        --pd-stroke: #222222;
+        --pd-b0-bg: #e84c27; --pd-b0-fg: #ffffff;
+        --pd-b1-bg: #0284c7; --pd-b1-fg: #ffffff;
+        --pd-b2-bg: #0d9488; --pd-b2-fg: #ffffff;
+        --pd-b3-bg: #d97706; --pd-b3-fg: #ffffff;
+      }
+    }
+    [data-theme="light"] .pdp-diag {
+      --pd-ink: #111111;
+      --pd-muted: #555555;
+      --pd-stroke: #222222;
+      --pd-b0-bg: #e84c27; --pd-b0-fg: #ffffff;
+      --pd-b1-bg: #0284c7; --pd-b1-fg: #ffffff;
+      --pd-b2-bg: #0d9488; --pd-b2-fg: #ffffff;
+      --pd-b3-bg: #d97706; --pd-b3-fg: #ffffff;
+    }
+  </style>
+
+  <!-- Byte column headers -->
+  <text x="210" y="18" fill="var(--pd-muted)" font-size="10.5" font-weight="600" text-anchor="middle">Byte 0</text>
+  <text x="300" y="18" fill="var(--pd-muted)" font-size="10.5" font-weight="600" text-anchor="middle">Byte 1</text>
+  <text x="390" y="18" fill="var(--pd-muted)" font-size="10.5" font-weight="600" text-anchor="middle">Byte 2</text>
+  <text x="480" y="18" fill="var(--pd-muted)" font-size="10.5" font-weight="600" text-anchor="middle">Byte 3</text>
+
+  <!-- Big-endian -->
+  <text x="16" y="49" fill="var(--pd-ink)" font-size="12.5" font-weight="700">Big-endian</text>
+  <rect x="172" y="28" width="76" height="34" rx="6" fill="var(--pd-b0-bg)" stroke="var(--pd-stroke)" stroke-width="1.5"/>
+  <text x="210" y="50" fill="var(--pd-b0-fg)" font-size="13" font-weight="700" text-anchor="middle">0x12</text>
+  <rect x="262" y="28" width="76" height="34" rx="6" fill="var(--pd-b1-bg)" stroke="var(--pd-stroke)" stroke-width="1.5"/>
+  <text x="300" y="50" fill="var(--pd-b1-fg)" font-size="13" font-weight="700" text-anchor="middle">0x34</text>
+  <rect x="352" y="28" width="76" height="34" rx="6" fill="var(--pd-b2-bg)" stroke="var(--pd-stroke)" stroke-width="1.5"/>
+  <text x="390" y="50" fill="var(--pd-b2-fg)" font-size="13" font-weight="700" text-anchor="middle">0x56</text>
+  <rect x="442" y="28" width="76" height="34" rx="6" fill="var(--pd-b3-bg)" stroke="var(--pd-stroke)" stroke-width="1.5"/>
+  <text x="480" y="50" fill="var(--pd-b3-fg)" font-size="13" font-weight="700" text-anchor="middle">0x78</text>
+
+  <!-- Little-endian -->
+  <text x="16" y="95" fill="var(--pd-ink)" font-size="12.5" font-weight="700">Little-endian</text>
+  <rect x="172" y="74" width="76" height="34" rx="6" fill="var(--pd-b3-bg)" stroke="var(--pd-stroke)" stroke-width="1.5"/>
+  <text x="210" y="96" fill="var(--pd-b3-fg)" font-size="13" font-weight="700" text-anchor="middle">0x78</text>
+  <rect x="262" y="74" width="76" height="34" rx="6" fill="var(--pd-b2-bg)" stroke="var(--pd-stroke)" stroke-width="1.5"/>
+  <text x="300" y="96" fill="var(--pd-b2-fg)" font-size="13" font-weight="700" text-anchor="middle">0x56</text>
+  <rect x="352" y="74" width="76" height="34" rx="6" fill="var(--pd-b1-bg)" stroke="var(--pd-stroke)" stroke-width="1.5"/>
+  <text x="390" y="96" fill="var(--pd-b1-fg)" font-size="13" font-weight="700" text-anchor="middle">0x34</text>
+  <rect x="442" y="74" width="76" height="34" rx="6" fill="var(--pd-b0-bg)" stroke="var(--pd-stroke)" stroke-width="1.5"/>
+  <text x="480" y="96" fill="var(--pd-b0-fg)" font-size="13" font-weight="700" text-anchor="middle">0x12</text>
+
+  <!-- PDP-11 middle-endian -->
+  <text x="16" y="141" fill="var(--pd-ink)" font-size="12.5" font-weight="700">PDP-11 (32-bit)</text>
+  <rect x="172" y="120" width="76" height="34" rx="6" fill="var(--pd-b1-bg)" stroke="var(--pd-stroke)" stroke-width="1.5"/>
+  <text x="210" y="142" fill="var(--pd-b1-fg)" font-size="13" font-weight="700" text-anchor="middle">0x34</text>
+  <rect x="262" y="120" width="76" height="34" rx="6" fill="var(--pd-b0-bg)" stroke="var(--pd-stroke)" stroke-width="1.5"/>
+  <text x="300" y="142" fill="var(--pd-b0-fg)" font-size="13" font-weight="700" text-anchor="middle">0x12</text>
+  <rect x="352" y="120" width="76" height="34" rx="6" fill="var(--pd-b3-bg)" stroke="var(--pd-stroke)" stroke-width="1.5"/>
+  <text x="390" y="142" fill="var(--pd-b3-fg)" font-size="13" font-weight="700" text-anchor="middle">0x78</text>
+  <rect x="442" y="120" width="76" height="34" rx="6" fill="var(--pd-b2-bg)" stroke="var(--pd-stroke)" stroke-width="1.5"/>
+  <text x="480" y="142" fill="var(--pd-b2-fg)" font-size="13" font-weight="700" text-anchor="middle">0x56</text>
+</svg>

@@ -31,7 +31,7 @@ Let's use the number `300`. In binary, `300` is `1 0010 1100` (9 bits). Send it 
 
 That's 55 bits of nothing. If we're encoding something like a Protobuf field number or an array length, we probably don't need anywhere near 64 bits.
 
-We could remove those leading zeros, but then how would we encode two integers next to each other? If I write out the bits for `300` immediately followed by the bits for `5`, there's no way to recover those two numbers unless we know their lengths. There are quite a few ways to solve this.
+We could remove those leading zeros, but then how would we encode two integers next to each other? If I write out the bits for `300` immediately followed by the bits for `5`, there's no way to recover those two numbers unless we know their lengths, which naively, would be another number we have to encode! The good news is that there are quite a few ways to solve this and we're going to cover a few of the popular ones.
 
 ## Six Integer Encodings
 
@@ -43,7 +43,7 @@ Protobuf uses [LEB128](https://protobuf.dev/programming-guides/encoding/#varints
 {{< image src="layout-leb128.svg" class="center" inline="true" >}}
 {{< /diagram >}}
 
-There are already two implementations of this in Go that we can benchmark: [`encoding/binary.Uvarint`](https://pkg.go.dev/encoding/binary#Uvarint) in the standard library and [`protowire.ConsumeVarint`](https://pkg.go.dev/google.golang.org/protobuf/encoding/protowire#ConsumeVarint) in the Protobuf library. The Protobuf implementation unrolls the decoding loop, while the standard library uses a regular loop. I also wrote my own version (`LEB128 (fast1B)` in the benchmarks below) that handles single-byte integers directly inside the outer loop:
+There are already two implementations of this in Go that we can benchmark: [`encoding/binary.Uvarint`](https://pkg.go.dev/encoding/binary#Uvarint) in the standard library and [`protowire.ConsumeVarint`](https://pkg.go.dev/google.golang.org/protobuf/encoding/protowire#ConsumeVarint) in the Protobuf library. The Protobuf implementation unrolls the decoding loop, while the standard library uses a regular loop. I also wrote my own version (`LEB128 (fast1B)` in the benchmarks below) that handles single-byte integers in the outer loop, which appears to be a bit more efficient in many cases:
 
 ```go
 func DecodeLEB128(src []byte, dst []uint64) int {
@@ -114,11 +114,15 @@ func DecodeQUIC(src []byte, dst []uint64) int {
 
 What I like about this encoding is that we know exactly how many bytes to read after looking at the first byte. We can also use the functions in `encoding/binary` to read the remaining bits in one go.
 
-The downside is that we lose two bits even when encoding a single-byte integer. We also can't store anything larger than `2^62 - 1`. That's fine for HTTP/3 frame lengths, but I wanted OmniBuf to support the entire `uint64` range.
+With this encoding, we can't store anything larger than `2^62 - 1`. That's fine for HTTP/3 frame lengths, but I wanted OmniBuf to support the entire `uint64` range. Also, this is big endian byte ordering AKA network ordering. Almost all modern processors use little-endian byte ordering. Google actually used little endian byte ordering in the original versions of QUIC (aka gQUIC) and it was switched to big endian when being adopted as a standard by the IETF.
+
+{{< figure src="quic-endian-slide.png" alt="Slide 2 from the IETF 97 QUIC endianness presentation: Big ('Every network protocol ever*') vs Little ('Every CPU in existence*')" caption="Martin Thomson's QUIC Endian slide from IETF 97 ([watch the discussion on YouTube](https://youtu.be/u9C4k_Zia54?t=6981))." >}}
+
+Honestly, this alone is an interesting story and worthy of a full article. But that will wait for another time.
 
 ### OmniBuf
 
-For [OmniBuf](https://omnibuf.com/how-it-works#prefix-varints), I wanted something like QUIC's varints that still kept the full 64-bit range and could fit `127` in a single byte. I also wanted little-endian byte order to avoid byte swapping on the CPUs I typically work with.
+For [OmniBuf](https://omnibuf.com/how-it-works#prefix-varints), I wanted something like QUIC's varints that still kept the full 64-bit range and could fit `127` in a single byte. I also wanted little-endian byte order to avoid byte swapping most CPUs.
 
 I went with a variation of prefix varints, similar to Rust's [`vint64`](https://docs.rs/vint64/latest/vint64/) and [LLVM's MLIR bytecode varints](https://mlir.llvm.org/docs/BytecodeFormat/). Instead of QUIC's top two bits, we count the trailing zeros at the bottom of the first byte. Since the integer is little-endian, keeping the tag in the low bits leaves all the payload bits contiguous so we can strip it with a single right shift:
 
@@ -1110,7 +1114,7 @@ We've gone from copying 80 KB in around a microsecond to spending roughly 390 µ
 
 The same thing happens with LEB128 and OmniBuf on `Skewed`. LEB128 grew by 14 bytes (`15,386 B` to `15,400 B`), consistent with zstd writing it uncompressed. That's why `Encode + zstd` barely took any longer than raw encoding. OmniBuf shrank from `16,009 B` to `15,428 B`, probably because of the extra zero bytes in its 9-byte `Huge` values. In that case, zstd actually ran the full compressor and burned a lot of CPU to save 581 bytes.
 
-## Which Encoding Would I Use?
+## Now what?
 
 I'm still happy with my choice of varint encoding for OmniBuf. And after running these benchmarks, I'd be much more inclined to use fixed-width integers for large arrays of numbers.
 

@@ -1,0 +1,61 @@
+<svg class="quic-stack" xmlns="http://www.w3.org/2000/svg" width="460" viewBox="0 0 460 218" role="img" aria-label="Nested byte order of a hypothetical little-endian QUIC packet inside big-endian IP and UDP carrying big-endian TLS 1.3" font-family="var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+  <style>
+    .quic-stack {
+      --qs-ink: #f0f6ff;
+      --qs-muted: #98add1;
+      --qs-be-bg: #1c2438;
+      --qs-be-stroke: #ff6b4a;
+      --qs-be-pill: #ff6b4a; --qs-be-pill-fg: #0d121f;
+      --qs-le-bg: #2a2417;
+      --qs-le-stroke: #fbbf24;
+      --qs-le-pill: #fbbf24; --qs-le-pill-fg: #0d121f;
+    }
+    @media (prefers-color-scheme: light) {
+      :root:not([data-theme="dark"]) .quic-stack {
+        --qs-ink: #111111;
+        --qs-muted: #555555;
+        --qs-be-bg: #f6efe9;
+        --qs-be-stroke: #e84c27;
+        --qs-be-pill: #e84c27; --qs-be-pill-fg: #ffffff;
+        --qs-le-bg: #fbf4e4;
+        --qs-le-stroke: #d97706;
+        --qs-le-pill: #d97706; --qs-le-pill-fg: #ffffff;
+      }
+    }
+    [data-theme="light"] .quic-stack {
+      --qs-ink: #111111;
+      --qs-muted: #555555;
+      --qs-be-bg: #f6efe9;
+      --qs-be-stroke: #e84c27;
+      --qs-be-pill: #e84c27; --qs-be-pill-fg: #ffffff;
+      --qs-le-bg: #fbf4e4;
+      --qs-le-stroke: #d97706;
+      --qs-le-pill: #d97706; --qs-le-pill-fg: #ffffff;
+    }
+  </style>
+
+  <!-- Outer: IP (Big-endian) -->
+  <rect x="8" y="8" width="444" height="202" rx="10" fill="var(--qs-be-bg)" stroke="var(--qs-be-stroke)" stroke-width="1.6"/>
+  <text x="22" y="30" fill="var(--qs-ink)" font-size="12.5" font-weight="700">IP Header</text>
+  <rect x="348" y="15" width="90" height="22" rx="11" fill="var(--qs-be-pill)"/>
+  <text x="393" y="30" fill="var(--qs-be-pill-fg)" font-size="10.5" font-weight="700" text-anchor="middle">Big-endian</text>
+
+  <!-- Layer 2: UDP (Big-endian) -->
+  <rect x="22" y="44" width="416" height="152" rx="9" fill="var(--qs-be-bg)" stroke="var(--qs-be-stroke)" stroke-width="1.6"/>
+  <text x="36" y="66" fill="var(--qs-ink)" font-size="12.5" font-weight="700">UDP Header</text>
+  <rect x="334" y="51" width="90" height="22" rx="11" fill="var(--qs-be-pill)"/>
+  <text x="379" y="66" fill="var(--qs-be-pill-fg)" font-size="10.5" font-weight="700" text-anchor="middle">Big-endian</text>
+
+  <!-- Layer 3: QUIC (Little-endian?) -->
+  <rect x="36" y="80" width="388" height="102" rx="8" fill="var(--qs-le-bg)" stroke="var(--qs-le-stroke)" stroke-width="1.8" stroke-dasharray="5 3"/>
+  <text x="50" y="102" fill="var(--qs-ink)" font-size="12.5" font-weight="700">QUIC Packet</text>
+  <rect x="302" y="87" width="108" height="22" rx="11" fill="var(--qs-le-pill)"/>
+  <text x="356" y="102" fill="var(--qs-le-pill-fg)" font-size="10.5" font-weight="700" text-anchor="middle">Little-endian?</text>
+
+  <!-- Inner: TLS 1.3 CRYPTO frame (Big-endian) -->
+  <rect x="50" y="118" width="360" height="50" rx="7" fill="var(--qs-be-bg)" stroke="var(--qs-be-stroke)" stroke-width="1.6"/>
+  <text x="64" y="140" fill="var(--qs-ink)" font-size="12" font-weight="700">TLS 1.3 (CRYPTO frame)</text>
+  <text x="64" y="157" fill="var(--qs-muted)" font-size="10.5">Handshake records</text>
+  <rect x="306" y="132" width="90" height="22" rx="11" fill="var(--qs-be-pill)"/>
+  <text x="351" y="147" fill="var(--qs-be-pill-fg)" font-size="10.5" font-weight="700" text-anchor="middle">Big-endian</text>
+</svg>

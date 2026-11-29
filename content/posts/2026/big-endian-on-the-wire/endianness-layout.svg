@@ -1,0 +1,93 @@
+<svg class="endian-diag" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 208" role="img" aria-label="Comparison of big-endian and little-endian byte order for 32-bit integer 0x12345678" font-family="var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+  <style>
+    .endian-diag {
+      --ed-ink: #f0f6ff;
+      --ed-muted: #98add1;
+      --ed-stroke: #475c8a;
+      --ed-divider: #2b3a59;
+      --ed-b0-bg: #ff6b4a; --ed-b0-fg: #0d121f;
+      --ed-b1-bg: #38bdf8; --ed-b1-fg: #0d121f;
+      --ed-b2-bg: #2dd4bf; --ed-b2-fg: #0d121f;
+      --ed-b3-bg: #fbbf24; --ed-b3-fg: #0d121f;
+    }
+    @media (prefers-color-scheme: light) {
+      :root:not([data-theme="dark"]) .endian-diag {
+        --ed-ink: #111111;
+        --ed-muted: #555555;
+        --ed-stroke: #222222;
+        --ed-divider: #d4cfc4;
+        --ed-b0-bg: #e84c27; --ed-b0-fg: #ffffff;
+        --ed-b1-bg: #0284c7; --ed-b1-fg: #ffffff;
+        --ed-b2-bg: #0d9488; --ed-b2-fg: #ffffff;
+        --ed-b3-bg: #d97706; --ed-b3-fg: #ffffff;
+      }
+    }
+    [data-theme="light"] .endian-diag {
+      --ed-ink: #111111;
+      --ed-muted: #555555;
+      --ed-stroke: #222222;
+      --ed-divider: #d4cfc4;
+      --ed-b0-bg: #e84c27; --ed-b0-fg: #ffffff;
+      --ed-b1-bg: #0284c7; --ed-b1-fg: #ffffff;
+      --ed-b2-bg: #0d9488; --ed-b2-fg: #ffffff;
+      --ed-b3-bg: #d97706; --ed-b3-fg: #ffffff;
+    }
+  </style>
+
+  <!-- Value breakdown -->
+  <text x="16" y="34" fill="var(--ed-muted)" font-size="11.5" font-weight="600">Value</text>
+  <text x="148" y="34" fill="var(--ed-ink)" font-size="13.5" font-weight="700">0x</text>
+
+  <rect x="172" y="14" width="48" height="28" rx="5" fill="var(--ed-b0-bg)" stroke="var(--ed-stroke)" stroke-width="1.2"/>
+  <text x="196" y="33" fill="var(--ed-b0-fg)" font-size="13" font-weight="700" text-anchor="middle">12</text>
+  <text x="196" y="56" fill="var(--ed-b0-bg)" font-size="9.5" font-weight="700" text-anchor="middle">MSB</text>
+
+  <rect x="224" y="14" width="48" height="28" rx="5" fill="var(--ed-b1-bg)" stroke="var(--ed-stroke)" stroke-width="1.2"/>
+  <text x="248" y="33" fill="var(--ed-b1-fg)" font-size="13" font-weight="700" text-anchor="middle">34</text>
+
+  <rect x="276" y="14" width="48" height="28" rx="5" fill="var(--ed-b2-bg)" stroke="var(--ed-stroke)" stroke-width="1.2"/>
+  <text x="300" y="33" fill="var(--ed-b2-fg)" font-size="13" font-weight="700" text-anchor="middle">56</text>
+
+  <rect x="328" y="14" width="48" height="28" rx="5" fill="var(--ed-b3-bg)" stroke="var(--ed-stroke)" stroke-width="1.2"/>
+  <text x="352" y="33" fill="var(--ed-b3-fg)" font-size="13" font-weight="700" text-anchor="middle">78</text>
+  <text x="352" y="56" fill="var(--ed-b3-bg)" font-size="9.5" font-weight="700" text-anchor="middle">LSB</text>
+
+  <!-- Divider -->
+  <line x1="16" y1="68" x2="524" y2="68" stroke="var(--ed-divider)" stroke-width="1.2"/>
+
+  <!-- Byte column headers -->
+  <text x="210" y="88" fill="var(--ed-muted)" font-size="10.5" font-weight="600" text-anchor="middle">Byte 0</text>
+  <text x="300" y="88" fill="var(--ed-muted)" font-size="10.5" font-weight="600" text-anchor="middle">Byte 1</text>
+  <text x="390" y="88" fill="var(--ed-muted)" font-size="10.5" font-weight="600" text-anchor="middle">Byte 2</text>
+  <text x="480" y="88" fill="var(--ed-muted)" font-size="10.5" font-weight="600" text-anchor="middle">Byte 3</text>
+
+  <!-- Big-endian -->
+  <text x="16" y="124" fill="var(--ed-ink)" font-size="13" font-weight="700">Big-endian</text>
+
+  <rect x="172" y="100" width="76" height="38" rx="6" fill="var(--ed-b0-bg)" stroke="var(--ed-stroke)" stroke-width="1.5"/>
+  <text x="210" y="124" fill="var(--ed-b0-fg)" font-size="13.5" font-weight="700" text-anchor="middle">0x12</text>
+
+  <rect x="262" y="100" width="76" height="38" rx="6" fill="var(--ed-b1-bg)" stroke="var(--ed-stroke)" stroke-width="1.5"/>
+  <text x="300" y="124" fill="var(--ed-b1-fg)" font-size="13.5" font-weight="700" text-anchor="middle">0x34</text>
+
+  <rect x="352" y="100" width="76" height="38" rx="6" fill="var(--ed-b2-bg)" stroke="var(--ed-stroke)" stroke-width="1.5"/>
+  <text x="390" y="124" fill="var(--ed-b2-fg)" font-size="13.5" font-weight="700" text-anchor="middle">0x56</text>
+
+  <rect x="442" y="100" width="76" height="38" rx="6" fill="var(--ed-b3-bg)" stroke="var(--ed-stroke)" stroke-width="1.5"/>
+  <text x="480" y="124" fill="var(--ed-b3-fg)" font-size="13.5" font-weight="700" text-anchor="middle">0x78</text>
+
+  <!-- Little-endian -->
+  <text x="16" y="180" fill="var(--ed-ink)" font-size="13" font-weight="700">Little-endian</text>
+
+  <rect x="172" y="156" width="76" height="38" rx="6" fill="var(--ed-b3-bg)" stroke="var(--ed-stroke)" stroke-width="1.5"/>
+  <text x="210" y="180" fill="var(--ed-b3-fg)" font-size="13.5" font-weight="700" text-anchor="middle">0x78</text>
+
+  <rect x="262" y="156" width="76" height="38" rx="6" fill="var(--ed-b2-bg)" stroke="var(--ed-stroke)" stroke-width="1.5"/>
+  <text x="300" y="180" fill="var(--ed-b2-fg)" font-size="13.5" font-weight="700" text-anchor="middle">0x56</text>
+
+  <rect x="352" y="156" width="76" height="38" rx="6" fill="var(--ed-b1-bg)" stroke="var(--ed-stroke)" stroke-width="1.5"/>
+  <text x="390" y="180" fill="var(--ed-b1-fg)" font-size="13.5" font-weight="700" text-anchor="middle">0x34</text>
+
+  <rect x="442" y="156" width="76" height="38" rx="6" fill="var(--ed-b0-bg)" stroke="var(--ed-stroke)" stroke-width="1.5"/>
+  <text x="480" y="180" fill="var(--ed-b0-fg)" font-size="13.5" font-weight="700" text-anchor="middle">0x12</text>
+</svg>
