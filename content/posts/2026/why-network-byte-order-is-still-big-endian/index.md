@@ -5,33 +5,33 @@ categories: ["article", "engineering"]
 tags: ["networking", "quic", "http3", "protocols", "wire-format"]
 keywords: ["network byte order", "big-endian", "little-endian", "quic endianness", "ietf 97 quic", "gquic q039", "ien 137"]
 description: "Most computers today are little-endian, yet almost every network protocol is big-endian. How network byte order became the default, and why QUIC switched back."
-slug: "big-endian-on-the-wire"
+slug: "why-network-byte-order-is-still-big-endian"
 cover: "cover.svg"
-images: ["/posts/big-endian-on-the-wire/cover.svg"]
+images: ["/posts/why-network-byte-order-is-still-big-endian/cover.svg"]
 type: "posts"
 devtoSkip: true
-canonical_url: https://kmcd.dev/posts/big-endian-on-the-wire/
+canonical_url: https://kmcd.dev/posts/why-network-byte-order-is-still-big-endian/
 ---
 
-I briefly mentioned network byte order in my post on [variable-length integers](/posts/variable-length-integers/). It's a bit strange that most of the computers we use today are little-endian, yet the protocols they use to talk to each other are mostly big-endian.
+Google managed to deploy a little-endian transport protocol across Chrome and its own servers in the 2010s. Then the IETF got involved, and by 2017, QUIC was big-endian.
 
-Google's original implementation of QUIC was little-endian. It stayed that way until the IETF got involved. By 2017, even Google's own implementation had switched to big-endian.
+I wanted to know why. Almost all of the computers running QUIC were little-endian anyway.
 
-## Big vs. little-endian
+## Big-endian vs. little-endian
 
-For a 32-bit value like `0x12345678`, the two formats lay out the same four bytes in opposite order:
+For a 32-bit value like `0x12345678`, the two byte orders lay out the same four bytes in opposite order:
 
 {{< diagram >}}
 {{< image src="endianness-layout.svg" class="center" inline="true" >}}
 {{< /diagram >}}
 
-Converting between the two takes very little machine code on modern hardware. On x86 there's [`bswap`](https://www.felixcloutier.com/x86/bswap) (plus `movbe` on newer chips, which combines the load and byte swap), and on ARM there's [`rev`](https://developer.arm.com/documentation/ddi0602/latest/Base-Instructions/REV--Byte-reverse-word-).
+To convert between the two, a single CPU instruction can reverse all four bytes:
 
 {{< diagram >}}
 {{< image src="endianness-swap.svg" class="center" inline="true" >}}
 {{< /diagram >}}
 
-With Go 1.27.4 on `amd64`, compiling `binary.LittleEndian.Uint32(b)` vs. `binary.BigEndian.Uint32(b)` produces this right after the slice bounds check:
+In Go 1.27.4 (`GOAMD64=v1`), `binary.LittleEndian.Uint32(b)` and `binary.BigEndian.Uint32(b)` compile to this right after the bounds check:
 
 ```asm
 ; binary.LittleEndian.Uint32(b)
@@ -42,7 +42,7 @@ MOVL   (AX), AX
 BSWAPL AX
 ```
 
-On `arm64`, the big-endian load compiles to `MOVWU (R0), R1` followed by `REVW R1, R0`.
+That [`bswap`](https://www.felixcloutier.com/x86/bswap) instruction reverses the order of the bytes in the register. With `GOAMD64=v3`, which requires `MOVBE` support, the load and swap become a single `MOVBEL (AX), AX`. On `arm64`, the big-endian load compiles to `MOVWU (R0), R1` followed by [`REVW`](https://developer.arm.com/documentation/ddi0602/latest/Base-Instructions/REV--Byte-reverse-word-) `R1, R0`.
 
 ## Network byte order
 
@@ -58,13 +58,13 @@ The terms themselves come from [IEN 137](https://www.rfc-editor.org/ien/ien137.t
 
 {{< figure src="holy-war-eggs.jpg" width="520px" alt="Editorial cartoon of Big-Endian and Little-Endian Lilliputian engineers arguing over opposite ends of a giant boiled egg" caption="The original holy war over endianness involved eggs." >}}
 
-By 1981, both [IP](https://www.rfc-editor.org/rfc/rfc791.html#appendix-B) (RFC 791) and [TCP](https://www.rfc-editor.org/rfc/rfc793.html) (RFC 793) specified big-endian byte order. Anyone who has ever called `htons()` or `htonl()` has run into this convention; the `"n"` stands for network byte order.
+By 1981, both [IP](https://www.rfc-editor.org/rfc/rfc791.html#appendix-B) (RFC 791) and [TCP](https://www.rfc-editor.org/rfc/rfc793.html) (RFC 793) specified big-endian byte order. Anyone who has ever called `htons()` or `htonl()` has run into this convention; the `"n"` stands for network.
 
 I particularly like the `BUGS` section of the original 1983 4.2BSD [`byteorder(3)`](https://man.freebsd.org/cgi/man.cgi?query=byteorder&sektion=3&manpath=4.2BSD) man page for those functions:
 
 > On the VAX bytes are handled backwards from most everyone else in the world. This is not expected to be fixed in the near future.
 
-IP addresses are also nice to work with in big-endian. Storing IPv4 addresses as four bytes lets you sort them lexicographically with `memcmp` and get the same result as sorting `uint32`s. The bits are also already in the order you'd want for a radix trie.
+IP addresses are also nice to work with in big-endian. Storing IPv4 (4 bytes) or IPv6 (16 bytes) addresses this way lets you sort them lexicographically with `memcmp` and get the same order as comparing them numerically. The bits are also already in the order you'd want for a radix trie.
 
 It makes reading packet captures a little easier too. I much prefer seeing `01 BB` for port 443 over `BB 01`.
 
@@ -74,15 +74,13 @@ Network byte order was also the native byte order on a lot of older server and n
 {{< image src="osi-endianness.svg" class="center" inline="true" >}}
 {{< /diagram >}}
 
-Google's infrastructure in the 2010s looked quite a bit different.
-
 ## Little-endian QUIC
 
-Google didn't have much reason to care about big-endian CPUs when developing gQUIC.
+Google's hardware in 2016 was quite different: Chrome clients and Google's server fleet were overwhelmingly little-endian x86 and ARM, so Google didn't have much reason to care about big-endian CPUs when developing gQUIC.
 
 In November 2016, the IETF QUIC Working Group met at **IETF 97** to standardize QUIC. Byte order came up right away.
 
-In the [IETF 97 Core Protocol Spec slides](https://datatracker.ietf.org/meeting/97/materials/slides-97-quic-core-protocol-spec-00), Jana Iyengar had this slide under *Endian-ness*:
+In the [IETF 97 Core Protocol Spec slides](https://datatracker.ietf.org/meeting/97/materials/slides-97-quic-core-protocol-spec-00), Jana Iyengar's slide on endianness had the following bullet points:
 
 > * Q034 uses little-endian numbers, since Chrome runs only on little-endian machines.
 > * Also, there are about 21 big-endian machines left in the world.
@@ -93,7 +91,7 @@ Later in the same session, Martin Thomson gave a short presentation titled **[QU
 
 {{< figure src="quic-endian-slide.png" alt="Slide 2 from the IETF 97 QUIC endianness presentation: Big ('Every network protocol ever*') vs Little ('Every CPU in existence*')" caption="Martin Thomson's QUIC Endian slide from IETF 97 ([watch the discussion on YouTube](https://youtu.be/u9C4k_Zia54?t=6981))." >}}
 
-Given how contentious byte order was in 1980, I was expecting a much longer discussion. In the [session minutes](https://datatracker.ietf.org/meeting/97/materials/minutes-97-quic-00) (and [on YouTube](https://youtu.be/u9C4k_Zia54?t=6981)), it was over in a couple of minutes: Brian Trammell thought any performance gain was likely zero, Eric Rescorla noted that variable-length fields needed marshalling anyway, someone in Jabber asked whether QUIC was supposed to work on big-endian machines or just fail, and the room hummed clearly for big-endian.
+Given how contentious byte order was in 1980, I was expecting a much longer discussion. In the [session minutes](https://datatracker.ietf.org/meeting/97/materials/minutes-97-quic-00) (and [on YouTube](https://youtu.be/u9C4k_Zia54?t=6981)), it was over in a couple of minutes. Brian Trammell thought any performance gain was likely zero, and Eric Rescorla noted that variable-length fields needed marshalling anyway. Someone in Jabber asked whether QUIC was supposed to work on big-endian machines or just fail, and the room hummed clearly for big-endian.
 
 ## Switching the spec
 
@@ -109,22 +107,22 @@ In January 2017, Martin Thomson landed [commit `b5823a5`](https://github.com/qui
 
 Google's own implementation switched to big-endian in April 2017 ([Q039](https://quiche.googlesource.com/quiche/+/refs/heads/interop/rfcv1/quic/core/quic_versions.h)).
 
-This was a bit of a problem for anyone trying to parse QUIC traffic. [nDPI issue #634](https://github.com/ntop/nDPI/issues/634) is a good example: the parser now had to check which version of QUIC it was looking at before it knew how to read the integers.
+[nDPI issue #634](https://github.com/ntop/nDPI/issues/634) shows what happened to passive parsers after Q039. To support both versions of gQUIC, nDPI had to determine the byte order from the protocol version before decoding the remaining fields.
 
-## Was it worth it?
+## Was little-endian worth it?
 
-How much performance were we actually leaving on the table by sticking with big-endian? On x86, we're mostly talking about a `BSWAPL` instruction. How much CPU time are we really spending on byte swaps compared to encryption?
+I haven't benchmarked the two versions of QUIC, but looking at the assembly from earlier, I doubt byte order made much of a difference, especially for a protocol that encrypts nearly everything it sends.
 
-With something like [FlatBuffers](https://flatbuffers.dev/internals/) or [Cap'n Proto](https://capnproto.org/encoding.html), there's a good reason to match the CPU's byte order: you may be reading values directly out of the original buffer. I don't see much room for that in QUIC, given its variable-width and unaligned fields.
+With something like [FlatBuffers](https://flatbuffers.dev/internals/) or [Cap'n Proto](https://capnproto.org/encoding.html), there's a good reason to match the CPU's byte order: you may be reading values directly out of the original buffer. With QUIC's variable-length integers, I'd still have some decoding to do even if they were little-endian.
 
-Here's [RFC 9000](https://www.rfc-editor.org/rfc/rfc9000.html#name-variable-length-integer-enc)'s two-byte QUIC varint compared to [OmniBuf](/posts/variable-length-integers/)'s (assuming the two-byte width is already known):
+Here's how I'd decode a two-byte varint in [QUIC](https://www.rfc-editor.org/rfc/rfc9000.html#name-variable-length-integer-enc) and [OmniBuf](/posts/variable-length-integers/) (a little-endian binary format I built and benchmarked earlier), assuming the two-byte width is already known:
 
 ```go
 quic := binary.BigEndian.Uint16(quicBuf) & 0x3fff
 omnibuf := binary.LittleEndian.Uint16(omnibufBuf) >> 2
 ```
 
-Both formats spend two bits on the length of the integer. QUIC puts them in the high bits and OmniBuf puts them in the low bits.
+Both formats spend two bits in the first wire byte on the integer's length. QUIC puts them in the high bits and OmniBuf puts them in the low bits. Even with OmniBuf's little-endian encoding, I still need to shift the value after loading it. That is essentially the point Eric Rescorla was making at IETF 97.
 
 Imagine parsing a little-endian QUIC packet. The IP and UDP headers are big-endian, the QUIC header is little-endian, and any [TLS 1.3](https://www.rfc-editor.org/rfc/rfc8446.html) handshake messages inside it are big-endian again. That would be annoying.
 
@@ -132,8 +130,8 @@ Imagine parsing a little-endian QUIC packet. The IP and UDP headers are big-endi
 {{< image src="quic-stack-endianness.svg" class="center" inline="true" >}}
 {{< /diagram >}}
 
-## No win scenario
+## Stuck with big-endian
 
-I wish QUIC had stayed little-endian, mostly because I'm curious whether anything else would have followed. Google had already deployed it at enormous scale and still ended up changing the byte order.
+There are exceptions to network byte order. [WireGuard](https://www.wireguard.com/protocol/) uses little-endian integers, including the 64-bit packet counter in its transport data messages. Apparently, you can still get away with designing a little-endian network protocol.
 
-I'm tempted to dig up the old gQUIC implementation and benchmark the change. My guess is that I'd have a hard time measuring the difference.
+After watching the discussion at IETF 97, I would have voted for big-endian too. I think I would have been much more sympathetic to Google's original choice if byte swapping were still expensive.
