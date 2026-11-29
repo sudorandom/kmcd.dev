@@ -11,7 +11,6 @@ images: ["/posts/big-endian-on-the-wire/cover.svg"]
 type: "posts"
 devtoSkip: true
 canonical_url: https://kmcd.dev/posts/big-endian-on-the-wire/
-draft: true
 ---
 
 I briefly mentioned network byte order in my post on [variable-length integers](/posts/variable-length-integers/). It's a bit strange that most of the computers we use today are little-endian, yet the protocols they use to talk to each other are mostly big-endian.
