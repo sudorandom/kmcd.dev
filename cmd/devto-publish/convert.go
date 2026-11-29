@@ -206,12 +206,14 @@ func (c *converter) uniqueFilename(base, ext string) string {
 	return fmt.Sprintf("%s-%d%s", base, n+1, ext)
 }
 
-func (c *converter) assetPaths(filename, versionHash string) (localPath, publicURL string) {
+func (c *converter) assetPaths(base, ext, versionHash string) (localPath, publicURL string) {
+	name := base
+	if versionHash != "" {
+		name = base + "-" + versionHash
+	}
+	filename := c.uniqueFilename(name, ext)
 	localPath = filepath.Join(c.opts.AssetDir, c.opts.Slug, filename)
 	publicURL = fmt.Sprintf("%s%s/%s/%s", c.opts.BaseURL, c.opts.AssetURLPath, c.opts.Slug, filename)
-	if versionHash != "" {
-		publicURL += "?v=" + versionHash
-	}
 	return localPath, publicURL
 }
 
@@ -368,8 +370,7 @@ func (c *converter) handleImageLike(attrs map[string]string) string {
 			alt = readSVGAriaLabelBytes(svgBytes)
 		}
 		base := strings.TrimSuffix(filepath.Base(src), filepath.Ext(src))
-		filename := c.uniqueFilename(base, ".png")
-		localPath, publicURL := c.assetPaths(filename, shortContentHash(c.opts.Theme, svgBytes))
+		localPath, publicURL := c.assetPaths(base, ".png", shortContentHash(c.opts.Theme, svgBytes))
 		c.tasks = append(c.tasks, RenderTask{
 			Kind:       RenderSVG,
 			SourcePath: svgPath,
@@ -430,9 +431,8 @@ func (c *converter) handleChart(attrs map[string]string, inner string) string {
 		sortAttr = "true"
 	}
 
-	filename := c.uniqueFilename(base, ".png")
 	ver := shortContentHash(c.opts.Theme, []byte(rawJSON), []byte(attrs["unit"]), []byte(sortAttr))
-	localPath, publicURL := c.assetPaths(filename, ver)
+	localPath, publicURL := c.assetPaths(base, ".png", ver)
 
 	c.tasks = append(c.tasks, RenderTask{
 		Kind:       RenderChart,
@@ -454,8 +454,7 @@ func (c *converter) handleChart(attrs map[string]string, inner string) string {
 func (c *converter) handleD2(attrs map[string]string, inner string) string {
 	c.d2Idx++
 	rawD2 := strings.TrimSpace(inner)
-	filename := c.uniqueFilename(fmt.Sprintf("diagram-%d", c.d2Idx), ".png")
-	localPath, publicURL := c.assetPaths(filename, shortContentHash(c.opts.Theme, []byte(rawD2)))
+	localPath, publicURL := c.assetPaths(fmt.Sprintf("diagram-%d", c.d2Idx), ".png", shortContentHash(c.opts.Theme, []byte(rawD2)))
 
 	c.tasks = append(c.tasks, RenderTask{
 		Kind:       RenderD2,

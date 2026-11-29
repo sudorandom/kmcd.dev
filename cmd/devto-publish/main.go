@@ -270,11 +270,12 @@ func processPost(postPath string, cfg processConfig) error {
 		} else if strings.HasSuffix(lowerCover, ".svg") {
 			coverSrc := filepath.Join(postDir, fm.Cover)
 			coverBytes, _ := os.ReadFile(coverSrc)
-			outPath := filepath.Join(cfg.assetDir, fm.Slug, "cover.png")
-			publicURL := fmt.Sprintf("%s/devto/%s/cover.png", cfg.baseURL, fm.Slug)
+			coverName := "cover.png"
 			if v := shortContentHash(cfg.renderer.Theme, coverBytes); v != "" {
-				publicURL += "?v=" + v
+				coverName = "cover-" + v + ".png"
 			}
+			outPath := filepath.Join(cfg.assetDir, fm.Slug, coverName)
+			publicURL := fmt.Sprintf("%s/devto/%s/%s", cfg.baseURL, fm.Slug, coverName)
 			res.RenderTasks = append([]RenderTask{{
 				Kind:       RenderCover,
 				SourcePath: coverSrc,
