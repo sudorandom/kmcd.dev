@@ -1,15 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 310" width="820" height="310" role="img" aria-label="Side-by-side wire byte layout of a 4-field message in Protobuf (13 bytes) versus OmniBuf (14 bytes)">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 232" width="820" height="232" role="img" aria-label="Side-by-side wire byte layout of a 4-field message in Protobuf (13 bytes) versus OmniBuf (14 bytes)">
   <style>
     .bg { fill: #0f141e; }
     .panel { fill: #161d2b; stroke: #293548; stroke-width: 1.5; rx: 10; }
-    .title { font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; font-size: 15.5px; font-weight: 700; fill: #f8fafc; }
-    .subtitle { font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; font-size: 12px; fill: #94a3b8; }
+    .title { font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; font-size: 15px; font-weight: 700; fill: #f8fafc; }
     .badge-pb { fill: #451a1f; stroke: #ef4444; stroke-width: 1; rx: 5; }
     .badge-pb-txt { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; font-weight: 700; fill: #fca5a5; }
     .badge-ob { fill: #143324; stroke: #22c55e; stroke-width: 1; rx: 5; }
     .badge-ob-txt { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; font-weight: 700; fill: #86efac; }
-    .hex { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; font-weight: 700; text-anchor: middle; }
-    .lbl { font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; font-size: 9.5px; text-anchor: middle; }
+    .hex { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 700; text-anchor: middle; }
+    .lbl { font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; font-size: 10px; text-anchor: middle; }
     .amb-box { fill: #3b1820; stroke: #ef4444; stroke-width: 1.2; rx: 4; }
     .amb-hex { fill: #fecaca; }
     .amb-lbl { fill: #fca5a5; }
@@ -27,55 +26,53 @@
     .arr-lbl { fill: #86efac; }
   </style>
 
-  <rect width="820" height="310" class="bg" rx="12" />
+  <rect width="820" height="232" class="bg" rx="12" />
 
-  <!-- Panel 1: Protobuf -->
-  <rect x="20" y="18" width="780" height="128" class="panel" />
-  <text x="38" y="46" class="title">Protobuf (ambiguous without .proto)</text>
-  <text x="38" y="64" class="subtitle">Fields #1 and #2 both look like VARINT; fields #3 and #4 both look like opaque LEN blobs</text>
-  <rect x="698" y="28" width="84" height="24" class="badge-pb" />
-  <text x="740" y="44" class="badge-pb-txt" text-anchor="middle">13 bytes</text>
 
-  <g transform="translate(38, 80)">
-    <rect x="0" y="0" width="110" height="44" class="amb-box" />
-    <text x="55" y="19" class="hex amb-hex">08 01</text>
-    <text x="55" y="34" class="lbl amb-lbl">#1 VARINT (1? true?)</text>
+  <rect x="20" y="16" width="780" height="94" class="panel" />
+  <text x="36" y="42" class="title">Protobuf</text>
+  <rect x="706" y="24" width="78" height="22" class="badge-pb" />
+  <text x="745" y="39" class="badge-pb-txt" text-anchor="middle">13 bytes</text>
 
-    <rect x="120" y="0" width="130" height="44" class="amb-box" />
-    <text x="185" y="19" class="hex amb-hex">10 03</text>
-    <text x="185" y="34" class="lbl amb-lbl">#2 VARINT (+3 or -2?)</text>
+  <g transform="translate(36, 54)">
+    <rect x="0" y="0" width="110" height="42" class="amb-box" />
+    <text x="55" y="18" class="hex amb-hex">08 01</text>
+    <text x="55" y="33" class="lbl amb-lbl">#1 VARINT</text>
 
-    <rect x="260" y="0" width="210" height="44" class="amb-box" />
-    <text x="365" y="19" class="hex amb-hex">1a 03 46 52 41</text>
-    <text x="365" y="34" class="lbl amb-lbl">#3 LEN (str / bytes / submsg?)</text>
+    <rect x="120" y="0" width="130" height="42" class="amb-box" />
+    <text x="185" y="18" class="hex amb-hex">10 03</text>
+    <text x="185" y="33" class="lbl amb-lbl">#2 VARINT</text>
 
-    <rect x="480" y="0" width="260" height="44" class="amb-box" />
-    <text x="610" y="19" class="hex amb-hex">22 02 0a 14</text>
-    <text x="610" y="34" class="lbl amb-lbl">#4 LEN (bytes / submsg / packed?)</text>
+    <rect x="260" y="0" width="210" height="42" class="amb-box" />
+    <text x="365" y="18" class="hex amb-hex">1a 03 46 52 41</text>
+    <text x="365" y="33" class="lbl amb-lbl">#3 LEN</text>
+
+    <rect x="480" y="0" width="268" height="42" class="amb-box" />
+    <text x="614" y="18" class="hex amb-hex">22 02 0a 14</text>
+    <text x="614" y="33" class="lbl amb-lbl">#4 LEN</text>
   </g>
 
-  <!-- Panel 2: OmniBuf -->
-  <rect x="20" y="162" width="780" height="130" class="panel" />
-  <text x="38" y="190" class="title">OmniBuf (explicit 4-bit wire types)</text>
-  <text x="38" y="208" class="subtitle">0-byte bool saves 1 byte, offsetting the typed array header (+1 byte total)</text>
-  <rect x="652" y="172" width="130" height="24" class="badge-ob" />
-  <text x="717" y="188" class="badge-ob-txt" text-anchor="middle">14 bytes (+1 B)</text>
 
-  <g transform="translate(38, 224)">
-    <rect x="0" y="0" width="110" height="44" class="bool-box" />
-    <text x="55" y="19" class="hex bool-hex">27</text>
-    <text x="55" y="34" class="lbl bool-lbl">#1 BoolTrue (0B val)</text>
+  <rect x="20" y="122" width="780" height="94" class="panel" />
+  <text x="36" y="148" class="title">OmniBuf</text>
+  <rect x="666" y="130" width="118" height="22" class="badge-ob" />
+  <text x="725" y="145" class="badge-ob-txt" text-anchor="middle">14 bytes (+1 B)</text>
 
-    <rect x="120" y="0" width="130" height="44" class="sint-box" />
-    <text x="185" y="19" class="hex sint-hex">43 07</text>
-    <text x="185" y="34" class="lbl sint-lbl">#2 WireSint (-2)</text>
+  <g transform="translate(36, 160)">
+    <rect x="0" y="0" width="110" height="42" class="bool-box" />
+    <text x="55" y="18" class="hex bool-hex">27</text>
+    <text x="55" y="33" class="lbl bool-lbl">#1 BoolTrue</text>
 
-    <rect x="260" y="0" width="210" height="44" class="str-box" />
-    <text x="365" y="19" class="hex str-hex">75 07 46 52 41</text>
-    <text x="365" y="34" class="lbl str-lbl">#3 WireString ("FRA")</text>
+    <rect x="120" y="0" width="130" height="42" class="sint-box" />
+    <text x="185" y="18" class="hex sint-hex">43 07</text>
+    <text x="185" y="33" class="lbl sint-lbl">#2 WireSint</text>
 
-    <rect x="480" y="0" width="260" height="44" class="arr-box" />
-    <text x="610" y="19" class="hex arr-hex">9b 09 00 05 15 29</text>
-    <text x="610" y="34" class="lbl arr-lbl">#4 WireArray&lt;Uint&gt; [10, 20]</text>
+    <rect x="260" y="0" width="210" height="42" class="str-box" />
+    <text x="365" y="18" class="hex str-hex">75 07 46 52 41</text>
+    <text x="365" y="33" class="lbl str-lbl">#3 WireString</text>
+
+    <rect x="480" y="0" width="268" height="42" class="arr-box" />
+    <text x="614" y="18" class="hex arr-hex">9b 09 00 05 15 29</text>
+    <text x="614" y="33" class="lbl arr-lbl">#4 WireArray&lt;Uint&gt;</text>
   </g>
 </svg>
