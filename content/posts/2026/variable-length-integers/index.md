@@ -1058,11 +1058,9 @@ There's another advantage that none of the benchmarks capture. If I want the 500
 
 ### What about compression?
 
-What if we're compressing the data anyway? Do we really need to worry about all those extra zeros?
+What if we're compressing the data anyway? Can we just use `Fixed64` and let the compressor take care of all those leading zeros?
 
-I used `github.com/klauspost/compress` (`v1.19.2`) with the default `zstd` compression level (`SpeedDefault`, roughly level 3). I'm reusing the encoder, decoder, and output buffers between benchmark iterations.
-
-First, the compressed payload sizes (for 10,000 `uint64` values):
+I tested this with `zstd` (`github.com/klauspost/compress` at the default compression level):
 
 | Codec | Small | Skewed | FullWidth |
 | :--- | :---: | :---: | :---: |
@@ -1070,11 +1068,9 @@ First, the compressed payload sizes (for 10,000 `uint64` values):
 | **OmniBuf** | 10,014 B | 15,428 B | 90,016 B |
 | **Fixed64 Unsafe** | **7,690 B** | 22,039 B | **80,016 B** |
 
-I wasn't expecting the result on `Small`. Even after running zstd, the LEB128 and OmniBuf buffers are 14 bytes larger than they were before (`10,014 B`), which is consistent with a zstd frame containing an uncompressed block. Meanwhile, zstd takes our 80 KB of fixed-width integers down to 7,690 B.
+`zstd` barely touches the varint buffers because the leading zeros have already been stripped out, leaving mostly random bits behind. For `Fixed64`, it easily collapses those runs of zero bytes, shrinking the 80 KB payload down to 7.7 KB on `Small` and 22 KB on `Skewed`.
 
-We're generating random numbers between 0 and 63 here, so there are only six bits of entropy per integer (7,500 B of information in the entire array). At `SpeedDefault`, `klauspost/compress` turns off entropy coding when there are no repeated sequences to match (see [`WithAllLitEntropyCompression`](https://pkg.go.dev/github.com/klauspost/compress/zstd#WithAllLitEntropyCompression)). Because the 1-byte varint values are random, zstd doesn't find enough repetition and just writes a raw block instead. With Fixed64, every value has seven zero bytes in a row, so zstd finds plenty of matches and can compress the remaining 6-bit values down close to that 7,500 B limit.
-
-It doesn't work out quite so well on `Skewed`. We're still sending about 43% more bytes with Fixed64 than with OmniBuf, even after compression. The 4% wire-size difference between OmniBuf and LEB128 also almost completely disappears after compression: there's only a 28-byte difference between them now. And we haven't accounted for the time spent compressing and decompressing the data yet.
+Even after compression, though, `Fixed64` is still about 43% larger than the varint formats on `Skewed`. And that compression isn't free:
 
 {{< chart sort="false" unit="ns" >}}
 {
@@ -1110,9 +1106,9 @@ It doesn't work out quite so well on `Skewed`. We're still sending about 43% mor
 }
 {{< /chart >}}
 
-We've gone from copying 80 KB in around a microsecond to spending roughly 390 µs encoding and compressing it. Decoding is now over 100 µs. I'd much rather pay for the varint decoding in this case.
+With `Fixed64`, we've gone from copying 80 KB in 1 µs to spending nearly 390 µs compressing it and over 100 µs decompressing it. Meanwhile, raw OmniBuf encodes in 14.6 µs and decodes in 9.5 µs without `zstd`, and still ends up smaller on the wire.
 
-The same thing happens with LEB128 and OmniBuf on `Skewed`. LEB128 grew by 14 bytes (`15,386 B` to `15,400 B`), consistent with zstd writing it uncompressed. That's why `Encode + zstd` barely took any longer than raw encoding. OmniBuf shrank from `16,009 B` to `15,428 B`, probably because of the extra zero bytes in its 9-byte `Huge` values. In that case, zstd actually ran the full compressor and burned a lot of CPU to save 581 bytes.
+(If you're wondering why `LEB128` encodes so much faster than `OmniBuf` in this chart: `zstd` sees no repeated byte sequences in the LEB128 output and bails out early with an uncompressed block, whereas OmniBuf's 9-byte values contain enough zero bytes to trigger the full compressor just to save 580 bytes.)
 
 ## Now what?
 
@@ -1121,3 +1117,4 @@ I'm still happy with my choice of varint encoding for OmniBuf. And after running
 All benchmark code, compression tests, and round-trip tests are [on GitHub](https://github.com/sudorandom/kmcd.dev/tree/main/content/posts/2026/variable-length-integers/benchmarks) alongside this post.
 
 Prefix-varints are just one of the wire-format decisions I made for [OmniBuf](/posts/omnibuf/). There are some equally interesting tradeoffs in how it encodes collections, nested messages, and wire types. I'll cover those in future posts.
+
