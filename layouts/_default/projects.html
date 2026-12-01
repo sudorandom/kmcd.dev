@@ -16,6 +16,7 @@
         <nav class="tree-nav-content" aria-label="Mobile Table of Contents">
           <ul>
             <li><a href="#ongoing-projects">Ongoing Projects</a></li>
+            <li><a href="#games">Games</a></li>
             <li><a href="#tools">Tools</a></li>
             <li><a href="#finished-projects">Finished Projects</a></li>
           </ul>
@@ -200,8 +201,8 @@
             </div>
           </article>
 
-          <!-- 1. Live Internet Map (Hero Feature) -->
-          <article class="featured-bento-card is-hero-feature" id="live-internet-map">
+          <!-- 1. Live Internet Map -->
+          <article class="featured-bento-card" id="live-internet-map">
             {{ $liveInternetMapImg := (resources.Get "images/screenshots/map-animation.webp") }}
             {{ if $liveInternetMapImg }}
             <a href="https://livemap.kmcd.dev" target="_blank" rel="noopener" class="featured-bento-media" tabindex="-1" aria-hidden="true">
@@ -337,7 +338,82 @@
             </div>
           </article>
 
-          <!-- 9. phreak.kmcd.dev -->
+          <!-- 10. coloring.kmcd.dev -->
+          <article class="featured-bento-card" id="coloring">
+            {{ $coloringImg := (resources.Get "images/screenshots/coloring.png") }}
+            {{ if $coloringImg }}
+            {{ $resizedColoringImg := $coloringImg.Fit "900x540 webp" }}
+            <a href="https://coloring.kmcd.dev" target="_blank" rel="noopener" class="featured-bento-media" tabindex="-1" aria-hidden="true">
+              <img src="{{ $resizedColoringImg.RelPermalink }}" alt="Screenshot of coloring.kmcd.dev web app" loading="lazy" decoding="async" />
+              <span class="featured-series-badge">★ COLORING APP</span>
+            </a>
+            {{ end }}
+            <div class="featured-bento-body">
+              <div class="featured-bento-meta">
+                <span>coloring.kmcd.dev</span>
+                <span>&bull;</span>
+                <span>React + Protobuf</span>
+              </div>
+              <h3 class="featured-bento-title">
+                <a href="https://coloring.kmcd.dev" target="_blank" rel="noopener">coloring.kmcd.dev</a>
+              </h3>
+              <p class="featured-bento-deck">Touch and Apple Pencil coloring and tracing web app.</p>
+              <p class="featured-bento-excerpt">
+                A browser coloring and learn-to-draw app built for touchscreens and Apple Pencil. Pick a page to flood-fill, color freehand with markers and crayons, or switch to trace mode to practice drawing over faint blue guides. Artwork is stored locally as event-sourced Protobuf logs, so you can replay any drawing stroke by stroke.
+              </p>
+              <div class="featured-bento-footer">
+                <div class="featured-bento-tags">
+                  <a href="https://github.com/sudorandom/coloring.kmcd.dev" target="_blank" rel="noopener" title="GitHub Repository" aria-label="coloring.kmcd.dev on GitHub"><i class="fa-brands fa-github"></i> Code</a>
+                </div>
+                <a href="https://coloring.kmcd.dev" target="_blank" rel="noopener" class="featured-bento-cta">
+                  Open app &rarr;
+                </a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- GAMES -->
+      <section class="stuff-section">
+        <h2 id="games" class="stuff-section-heading"><i class="fa-solid fa-gamepad"></i> Games</h2>
+
+        <div class="featured-bento-grid stuff-bento-grid">
+          <!-- 1. Bento Block -->
+          <article class="featured-bento-card" id="bento-block">
+            {{ $bentoBlockImg := (resources.Get "images/screenshots/bento-block.png") }}
+            {{ if $bentoBlockImg }}
+            {{ $resizedBentoBlockImg := $bentoBlockImg.Fit "960x640 webp NearestNeighbor" }}
+            <a href="https://github.com/sudorandom/bento-block" target="_blank" rel="noopener" class="featured-bento-media" tabindex="-1" aria-hidden="true">
+              <img src="{{ $resizedBentoBlockImg.RelPermalink }}" alt="Screenshot of Bento Block gameplay on Game Boy Advance" loading="lazy" decoding="async" />
+              <span class="featured-series-badge">★ GBA GAME</span>
+            </a>
+            {{ end }}
+            <div class="featured-bento-body">
+              <div class="featured-bento-meta">
+                <span>Game Boy Advance</span>
+                <span>&bull;</span>
+                <span>Rust + OmniBuf</span>
+              </div>
+              <h3 class="featured-bento-title">
+                <a href="https://github.com/sudorandom/bento-block" target="_blank" rel="noopener">Bento Block</a>
+              </h3>
+              <p class="featured-bento-deck">Block-puzzle game for the Game Boy Advance, written in Rust.</p>
+              <p class="featured-bento-excerpt">
+                A block-puzzle game for Game Boy Advance emulators and real hardware. You place polyominoes from a three-piece tray onto an 8x8 board to clear full rows and columns, chaining clears for streak multipliers until no pieces fit. The whole ROM is written in Rust and stores save data in <a href="https://omnibuf.com" target="_blank" rel="noopener">OmniBuf</a>, which is an absurd stack for a GBA game.
+              </p>
+              <div class="featured-bento-footer">
+                <div class="featured-bento-tags">
+                  <a href="https://github.com/sudorandom/bento-block/releases/latest" target="_blank" rel="noopener" title="Download GBA ROM" aria-label="Download Bento Block GBA ROM"><i class="fa-solid fa-download"></i> ROM</a>
+                </div>
+                <a href="https://github.com/sudorandom/bento-block" target="_blank" rel="noopener" class="featured-bento-cta">
+                  View code &rarr;
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- 2. phreak.kmcd.dev -->
           <article class="featured-bento-card" id="phreak">
             {{ $phreakBoxImg := (resources.Get "images/screenshots/phreak.png") }}
             {{ if $phreakBoxImg }}
@@ -610,6 +686,13 @@
                 <li><a href="#protodocs">ProtoDocs</a></li>
                 <li><a href="#protobuf">protobuf.com</a></li>
                 <li><a href="#kmcd-dev">kmcd.dev</a></li>
+                <li><a href="#coloring">coloring.kmcd.dev</a></li>
+              </ul>
+            </li>
+            <li>
+              <a href="#games">Games</a>
+              <ul>
+                <li><a href="#bento-block">Bento Block</a></li>
                 <li><a href="#phreak">phreak.kmcd.dev</a></li>
                 <li><a href="#morse">morse.kmcd.dev</a></li>
                 <li><a href="#wordseq">wordseq</a></li>
