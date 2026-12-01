@@ -1,6 +1,6 @@
 ---
 title: "Variable-Length Integers in Go"
-date: "2026-12-01T18:00:00Z"
+date: "2026-12-01T10:00:00Z"
 categories: ["article"]
 tags: ["golang", "performance", "protobuf", "http3", "omnibuf", "serialization"]
 keywords: ["varint", "variable-length integers", "leb128", "quic varint", "prefix varint", "omnibuf", "branch prediction", "golang benchmarks"]
