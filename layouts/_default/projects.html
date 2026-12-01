@@ -384,7 +384,7 @@
             {{ $bentoBlockImg := (resources.Get "images/screenshots/bento-block.png") }}
             {{ if $bentoBlockImg }}
             {{ $resizedBentoBlockImg := $bentoBlockImg.Fit "960x640 webp NearestNeighbor" }}
-            <a href="https://github.com/sudorandom/bento-block" target="_blank" rel="noopener" class="featured-bento-media" tabindex="-1" aria-hidden="true">
+            <a href="/games/bento-block/" class="featured-bento-media" tabindex="-1" aria-hidden="true">
               <img src="{{ $resizedBentoBlockImg.RelPermalink }}" alt="Screenshot of Bento Block gameplay on Game Boy Advance" loading="lazy" decoding="async" />
               <span class="featured-series-badge">★ GBA GAME</span>
             </a>
@@ -396,7 +396,7 @@
                 <span>Rust + OmniBuf</span>
               </div>
               <h3 class="featured-bento-title">
-                <a href="https://github.com/sudorandom/bento-block" target="_blank" rel="noopener">Bento Block</a>
+                <a href="/games/bento-block/">Bento Block</a>
               </h3>
               <p class="featured-bento-deck">Block-puzzle game for the Game Boy Advance, written in Rust.</p>
               <p class="featured-bento-excerpt">
@@ -404,10 +404,11 @@
               </p>
               <div class="featured-bento-footer">
                 <div class="featured-bento-tags">
+                  <a href="https://github.com/sudorandom/bento-block" target="_blank" rel="noopener" title="GitHub Repository" aria-label="Bento Block on GitHub"><i class="fa-brands fa-github"></i> Code</a>
                   <a href="https://github.com/sudorandom/bento-block/releases/latest" target="_blank" rel="noopener" title="Download GBA ROM" aria-label="Download Bento Block GBA ROM"><i class="fa-solid fa-download"></i> ROM</a>
                 </div>
-                <a href="https://github.com/sudorandom/bento-block" target="_blank" rel="noopener" class="featured-bento-cta">
-                  View code &rarr;
+                <a href="/games/bento-block/" class="featured-bento-cta">
+                  Play in Browser &rarr;
                 </a>
               </div>
             </div>
@@ -522,7 +523,7 @@
         <h2 id="tools" class="stuff-section-heading"><i class="fa-solid fa-screwdriver-wrench"></i> Tools</h2>
 
         <div class="featured-bento-grid stuff-bento-grid">
-          <article class="featured-bento-card is-hero-feature" id="http-tool">
+          <article class="featured-bento-card" id="http-tool">
             {{ $httpToolImg := (resources.Get "images/screenshots/http.png") }}
             {{ if $httpToolImg }}
             {{ $resizedHttpToolImg := $httpToolImg.Fit "900x540 webp" }}
@@ -562,8 +563,8 @@
         <h2 id="finished-projects" class="stuff-section-heading"><i class="fa-solid fa-box-archive"></i> Finished Projects</h2>
 
         <div class="featured-bento-grid stuff-bento-grid">
-          <!-- 1. evepraisal.com (Hero Feature) -->
-          <article class="featured-bento-card is-hero-feature" id="evepraisal">
+          <!-- 1. evepraisal.com -->
+          <article class="featured-bento-card" id="evepraisal">
             {{ $evepraisalImg := (resources.Get "images/screenshots/evepraisal.png") }}
             {{ if $evepraisalImg }}
             {{ $resizedEvepraisalImg := $evepraisalImg.Fit "900x540 webp" }}

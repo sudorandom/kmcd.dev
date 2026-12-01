@@ -145,6 +145,11 @@ mediaTypes:
     suffixes:
       - md
 
+security:
+  http:
+    mediaTypes:
+      - '^application/octet-stream$'
+
 outputFormats:
   jsonfeed:
     mediaType: "application/json"

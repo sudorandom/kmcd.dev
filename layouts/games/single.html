@@ -1,0 +1,343 @@
+{{ define "main" }}
+{{- $emu := .Params.emulator -}}
+{{- $romRes := .Resources.Get $emu.rom -}}
+{{- if and (not $romRes) $emu.romUrl -}}
+  {{- $romKey := or (os.Getenv "HUGO_ROM_CACHE_KEY") (now.Format "2006010215") -}}
+  {{- $romOpts := dict "key" (printf "%s|%s" $emu.romUrl $romKey) -}}
+  {{- with try (resources.GetRemote $emu.romUrl $romOpts) -}}
+    {{- with .Err -}}
+      {{- errorf "Failed to fetch ROM %q for %s: %s" $emu.romUrl $.Path . -}}
+    {{- else with .Value -}}
+      {{- $targetPath := printf "%s%s" (strings.TrimPrefix "/" $.RelPermalink) (or $emu.rom "game.rom") -}}
+      {{- $romRes = resources.Copy $targetPath . -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $romURL := "" -}}
+{{- if $romRes -}}
+  {{- $romURL = $romRes.RelPermalink -}}
+{{- end -}}
+
+{{- $bgURL := "" -}}
+{{- with $emu.screenshot -}}
+  {{- $img := resources.Get . -}}
+  {{- if $img -}}
+    {{- $bg := $img.Fit "960x640 webp NearestNeighbor" -}}
+    {{- $bgURL = $bg.RelPermalink -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $allGames := where site.RegularPages "Section" "games" -}}
+
+<div class="post-layout-wrapper">
+  <main class="layout-split no-toc">
+    <article class="post-container game-container">
+      <div class="post-header">
+        <div class="game-header-top">
+          <div class="game-header-main">
+            <nav class="game-breadcrumb" aria-label="Breadcrumb">
+              <a href="/projects/#games">&larr; Projects</a>
+              {{ if gt (len $allGames) 1 }}
+              <span aria-hidden="true">/</span>
+              <a href="/games/">Games</a>
+              {{ end }}
+              {{ with $emu.system }}
+              <span aria-hidden="true">&bull;</span>
+              <span class="game-system-pill">{{ . }}</span>
+              {{ end }}
+            </nav>
+            <h1 class="post-title-text">
+              {{ with .Params.titleIcon }}<i class="fa-solid {{ . }}"></i> {{ end }}<a href="{{ .Permalink }}">{{ .Title }}</a>
+            </h1>
+            {{ with .Params.subtitle }}<div class="post-lead">{{ . }}</div>{{ end }}
+          </div>
+
+          <div class="game-header-actions">
+            {{ with $emu.romDownload }}
+            <a href="{{ . }}" target="_blank" rel="noopener" class="game-action-btn">
+              <i class="fa-solid fa-download"></i> Download ROM
+            </a>
+            {{ else }}
+            {{ if $romURL }}
+            <a href="{{ $romURL }}" download class="game-action-btn">
+              <i class="fa-solid fa-download"></i> Download ROM
+            </a>
+            {{ end }}
+            {{ end }}
+            {{ with $emu.repo }}
+            <a href="{{ . }}" target="_blank" rel="noopener" class="game-action-btn">
+              <i class="fa-brands fa-github"></i> Source
+            </a>
+            {{ end }}
+          </div>
+        </div>
+      </div>
+
+      <div class="post-content game-post-content">
+        <div class="emulator-frame" aria-label="{{ .Title }} browser emulator">
+          <div class="emulator-stage">
+            <div id="game"></div>
+          </div>
+        </div>
+
+        <div class="game-details-grid">
+          {{ with $emu.controls }}
+          <section class="game-info-card">
+            <h2 class="game-info-heading"><i class="fa-solid fa-keyboard"></i> Controls</h2>
+            <table class="game-controls-table">
+              <thead>
+                <tr>
+                  <th>Button</th>
+                  <th>Keyboard</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {{ range . }}
+                <tr>
+                  <td><strong>{{ .button }}</strong></td>
+                  <td><code>{{ .keys }}</code></td>
+                  <td>{{ .action }}</td>
+                </tr>
+                {{ end }}
+              </tbody>
+            </table>
+            <p class="game-info-footnote">
+              USB/Bluetooth gamepads and mobile touch controls work automatically. You can remap keys or switch to fullscreen from the emulator toolbar.
+            </p>
+          </section>
+          {{ end }}
+
+          <section class="game-info-card">
+            <h2 class="game-info-heading"><i class="fa-solid fa-circle-info"></i> About &amp; Saves</h2>
+            <div class="game-about-body">
+              {{ .Content }}
+            </div>
+            <p class="game-info-footnote">
+              Powered by <a href="https://emulatorjs.org/" target="_blank" rel="noopener">EmulatorJS</a> (<code>{{ $emu.core }}</code> core). Use the save icon in the toolbar to export or import save files manually.
+            </p>
+          </section>
+        </div>
+      </div>
+    </article>
+  </main>
+</div>
+
+<style>
+.game-header-top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 24px;
+  flex-wrap: wrap;
+}
+
+.game-header-main {
+  min-width: 0;
+}
+
+.game-breadcrumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  margin-bottom: 10px;
+}
+
+.game-breadcrumb a {
+  color: var(--accent-primary);
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.game-breadcrumb a:hover {
+  text-decoration: underline;
+}
+
+.game-system-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--bg-tertiary);
+  border: 1.5px solid var(--border-secondary);
+  color: var(--text-contrast);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.game-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.game-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 13px;
+  border-radius: 10px;
+  background: var(--bg-tertiary);
+  color: var(--text-contrast) !important;
+  border: 2px solid var(--ink-border);
+  box-shadow: 3px 3px 0px var(--ink-border);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  text-decoration: none !important;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.game-action-btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0px var(--riso-teal);
+  color: var(--accent-primary) !important;
+}
+
+.game-post-content {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.emulator-frame {
+  width: 100%;
+  background: #0d111a;
+  border: 2.5px solid var(--ink-border);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: var(--riso-shadow-primary);
+}
+
+.emulator-stage {
+  width: 100%;
+  height: clamp(420px, 72vh, 720px);
+  position: relative;
+  background: #0d111a;
+}
+
+.emulator-stage #game {
+  width: 100%;
+  height: 100%;
+}
+
+.game-details-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.game-info-card {
+  background: var(--bg-secondary);
+  border: 2.5px solid var(--ink-border);
+  border-radius: 18px;
+  padding: 22px 26px;
+  box-shadow: var(--riso-shadow-sunflower);
+}
+
+.game-info-card:nth-child(even) {
+  box-shadow: var(--riso-shadow-coral);
+}
+
+.game-info-heading {
+  margin: 0 0 14px 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  font-family: var(--font-display) !important;
+  font-size: 1.15rem !important;
+  font-weight: 800 !important;
+  color: var(--text-contrast) !important;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.game-info-heading::after {
+  display: none !important;
+}
+
+.game-controls-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  margin: 0 0 14px 0 !important;
+}
+
+.game-controls-table th,
+.game-controls-table td {
+  text-align: left;
+  padding: 8px 12px 8px 0;
+  border-bottom: 1px dashed var(--border-secondary);
+}
+
+.game-controls-table td:nth-child(1),
+.game-controls-table td:nth-child(2) {
+  white-space: nowrap;
+}
+
+.game-controls-table th {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-secondary);
+}
+
+.game-controls-table tr:last-child td {
+  border-bottom: none;
+}
+
+.game-about-body p {
+  margin: 0 0 12px 0;
+  line-height: 1.65;
+  font-size: 15px;
+}
+
+.game-info-footnote {
+  margin: 12px 0 0 0 !important;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border-secondary);
+  font-size: 13px !important;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+@media (max-width: 860px) {
+  .game-details-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .emulator-stage {
+    height: 64vh;
+    min-height: 360px;
+  }
+}
+</style>
+
+{{ if $romURL }}
+<script>
+  window.EJS_player = "#game";
+  window.EJS_core = {{ $emu.core }};
+  window.EJS_gameName = {{ or $emu.gameName .Title }};
+  window.EJS_gameUrl = {{ $romURL }};
+  window.EJS_pathtodata = "https://cdn.emulatorjs.org/stable/data/";
+  window.EJS_color = "#7c3aed";
+  window.EJS_backgroundColor = "#0d111a";
+  window.EJS_alignStartButton = "center";
+  window.EJS_startOnLoaded = true;
+  window.EJS_AdUrl = "";
+  {{ if $bgURL }}
+  window.EJS_backgroundImage = new URL({{ $bgURL }}, window.location.origin).href;
+  window.EJS_backgroundBlur = true;
+  {{ end }}
+</script>
+<script src="https://cdn.emulatorjs.org/stable/data/loader.js"></script>
+{{ end }}
+{{ end }}
