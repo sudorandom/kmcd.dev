@@ -1,7 +1,9 @@
 ---
 title: "Bento Block"
+date: 2026-12-01
 subtitle: "Block-puzzle game for the Game Boy Advance, written in Rust."
 description: "Play Bento Block in your browser via EmulatorJS (mGBA core) with keyboard, gamepad, or touch controls and automatic save persistence."
+excerpt: "A block-puzzle game for Game Boy Advance emulators and real hardware. You place polyominoes from a three-piece tray onto an 8x8 board to clear full rows and columns, chaining clears for streak multipliers until no pieces fit. The whole ROM is written in Rust and stores save data in [OmniBuf](https://omnibuf.com), which is an absurd stack for a GBA game."
 titleIcon: "fa-gamepad"
 devtoSkip: true
 outputs:
@@ -12,10 +14,13 @@ emulator:
   romUrl: "https://github.com/sudorandom/bento-block/releases/latest/download/bento-block.gba"
   gameName: "Bento Block"
   system: "Game Boy Advance"
+  stack: "Rust + OmniBuf"
   badge: "GBA GAME"
   screenshot: "images/screenshots/bento-block.png"
+  screenshotAlt: "Screenshot of Bento Block gameplay on Game Boy Advance"
   aspectRatio: "3 / 2"
   repo: "https://github.com/sudorandom/bento-block"
+  romReleases: "https://github.com/sudorandom/bento-block/releases/latest"
   romDownload: "https://github.com/sudorandom/bento-block/releases/latest/download/bento-block.gba"
   controls:
     - button: "D-Pad"

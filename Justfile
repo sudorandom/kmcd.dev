@@ -83,6 +83,45 @@ new-post title_or_slug date="":
   print(f"Scheduled: {publish_date} ({dow})")
   print(f"Preview:   /posts/{slug}/")
 
+# Usage: just new-game "My Game"
+new-game title_or_slug:
+  #!/usr/bin/env python3
+  import os, re, subprocess, sys
+
+  raw_input = {{quote(title_or_slug)}}.strip()
+  if not raw_input:
+      sys.exit("Usage: just new-game <title-or-slug>")
+
+  slug = re.sub(r"[^a-z0-9]+", "-", raw_input.lower()).strip("-")
+  if not slug:
+      sys.exit(f"Could not derive a valid slug from: {raw_input!r}")
+  has_explicit_title = raw_input != slug
+
+  rel_content_path = f"games/{slug}/index.md"
+  index_path = f"content/{rel_content_path}"
+
+  if os.path.exists(index_path):
+      sys.exit(f"Game already exists: {index_path}")
+
+  subprocess.run(
+      ["hugo", "new", "content", "--kind", "games", rel_content_path],
+      check=True,
+  )
+
+  if has_explicit_title:
+      with open(index_path, encoding="utf-8") as f:
+          text = f.read()
+      escaped_title = raw_input.replace("\\", "\\\\").replace('"', '\\"')
+      text = re.sub(r'^title:.*$', f'title: "{escaped_title}"', text, count=1, flags=re.M)
+      text = re.sub(r'^  gameName:.*$', f'  gameName: "{escaped_title}"', text, count=1, flags=re.M)
+      with open(index_path, "w", encoding="utf-8") as f:
+          f.write(text)
+
+  print(f"\nCreated:    {index_path}")
+  print(f"Screenshot: assets/images/screenshots/{slug}.png")
+  print(f"Play page:  /games/{slug}/")
+  print(f"Projects:   /projects/#{slug}")
+
 # Usage: just cover content/posts/2025/my-post
 cover path:
   go run ./cmd/cover-art-generator \

@@ -328,7 +328,7 @@
   window.EJS_gameName = {{ or $emu.gameName .Title }};
   window.EJS_gameUrl = {{ $romURL }};
   window.EJS_pathtodata = "https://cdn.emulatorjs.org/stable/data/";
-  window.EJS_color = "#7c3aed";
+  window.EJS_color = {{ or $emu.color "#7c3aed" }};
   window.EJS_backgroundColor = "#0d111a";
   window.EJS_alignStartButton = "center";
   window.EJS_startOnLoaded = true;

@@ -12,45 +12,7 @@
       <section class="stuff-section">
         <div class="featured-bento-grid stuff-bento-grid">
           {{ range .Pages }}
-          {{- $emu := .Params.emulator -}}
-          {{- $page := . -}}
-          <article class="featured-bento-card">
-            {{ with $emu.screenshot }}
-              {{ $img := resources.Get . }}
-              {{ if $img }}
-                {{ $thumb := $img.Fit "960x640 webp NearestNeighbor" }}
-                <a href="{{ $page.RelPermalink }}" class="featured-bento-media" tabindex="-1" aria-hidden="true">
-                  <img src="{{ $thumb.RelPermalink }}" alt="Screenshot of {{ $page.Title }}" loading="lazy" decoding="async" />
-                  {{ with $emu.badge }}<span class="featured-series-badge">★ {{ . }}</span>{{ end }}
-                </a>
-              {{ end }}
-            {{ end }}
-            <div class="featured-bento-body">
-              <div class="featured-bento-meta">
-                {{ with $emu.system }}<span>{{ . }}</span>{{ end }}
-                {{ if and $emu.system $emu.core }}<span>&bull;</span>{{ end }}
-                {{ with $emu.core }}<span>EmulatorJS ({{ . }})</span>{{ end }}
-              </div>
-              <h2 class="featured-bento-title">
-                <a href="{{ .RelPermalink }}">{{ .Title }}</a>
-              </h2>
-              {{ with .Params.subtitle }}<p class="featured-bento-deck">{{ . }}</p>{{ end }}
-              {{ with .Summary }}<p class="featured-bento-excerpt">{{ . | plainify }}</p>{{ end }}
-              <div class="featured-bento-footer">
-                <div class="featured-bento-tags">
-                  {{ with $emu.repo }}
-                  <a href="{{ . }}" target="_blank" rel="noopener" title="GitHub Repository" aria-label="{{ $page.Title }} on GitHub"><i class="fa-brands fa-github"></i> Code</a>
-                  {{ end }}
-                  {{ with $emu.romDownload }}
-                  <a href="{{ . }}" target="_blank" rel="noopener" title="Download ROM" aria-label="Download {{ $page.Title }} ROM"><i class="fa-solid fa-download"></i> ROM</a>
-                  {{ end }}
-                </div>
-                <a href="{{ .RelPermalink }}" class="featured-bento-cta">
-                  Play in Browser &rarr;
-                </a>
-              </div>
-            </div>
-          </article>
+          {{ partial "game-card.html" (dict "page" . "headingTag" "h2") }}
           {{ end }}
         </div>
       </section>

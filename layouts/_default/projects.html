@@ -379,40 +379,9 @@
         <h2 id="games" class="stuff-section-heading"><i class="fa-solid fa-gamepad"></i> Games</h2>
 
         <div class="featured-bento-grid stuff-bento-grid">
-          <!-- 1. Bento Block -->
-          <article class="featured-bento-card" id="bento-block">
-            {{ $bentoBlockImg := (resources.Get "images/screenshots/bento-block.png") }}
-            {{ if $bentoBlockImg }}
-            {{ $resizedBentoBlockImg := $bentoBlockImg.Fit "960x640 webp NearestNeighbor" }}
-            <a href="/games/bento-block/" class="featured-bento-media" tabindex="-1" aria-hidden="true">
-              <img src="{{ $resizedBentoBlockImg.RelPermalink }}" alt="Screenshot of Bento Block gameplay on Game Boy Advance" loading="lazy" decoding="async" />
-              <span class="featured-series-badge">★ GBA GAME</span>
-            </a>
-            {{ end }}
-            <div class="featured-bento-body">
-              <div class="featured-bento-meta">
-                <span>Game Boy Advance</span>
-                <span>&bull;</span>
-                <span>Rust + OmniBuf</span>
-              </div>
-              <h3 class="featured-bento-title">
-                <a href="/games/bento-block/">Bento Block</a>
-              </h3>
-              <p class="featured-bento-deck">Block-puzzle game for the Game Boy Advance, written in Rust.</p>
-              <p class="featured-bento-excerpt">
-                A block-puzzle game for Game Boy Advance emulators and real hardware. You place polyominoes from a three-piece tray onto an 8x8 board to clear full rows and columns, chaining clears for streak multipliers until no pieces fit. The whole ROM is written in Rust and stores save data in <a href="https://omnibuf.com" target="_blank" rel="noopener">OmniBuf</a>, which is an absurd stack for a GBA game.
-              </p>
-              <div class="featured-bento-footer">
-                <div class="featured-bento-tags">
-                  <a href="https://github.com/sudorandom/bento-block" target="_blank" rel="noopener" title="GitHub Repository" aria-label="Bento Block on GitHub"><i class="fa-brands fa-github"></i> Code</a>
-                  <a href="https://github.com/sudorandom/bento-block/releases/latest" target="_blank" rel="noopener" title="Download GBA ROM" aria-label="Download Bento Block GBA ROM"><i class="fa-solid fa-download"></i> ROM</a>
-                </div>
-                <a href="/games/bento-block/" class="featured-bento-cta">
-                  Play in Browser &rarr;
-                </a>
-              </div>
-            </div>
-          </article>
+          {{ range (where site.RegularPages "Section" "games") }}
+          {{ partial "game-card.html" (dict "page" . "headingTag" "h3") }}
+          {{ end }}
 
           <!-- 2. phreak.kmcd.dev -->
           <article class="featured-bento-card" id="phreak">
@@ -693,7 +662,10 @@
             <li>
               <a href="#games">Games</a>
               <ul>
-                <li><a href="#bento-block">Bento Block</a></li>
+                {{ range (where site.RegularPages "Section" "games") }}
+                {{- $anchor := path.Base (strings.TrimSuffix "/" .RelPermalink) -}}
+                <li><a href="#{{ $anchor }}">{{ .Title }}</a></li>
+                {{ end }}
                 <li><a href="#phreak">phreak.kmcd.dev</a></li>
                 <li><a href="#morse">morse.kmcd.dev</a></li>
                 <li><a href="#wordseq">wordseq</a></li>

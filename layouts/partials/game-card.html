@@ -1,0 +1,48 @@
+{{- $page := .page -}}
+{{- $emu := $page.Params.emulator -}}
+{{- $headingTag := or .headingTag "h2" -}}
+{{- $anchor := path.Base (strings.TrimSuffix "/" $page.RelPermalink) -}}
+{{- $metaRight := or $emu.stack (cond (ne (or $emu.core "") "") (printf "EmulatorJS (%s)" $emu.core) "") -}}
+{{- $romLink := or $emu.romReleases $emu.romDownload -}}
+{{- $alt := or $emu.screenshotAlt (printf "Screenshot of %s" $page.Title) -}}
+<article class="featured-bento-card" id="{{ $anchor }}">
+  {{ with $emu.screenshot }}
+    {{ $img := resources.Get . }}
+    {{ if $img }}
+      {{ $thumb := $img.Fit "960x640 webp NearestNeighbor" }}
+      <a href="{{ $page.RelPermalink }}" class="featured-bento-media" tabindex="-1" aria-hidden="true">
+        <img src="{{ $thumb.RelPermalink }}" alt="{{ $alt }}" loading="lazy" decoding="async" />
+        {{ with $emu.badge }}<span class="featured-series-badge">★ {{ . }}</span>{{ end }}
+      </a>
+    {{ end }}
+  {{ end }}
+  <div class="featured-bento-body">
+    <div class="featured-bento-meta">
+      {{ with $emu.system }}<span>{{ . }}</span>{{ end }}
+      {{ if and $emu.system $metaRight }}<span>&bull;</span>{{ end }}
+      {{ with $metaRight }}<span>{{ . }}</span>{{ end }}
+    </div>
+    {{ printf "<%s class=\"featured-bento-title\">" $headingTag | safeHTML }}
+      <a href="{{ $page.RelPermalink }}">{{ $page.Title }}</a>
+    {{ printf "</%s>" $headingTag | safeHTML }}
+    {{ with $page.Params.subtitle }}<p class="featured-bento-deck">{{ . }}</p>{{ end }}
+    {{ with $page.Params.excerpt }}
+    <p class="featured-bento-excerpt">{{ . | markdownify }}</p>
+    {{ else }}
+    {{ with $page.Summary }}<p class="featured-bento-excerpt">{{ . | plainify }}</p>{{ end }}
+    {{ end }}
+    <div class="featured-bento-footer">
+      <div class="featured-bento-tags">
+        {{ with $emu.repo }}
+        <a href="{{ . }}" target="_blank" rel="noopener" title="GitHub Repository" aria-label="{{ $page.Title }} on GitHub"><i class="fa-brands fa-github"></i> Code</a>
+        {{ end }}
+        {{ with $romLink }}
+        <a href="{{ . }}" target="_blank" rel="noopener" title="Download ROM" aria-label="Download {{ $page.Title }} ROM"><i class="fa-solid fa-download"></i> ROM</a>
+        {{ end }}
+      </div>
+      <a href="{{ $page.RelPermalink }}" class="featured-bento-cta">
+        Play in Browser &rarr;
+      </a>
+    </div>
+  </div>
+</article>
