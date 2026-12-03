@@ -2893,6 +2893,7 @@ article.post-container.stuff-container {
   letter-spacing: -0.02em;
   color: var(--text-contrast) !important;
   text-decoration: none !important;
+  text-wrap: initial;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -2925,6 +2926,7 @@ article.post-container.stuff-container {
     margin: 0 !important;
     padding: 0;
     border-bottom: none;
+    white-space: nowrap;
   }
 }
 
@@ -4076,6 +4078,7 @@ article.post-container.stuff-container {
   letter-spacing: -0.02em;
   color: var(--text-contrast) !important;
   text-decoration: none !important;
+  text-wrap: initial;
   display: flex;
   align-items: center;
   gap: 10px;
