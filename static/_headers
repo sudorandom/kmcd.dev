@@ -17,6 +17,9 @@
 /fontawesome-6.5.2/*
   Cache-Control: public, max-age=31536000, immutable
 
+/emulatorjs-4.2.3/*
+  Cache-Control: public, max-age=31536000, immutable
+
 /main.*.css
   Cache-Control: public, max-age=31536000, immutable
 

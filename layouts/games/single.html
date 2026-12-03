@@ -85,9 +85,25 @@
       </div>
 
       <div class="post-content game-post-content">
-        <div class="emulator-frame" aria-label="{{ .Title }} browser emulator">
+        <div class="emulator-frame" id="emulator-frame" aria-label="{{ .Title }} browser emulator">
+          <div class="mobile-fullscreen-bar" id="mobile-fullscreen-bar" hidden>
+            <span class="mobile-fullscreen-title"><i class="fa-solid fa-gamepad"></i> {{ .Title }}</span>
+            <button type="button" class="mobile-exit-fullscreen-btn" id="mobile-exit-fullscreen-btn" aria-label="Exit fullscreen">
+              <i class="fa-solid fa-xmark"></i> Exit
+            </button>
+          </div>
           <div class="emulator-stage">
             <div id="game"></div>
+            <div class="mobile-launch-overlay" id="mobile-launch-overlay" hidden>
+              {{ if $cartridgeURL }}
+              <img src="{{ $cartridgeURL }}" alt="{{ or $emu.cartridgeAlt (printf "%s cartridge" .Title) }}" class="mobile-launch-art" />
+              {{ end }}
+              <button type="button" class="mobile-launch-btn" id="mobile-launch-btn">
+                <i class="fa-solid fa-expand"></i>
+                <span id="mobile-launch-label">Play Fullscreen</span>
+              </button>
+              <span class="mobile-launch-hint">Opens fullscreen with touch controls</span>
+            </div>
           </div>
         </div>
 
@@ -244,6 +260,142 @@
   height: 100%;
 }
 
+.mobile-fullscreen-bar {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 8px max(14px, env(safe-area-inset-left));
+  background: #141926;
+  border-bottom: 1.5px solid rgba(255, 255, 255, 0.14);
+  color: #f8fafc;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  flex: 0 0 auto;
+}
+
+.mobile-fullscreen-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mobile-exit-fullscreen-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.mobile-launch-overlay {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px 20px;
+  text-align: center;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(124, 58, 237, 0.24) 0%, rgba(13, 17, 26, 0.94) 72%),
+    #0d111a;
+}
+
+.mobile-launch-art {
+  width: min(260px, 78%);
+  height: auto;
+  display: block;
+  margin: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.55));
+}
+
+.mobile-launch-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 13px 24px;
+  border-radius: 12px;
+  border: 2px solid #2dd4bf;
+  background: #7c3aed;
+  color: #ffffff;
+  box-shadow: 4px 4px 0px #060911;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+}
+
+.mobile-launch-btn:active {
+  transform: translate(1px, 1px);
+  box-shadow: 2px 2px 0px #060911;
+}
+
+.mobile-launch-hint {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: rgba(248, 250, 252, 0.78);
+}
+
+.emulator-frame.is-mobile-mode .mobile-launch-overlay:not([hidden]) {
+  display: flex;
+}
+
+.emulator-frame.is-mobile-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  width: 100vw;
+  height: 100dvh;
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  display: flex;
+  flex-direction: column;
+  background: #0d111a;
+}
+
+.emulator-frame.is-mobile-fullscreen .mobile-fullscreen-bar {
+  display: flex;
+}
+
+.emulator-frame.is-mobile-fullscreen .emulator-stage {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 0;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.emulator-frame.is-mobile-fullscreen .mobile-launch-overlay {
+  display: none !important;
+}
+
+html.game-mobile-fullscreen-lock,
+body.game-mobile-fullscreen-lock {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+
 .game-details-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -361,21 +513,379 @@
 
 {{ if $romURL }}
 <script>
-  window.EJS_player = "#game";
-  window.EJS_core = {{ $emu.core }};
-  window.EJS_gameName = {{ or $emu.gameName .Title }};
-  window.EJS_gameUrl = {{ $romURL }};
-  window.EJS_pathtodata = "https://cdn.emulatorjs.org/stable/data/";
-  window.EJS_color = {{ or $emu.color "#7c3aed" }};
-  window.EJS_backgroundColor = "#0d111a";
-  window.EJS_alignStartButton = "center";
-  window.EJS_startOnLoaded = true;
-  window.EJS_AdUrl = "";
-  {{ if $bgURL }}
-  window.EJS_backgroundImage = new URL({{ $bgURL }}, window.location.origin).href;
-  window.EJS_backgroundBlur = true;
-  {{ end }}
+  (function () {
+    const isMobileViewport = window.matchMedia("(max-width: 820px) and (pointer: coarse), (max-width: 640px)").matches;
+    const emulatorFrame = document.getElementById("emulator-frame");
+    const mobileBar = document.getElementById("mobile-fullscreen-bar");
+    const mobileLaunchOverlay = document.getElementById("mobile-launch-overlay");
+    const mobileLaunchBtn = document.getElementById("mobile-launch-btn");
+    const mobileLaunchLabel = document.getElementById("mobile-launch-label");
+    const mobileExitBtn = document.getElementById("mobile-exit-fullscreen-btn");
+    const romFileName = {{ or $emu.rom "game.rom" }};
+    const romBaseName = romFileName.replace(/\.[^.]+$/, "");
+    const saveStorageKey = {{ printf "%s:%s" (or $emu.core "rom") (or $emu.rom .Title) }};
+
+    if (isMobileViewport && emulatorFrame && mobileLaunchOverlay) {
+      emulatorFrame.classList.add("is-mobile-mode");
+      mobileLaunchOverlay.hidden = false;
+    }
+
+    window.EJS_player = "#game";
+    window.EJS_core = {{ $emu.core }};
+    window.EJS_gameName = {{ or $emu.gameName .Title }};
+    window.EJS_gameUrl = {{ $romURL }};
+    window.EJS_pathtodata = "/emulatorjs-4.2.3/";
+    window.EJS_language = "en-US";
+    window.EJS_disableAutoLang = false;
+    window.EJS_color = {{ or $emu.color "#7c3aed" }};
+    window.EJS_backgroundColor = "#0d111a";
+    window.EJS_alignStartButton = "center";
+    window.EJS_startOnLoaded = !isMobileViewport;
+    window.EJS_AdUrl = "";
+    window.EJS_defaultOptions = {
+      "save-save-interval": "30"
+    };
+    {{ if $bgURL }}
+    window.EJS_backgroundImage = new URL({{ $bgURL }}, window.location.origin).href;
+    window.EJS_backgroundBlur = true;
+    {{ end }}
+
+    // Prevent browser viewport scrolling when arrow keys or space are held inside the emulator
+    // (EmulatorJS returns early on e.repeat before calling e.preventDefault()).
+    const scrollLockKeys = new Set(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space", " "]);
+    window.addEventListener("keydown", function (e) {
+      if (!scrollLockKeys.has(e.key) && !scrollLockKeys.has(e.code)) return;
+      const active = document.activeElement;
+      const tag = active && active.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (active && active.isContentEditable)) return;
+      if (emulatorFrame && (emulatorFrame.contains(active) || emulatorFrame.contains(e.target))) {
+        e.preventDefault();
+      }
+    }, { capture: true, passive: false });
+
+    // Dedicated IndexedDB store for cartridge SRAM saves.
+    // EmulatorJS 4.2.3 unmounts /data/saves inside beforeunload while IDBFS autoPersist is queued,
+    // which wipes /data/saves in IndexedDB on page reload or navigation. Keeping a copy in our own
+    // DB and restoring it before RetroArch boots makes SRAM persistence reliable across reloads.
+    const SAVE_DB_NAME = "kmcd-game-saves";
+    const SAVE_STORE_NAME = "sram";
+    let preloadedSram = null;
+    let preloadedSramReady = false;
+    let restoredOnBoot = false;
+    let lastSavedHash = null;
+    let sramIntervalId = null;
+
+    function hashBytes(bytes) {
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < bytes.length; i++) {
+        h ^= bytes[i];
+        h = Math.imul(h, 16777619) >>> 0;
+      }
+      return h + ":" + bytes.length;
+    }
+
+    function openSaveDB() {
+      return new Promise(function (resolve, reject) {
+        if (!window.indexedDB) return resolve(null);
+        const req = indexedDB.open(SAVE_DB_NAME, 1);
+        req.onupgradeneeded = function () {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(SAVE_STORE_NAME)) {
+            db.createObjectStore(SAVE_STORE_NAME);
+          }
+        };
+        req.onsuccess = function () { resolve(req.result); };
+        req.onerror = function () { reject(req.error); };
+      });
+    }
+
+    function loadSramFromDB() {
+      return openSaveDB().then(function (db) {
+        if (!db) return null;
+        return new Promise(function (resolve) {
+          const tx = db.transaction([SAVE_STORE_NAME], "readonly");
+          const req = tx.objectStore(SAVE_STORE_NAME).get(saveStorageKey);
+          req.onsuccess = function () {
+            db.close();
+            const val = req.result;
+            resolve(val ? new Uint8Array(val) : null);
+          };
+          req.onerror = function () {
+            db.close();
+            resolve(null);
+          };
+        });
+      }).catch(function () { return null; });
+    }
+
+    function writeSramToDB(bytes) {
+      const copy = new Uint8Array(bytes);
+      return openSaveDB().then(function (db) {
+        if (!db) return;
+        return new Promise(function (resolve) {
+          const tx = db.transaction([SAVE_STORE_NAME], "readwrite");
+          tx.objectStore(SAVE_STORE_NAME).put(copy, saveStorageKey);
+          tx.oncomplete = function () { db.close(); resolve(); };
+          tx.onerror = function () { db.close(); resolve(); };
+          tx.onabort = function () { db.close(); resolve(); };
+        });
+      }).catch(function () {});
+    }
+
+    function writeFileEnsureDirs(fs, filePath, bytes) {
+      const parts = filePath.split("/");
+      let cur = "";
+      for (let i = 0; i < parts.length - 1; i++) {
+        if (!parts[i]) continue;
+        cur += "/" + parts[i];
+        if (!fs.analyzePath(cur).exists) {
+          try { fs.mkdir(cur); } catch (e) {}
+        }
+      }
+      if (fs.analyzePath(filePath).exists) {
+        try { fs.unlink(filePath); } catch (e) {}
+      }
+      fs.writeFile(filePath, bytes);
+    }
+
+    function injectPreloadedSramBeforeBoot(fs) {
+      if (!preloadedSram || !preloadedSram.length || !fs) return;
+      const coreDir = window.EJS_core === "gba" ? "mGBA" : "";
+      const targetPath = coreDir
+        ? "/data/saves/" + coreDir + "/" + romBaseName + ".srm"
+        : "/data/saves/" + romBaseName + ".srm";
+      try {
+        writeFileEnsureDirs(fs, targetPath, preloadedSram);
+        restoredOnBoot = true;
+      } catch (err) {}
+    }
+
+    function ensureSramLoadedAfterStart() {
+      if (restoredOnBoot || !preloadedSram || !preloadedSram.length) return;
+      const emu = window.EJS_emulator;
+      if (!emu || !emu.gameManager) return;
+      try {
+        const gm = emu.gameManager;
+        const savePath = gm.getSaveFilePath();
+        if (!savePath) return;
+        writeFileEnsureDirs(gm.FS, savePath, preloadedSram);
+        gm.loadSaveFiles();
+        restoredOnBoot = true;
+      } catch (err) {}
+    }
+
+    const preloadPromise = loadSramFromDB().then(function (bytes) {
+      preloadedSram = bytes;
+      preloadedSramReady = true;
+      if (bytes && bytes.length) {
+        lastSavedHash = hashBytes(bytes);
+      }
+      return bytes;
+    });
+
+    function flushSramSave() {
+      const emu = window.EJS_emulator;
+      if (!emu || !emu.started || !emu.gameManager) return;
+      try {
+        const gm = emu.gameManager;
+        if (gm.functions && typeof gm.functions.saveSaveFiles === "function") {
+          gm.functions.saveSaveFiles();
+        }
+        const savePath = gm.getSaveFilePath();
+        if (!savePath || !gm.FS.analyzePath(savePath).exists) return;
+        const bytes = gm.FS.readFile(savePath);
+        if (!bytes || !bytes.length) return;
+        const digest = hashBytes(bytes);
+        if (digest === lastSavedHash) return;
+        lastSavedHash = digest;
+        writeSramToDB(bytes);
+      } catch (err) {}
+    }
+
+    function startSramAutoFlush() {
+      if (navigator.storage && typeof navigator.storage.persist === "function") {
+        navigator.storage.persist().catch(function () {});
+      }
+      if (sramIntervalId) clearInterval(sramIntervalId);
+      sramIntervalId = setInterval(flushSramSave, 3000);
+      const emu = window.EJS_emulator;
+      if (emu && typeof emu.on === "function") {
+        emu.on("pause", flushSramSave);
+      }
+    }
+
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "hidden") flushSramSave();
+    });
+    window.addEventListener("pagehide", flushSramSave);
+    window.addEventListener("blur", flushSramSave);
+
+    // Mobile fullscreen launcher & exit controls
+    let pendingMobileLaunch = false;
+    let mobileFullscreenActive = false;
+    let nativeFullscreenEntered = false;
+    let saveDbHookAttached = false;
+
+    function attachEmulatorSaveDbHook() {
+      const emu = window.EJS_emulator;
+      if (!emu || saveDbHookAttached || typeof emu.on !== "function") return;
+      saveDbHookAttached = true;
+      emu.on("saveDatabaseLoaded", function (fs) {
+        if (preloadedSramReady) {
+          injectPreloadedSramBeforeBoot(fs);
+        } else {
+          preloadPromise.then(function () {
+            injectPreloadedSramBeforeBoot(fs);
+          });
+        }
+      });
+    }
+
+    function showMobileTouchControls() {
+      const emu = window.EJS_emulator;
+      if (!emu || !emu.started || !mobileFullscreenActive) return;
+      emu.touch = true;
+      if (emu.virtualGamepad) {
+        emu.virtualGamepad.style.display = "";
+        emu.virtualGamepad.style.opacity = "";
+      }
+      if (typeof emu.toggleVirtualGamepad === "function") {
+        emu.toggleVirtualGamepad(true);
+      }
+      if (emu.menu && typeof emu.menu.close === "function") {
+        emu.menu.close();
+      }
+    }
+
+    function triggerEmulatorResize() {
+      const emu = window.EJS_emulator;
+      if (!emu || !emu.started) return;
+      if (mobileFullscreenActive) {
+        showMobileTouchControls();
+      }
+      window.dispatchEvent(new Event("resize"));
+      if (typeof emu.handleResize === "function") {
+        emu.handleResize();
+      }
+    }
+
+    function bootOrResumeInMobileFullscreen() {
+      const emu = window.EJS_emulator;
+      if (!emu) {
+        pendingMobileLaunch = true;
+        return;
+      }
+      attachEmulatorSaveDbHook();
+      emu.touch = true;
+      if (emu.started) {
+        pendingMobileLaunch = false;
+        showMobileTouchControls();
+        if (emu.paused && typeof emu.play === "function") emu.play();
+        requestAnimationFrame(triggerEmulatorResize);
+      } else {
+        const startBtn = document.querySelector("#game .ejs_start_button");
+        if (!startBtn) {
+          pendingMobileLaunch = true;
+          return;
+        }
+        pendingMobileLaunch = false;
+        if (typeof emu.startButtonClicked === "function") {
+          emu.startButtonClicked({
+            pointerType: "touch",
+            preventDefault: function () {},
+            target: startBtn
+          });
+        } else {
+          startBtn.click();
+        }
+      }
+    }
+
+    function enterMobileFullscreen() {
+      if (!emulatorFrame) return;
+      mobileFullscreenActive = true;
+      nativeFullscreenEntered = false;
+      emulatorFrame.classList.add("is-mobile-fullscreen");
+      document.documentElement.classList.add("game-mobile-fullscreen-lock");
+      document.body.classList.add("game-mobile-fullscreen-lock");
+      if (mobileBar) mobileBar.hidden = false;
+      if (mobileLaunchOverlay) mobileLaunchOverlay.hidden = true;
+      if (typeof emulatorFrame.requestFullscreen === "function" && !document.fullscreenElement) {
+        emulatorFrame.requestFullscreen().catch(function () {});
+      }
+      bootOrResumeInMobileFullscreen();
+    }
+
+    function exitMobileFullscreen() {
+      if (!mobileFullscreenActive) return;
+      mobileFullscreenActive = false;
+      nativeFullscreenEntered = false;
+      flushSramSave();
+      const emu = window.EJS_emulator;
+      if (emu && emu.started && !emu.paused && typeof emu.pause === "function") {
+        emu.pause(true);
+      }
+      if (document.fullscreenElement && typeof document.exitFullscreen === "function") {
+        document.exitFullscreen().catch(function () {});
+      }
+      if (emulatorFrame) emulatorFrame.classList.remove("is-mobile-fullscreen");
+      document.documentElement.classList.remove("game-mobile-fullscreen-lock");
+      document.body.classList.remove("game-mobile-fullscreen-lock");
+      if (mobileBar) mobileBar.hidden = true;
+      if (mobileLaunchOverlay) mobileLaunchOverlay.hidden = false;
+      if (mobileLaunchLabel && emu && emu.started) {
+        mobileLaunchLabel.textContent = "Resume Fullscreen";
+      }
+      requestAnimationFrame(triggerEmulatorResize);
+    }
+
+    if (mobileLaunchBtn) {
+      mobileLaunchBtn.addEventListener("click", enterMobileFullscreen);
+    }
+    if (mobileExitBtn) {
+      mobileExitBtn.addEventListener("click", exitMobileFullscreen);
+    }
+    document.addEventListener("fullscreenchange", function () {
+      if (document.fullscreenElement === emulatorFrame) {
+        nativeFullscreenEntered = true;
+      } else if (nativeFullscreenEntered && mobileFullscreenActive) {
+        exitMobileFullscreen();
+      }
+    });
+
+    // Attach saveDatabaseLoaded hook as soon as loader.js creates window.EJS_emulator
+    // (before desktop startOnLoaded finishes mounting IDBFS).
+    const attachPoll = setInterval(function () {
+      if (window.EJS_emulator) {
+        attachEmulatorSaveDbHook();
+        clearInterval(attachPoll);
+      }
+    }, 10);
+    setTimeout(function () { clearInterval(attachPoll); }, 10000);
+
+    window.EJS_ready = function () {
+      attachEmulatorSaveDbHook();
+      if (pendingMobileLaunch && mobileFullscreenActive) {
+        bootOrResumeInMobileFullscreen();
+      }
+    };
+
+    window.EJS_onGameStart = function () {
+      preloadPromise.then(function () {
+        ensureSramLoadedAfterStart();
+        startSramAutoFlush();
+      });
+      if (mobileFullscreenActive) {
+        showMobileTouchControls();
+        requestAnimationFrame(triggerEmulatorResize);
+        setTimeout(function () {
+          showMobileTouchControls();
+          triggerEmulatorResize();
+        }, 300);
+      }
+    };
+  })();
 </script>
-<script src="https://cdn.emulatorjs.org/stable/data/loader.js"></script>
+<script src="/emulatorjs-4.2.3/loader.js"></script>
 {{ end }}
 {{ end }}
