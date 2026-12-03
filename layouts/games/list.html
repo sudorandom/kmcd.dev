@@ -10,10 +10,18 @@
       </div>
 
       <section class="stuff-section">
+        <h2 id="gba-games" class="stuff-section-heading"><i class="fa-solid fa-gamepad"></i> Game Boy Advance</h2>
         <div class="featured-bento-grid stuff-bento-grid">
           {{ range .Pages }}
-          {{ partial "game-card.html" (dict "page" . "headingTag" "h2") }}
+          {{ partial "game-card.html" (dict "page" . "headingTag" "h3") }}
           {{ end }}
+        </div>
+      </section>
+
+      <section class="stuff-section">
+        <h2 id="web-games" class="stuff-section-heading"><i class="fa-solid fa-globe"></i> Web Games</h2>
+        <div class="featured-bento-grid stuff-bento-grid">
+          {{ partial "web-game-cards.html" (dict "headingTag" "h3") }}
         </div>
       </section>
     </article>

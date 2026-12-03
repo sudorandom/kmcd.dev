@@ -337,40 +337,6 @@
               </div>
             </div>
           </article>
-
-          <!-- 10. coloring.kmcd.dev -->
-          <article class="featured-bento-card" id="coloring">
-            {{ $coloringImg := (resources.Get "images/screenshots/coloring.png") }}
-            {{ if $coloringImg }}
-            {{ $resizedColoringImg := $coloringImg.Fit "900x540 webp" }}
-            <a href="https://coloring.kmcd.dev" target="_blank" rel="noopener" class="featured-bento-media" tabindex="-1" aria-hidden="true">
-              <img src="{{ $resizedColoringImg.RelPermalink }}" alt="Screenshot of coloring.kmcd.dev web app" loading="lazy" decoding="async" />
-              <span class="featured-series-badge">★ COLORING APP</span>
-            </a>
-            {{ end }}
-            <div class="featured-bento-body">
-              <div class="featured-bento-meta">
-                <span>coloring.kmcd.dev</span>
-                <span>&bull;</span>
-                <span>React + Protobuf</span>
-              </div>
-              <h3 class="featured-bento-title">
-                <a href="https://coloring.kmcd.dev" target="_blank" rel="noopener">coloring.kmcd.dev</a>
-              </h3>
-              <p class="featured-bento-deck">Touch and Apple Pencil coloring and tracing web app.</p>
-              <p class="featured-bento-excerpt">
-                A browser coloring and learn-to-draw app built for touchscreens and Apple Pencil. Pick a page to flood-fill, color freehand with markers and crayons, or switch to trace mode to practice drawing over faint blue guides. Artwork is stored locally as event-sourced Protobuf logs, so you can replay any drawing stroke by stroke.
-              </p>
-              <div class="featured-bento-footer">
-                <div class="featured-bento-tags">
-                  <a href="https://github.com/sudorandom/coloring.kmcd.dev" target="_blank" rel="noopener" title="GitHub Repository" aria-label="coloring.kmcd.dev on GitHub"><i class="fa-brands fa-github"></i> Code</a>
-                </div>
-                <a href="https://coloring.kmcd.dev" target="_blank" rel="noopener" class="featured-bento-cta">
-                  Open app &rarr;
-                </a>
-              </div>
-            </div>
-          </article>
         </div>
       </section>
 
@@ -385,108 +351,7 @@
           {{ range (where site.RegularPages "Section" "games") }}
           {{ partial "game-card.html" (dict "page" . "headingTag" "h3") }}
           {{ end }}
-
-          <!-- 2. phreak.kmcd.dev -->
-          <article class="featured-bento-card" id="phreak">
-            {{ $phreakBoxImg := (resources.Get "images/screenshots/phreak.png") }}
-            {{ if $phreakBoxImg }}
-            {{ $resizedPhreakBoxImg := $phreakBoxImg.Fit "900x540 webp" }}
-            <a href="https://phreak.kmcd.dev" target="_blank" rel="noopener" class="featured-bento-media" tabindex="-1" aria-hidden="true">
-              <img src="{{ $resizedPhreakBoxImg.RelPermalink }}" alt="Screenshot of phreak.kmcd.dev" loading="lazy" decoding="async" />
-              <span class="featured-series-badge">★ SIMULATOR</span>
-            </a>
-            {{ end }}
-            <div class="featured-bento-body">
-              <div class="featured-bento-meta">
-                <span>phreak.kmcd.dev</span>
-                <span>&bull;</span>
-                <span>2600Hz Blue Box</span>
-              </div>
-              <h3 class="featured-bento-title">
-                <a href="https://phreak.kmcd.dev" target="_blank" rel="noopener">phreak.kmcd.dev</a>
-              </h3>
-              <p class="featured-bento-deck">Old-school phone phreaking simulator for whistling the 2600Hz tone.</p>
-              <p class="featured-bento-excerpt">
-                <code>phreak.kmcd.dev</code> is a web-based old-school phone phreaking simulator that allows users to test their skills at whistling the legendary 2600Hz tone that was famously used to manipulate telephone systems.
-              </p>
-              <div class="featured-bento-footer">
-                <div class="featured-bento-tags">
-                  <a href="/posts/can-you-hack-a-phone-with-your-voice/" title="Read Post" aria-label="Read Post about phreak.kmcd.dev"><i class="fa-solid fa-book"></i> Post</a>
-                </div>
-                <a href="https://phreak.kmcd.dev" target="_blank" rel="noopener" class="featured-bento-cta">
-                  Play sim &rarr;
-                </a>
-              </div>
-            </div>
-          </article>
-
-          <!-- 10. morse.kmcd.dev -->
-          <article class="featured-bento-card" id="morse">
-            {{ $morseSpeedTyperImg := (resources.Get "images/screenshots/morse-speed-typer.png") }}
-            {{ if $morseSpeedTyperImg }}
-            {{ $resizedMorseSpeedTyperImg := $morseSpeedTyperImg.Fit "900x540 webp" }}
-            <a href="https://morse.kmcd.dev" target="_blank" rel="noopener" class="featured-bento-media" tabindex="-1" aria-hidden="true">
-              <img src="{{ $resizedMorseSpeedTyperImg.RelPermalink }}" alt="Screenshot of morse typing game" loading="lazy" decoding="async" />
-              <span class="featured-series-badge">★ GAME</span>
-            </a>
-            {{ end }}
-            <div class="featured-bento-body">
-              <div class="featured-bento-meta">
-                <span>morse.kmcd.dev</span>
-                <span>&bull;</span>
-                <span>Morse Speed Typer</span>
-              </div>
-              <h3 class="featured-bento-title">
-                <a href="https://morse.kmcd.dev" target="_blank" rel="noopener">morse.kmcd.dev</a>
-              </h3>
-              <p class="featured-bento-deck">Fast-paced typing challenge to practice and master Morse code.</p>
-              <p class="featured-bento-excerpt">
-                <code>morse.kmcd.dev</code> is a typing game that challenges players to type Morse code as quickly as possible. It features a clean interface, making it a fun way to improve your morse code skills.
-              </p>
-              <div class="featured-bento-footer">
-                <div class="featured-bento-tags">
-                  <a href="/posts/morse/" title="Read Post" aria-label="Read Post about morse.kmcd.dev"><i class="fa-solid fa-book"></i> Post</a>
-                </div>
-                <a href="https://morse.kmcd.dev" target="_blank" rel="noopener" class="featured-bento-cta">
-                  Play game &rarr;
-                </a>
-              </div>
-            </div>
-          </article>
-
-          <!-- 11. wordseq -->
-          <article class="featured-bento-card" id="wordseq">
-            {{ $wordseqImg := (resources.Get "images/screenshots/wordseq.png") }}
-            {{ if $wordseqImg }}
-            {{ $resizedWordseqImg := $wordseqImg.Fit "900x540 webp" }}
-            <a href="https://wordseq.com" target="_blank" rel="noopener" class="featured-bento-media" tabindex="-1" aria-hidden="true">
-              <img src="{{ $resizedWordseqImg.RelPermalink }}" alt="Screenshot of wordseq game" loading="lazy" decoding="async" />
-              <span class="featured-series-badge">★ PUZZLE GAME</span>
-            </a>
-            {{ end }}
-            <div class="featured-bento-body">
-              <div class="featured-bento-meta">
-                <span>wordseq.com</span>
-                <span>&bull;</span>
-                <span>Go + React + TS</span>
-              </div>
-              <h3 class="featured-bento-title">
-                <a href="https://wordseq.com" target="_blank" rel="noopener">wordseq</a>
-              </h3>
-              <p class="featured-bento-deck">Daily word puzzle game built with graph traversal and dual dictionaries.</p>
-              <p class="featured-bento-excerpt">
-                <code>wordseq</code> is a daily word puzzle game where players swap adjacent letters to form words, aiming for the longest sequence. It blends engaging gameplay with a unique level generation system built using Go, React, and TypeScript, featuring graph traversal and a two-dictionary filtering approach.
-              </p>
-              <div class="featured-bento-footer">
-                <div class="featured-bento-tags">
-                  <a href="/posts/wordseq/" title="Read Post" aria-label="Read Post about wordseq"><i class="fa-solid fa-book"></i> Post</a>
-                </div>
-                <a href="https://wordseq.com" target="_blank" rel="noopener" class="featured-bento-cta">
-                  Play game &rarr;
-                </a>
-              </div>
-            </div>
-          </article>
+          {{ partial "web-game-cards.html" (dict "headingTag" "h3") }}
         </div>
       </section>
 
@@ -659,7 +524,6 @@
                 <li><a href="#protodocs">ProtoDocs</a></li>
                 <li><a href="#protobuf">protobuf.com</a></li>
                 <li><a href="#kmcd-dev">kmcd.dev</a></li>
-                <li><a href="#coloring">coloring.kmcd.dev</a></li>
               </ul>
             </li>
             <li>
@@ -669,9 +533,10 @@
                 {{- $anchor := path.Base (strings.TrimSuffix "/" .RelPermalink) -}}
                 <li><a href="#{{ $anchor }}">{{ .Title }}</a></li>
                 {{ end }}
-                <li><a href="#phreak">phreak.kmcd.dev</a></li>
-                <li><a href="#morse">morse.kmcd.dev</a></li>
+                <li><a href="#coloring">coloring.kmcd.dev</a></li>
                 <li><a href="#wordseq">wordseq</a></li>
+                <li><a href="#morse">morse.kmcd.dev</a></li>
+                <li><a href="#phreak">phreak.kmcd.dev</a></li>
               </ul>
             </li>
             <li>
