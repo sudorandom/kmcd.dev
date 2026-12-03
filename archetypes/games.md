@@ -16,6 +16,8 @@ emulator:
   system: "Game Boy Advance"
   stack: "Rust + OmniBuf"
   badge: "GBA GAME"
+  cartridge: "images/cartridges/{{ .File.ContentBaseName }}.png"
+  cartridgeAlt: "{{ replace .File.ContentBaseName "-" " " | title }} Game Boy Advance cartridge"
   screenshot: "images/screenshots/{{ .File.ContentBaseName }}.png"
   screenshotAlt: "Screenshot of {{ replace .File.ContentBaseName "-" " " | title }} gameplay on Game Boy Advance"
   aspectRatio: "3 / 2"

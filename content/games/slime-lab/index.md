@@ -16,6 +16,8 @@ emulator:
   system: "Game Boy Advance"
   stack: "Rust + OmniBuf"
   badge: "GBA GAME"
+  cartridge: "images/cartridges/slime-lab.png"
+  cartridgeAlt: "Slime Lab Game Boy Advance cartridge"
   screenshot: "images/screenshots/slime-lab.png"
   screenshotAlt: "Screenshot of Slime Lab gameplay on Game Boy Advance"
   aspectRatio: "3 / 2"

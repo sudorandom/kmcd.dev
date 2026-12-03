@@ -18,12 +18,23 @@
   {{- $romURL = $romRes.RelPermalink -}}
 {{- end -}}
 
-{{- $bgURL := "" -}}
-{{- with $emu.screenshot -}}
-  {{- $img := resources.Get . -}}
-  {{- if $img -}}
-    {{- $bg := $img.Fit "960x640 webp NearestNeighbor" -}}
-    {{- $bgURL = $bg.RelPermalink -}}
+{{- $cartridgeURL := "" -}}
+{{- with $emu.cartridge -}}
+  {{- $cartImg := resources.Get . -}}
+  {{- if $cartImg -}}
+    {{- $cart := $cartImg.Fit "960x640 webp" -}}
+    {{- $cartridgeURL = $cart.RelPermalink -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $bgURL := $cartridgeURL -}}
+{{- if not $bgURL -}}
+  {{- with $emu.screenshot -}}
+    {{- $img := resources.Get . -}}
+    {{- if $img -}}
+      {{- $bg := $img.Fit "960x640 webp NearestNeighbor" -}}
+      {{- $bgURL = $bg.RelPermalink -}}
+    {{- end -}}
   {{- end -}}
 {{- end -}}
 
@@ -110,6 +121,11 @@
 
           <section class="game-info-card">
             <h2 class="game-info-heading"><i class="fa-solid fa-circle-info"></i> About &amp; Saves</h2>
+            {{ if $cartridgeURL }}
+            <div class="game-cartridge-art">
+              <img src="{{ $cartridgeURL }}" alt="{{ or $emu.cartridgeAlt (printf "%s cartridge" .Title) }}" loading="lazy" decoding="async" />
+            </div>
+            {{ end }}
             <div class="game-about-body">
               {{ .Content }}
             </div>
@@ -292,6 +308,28 @@
 
 .game-controls-table tr:last-child td {
   border-bottom: none;
+}
+
+.game-cartridge-art {
+  margin: 0 0 16px 0;
+  padding: 14px 18px;
+  border-radius: 12px;
+  background:
+    radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.08) 0%, transparent 72%),
+    var(--bg-tertiary);
+  border: 1.5px solid var(--border-secondary);
+  display: flex;
+  justify-content: center;
+}
+
+.game-cartridge-art img {
+  display: block;
+  max-width: 260px;
+  width: 100%;
+  height: auto;
+  margin: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
 }
 
 .game-about-body p {

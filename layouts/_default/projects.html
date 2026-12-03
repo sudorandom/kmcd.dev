@@ -376,7 +376,10 @@
 
       <!-- GAMES -->
       <section class="stuff-section">
-        <h2 id="games" class="stuff-section-heading"><i class="fa-solid fa-gamepad"></i> Games</h2>
+        <div class="stuff-section-header">
+          <h2 id="games" class="stuff-section-heading"><i class="fa-solid fa-gamepad"></i> Games</h2>
+          <a href="/games/" class="stuff-section-link">Games Library &rarr;</a>
+        </div>
 
         <div class="featured-bento-grid stuff-bento-grid">
           {{ range (where site.RegularPages "Section" "games") }}

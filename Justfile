@@ -118,6 +118,7 @@ new-game title_or_slug:
           f.write(text)
 
   print(f"\nCreated:    {index_path}")
+  print(f"Cartridge:  assets/images/cartridges/{slug}.png")
   print(f"Screenshot: assets/images/screenshots/{slug}.png")
   print(f"Play page:  /games/{slug}/")
   print(f"Projects:   /projects/#{slug}")

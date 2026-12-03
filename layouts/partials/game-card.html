@@ -4,17 +4,30 @@
 {{- $anchor := path.Base (strings.TrimSuffix "/" $page.RelPermalink) -}}
 {{- $metaRight := or $emu.stack (cond (ne (or $emu.core "") "") (printf "EmulatorJS (%s)" $emu.core) "") -}}
 {{- $romLink := or $emu.romReleases $emu.romDownload -}}
-{{- $alt := or $emu.screenshotAlt (printf "Screenshot of %s" $page.Title) -}}
+{{- $isCartridge := false -}}
+{{- $mediaImg := false -}}
+{{- $alt := "" -}}
+{{- with $emu.cartridge -}}
+  {{- with resources.Get . -}}
+    {{- $mediaImg = .Fit "960x640 webp" -}}
+    {{- $isCartridge = true -}}
+    {{- $alt = or $emu.cartridgeAlt (printf "%s Game Boy Advance cartridge" $page.Title) -}}
+  {{- end -}}
+{{- end -}}
+{{- if not $mediaImg -}}
+  {{- with $emu.screenshot -}}
+    {{- with resources.Get . -}}
+      {{- $mediaImg = .Fit "960x640 webp NearestNeighbor" -}}
+      {{- $alt = or $emu.screenshotAlt (printf "Screenshot of %s" $page.Title) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
 <article class="featured-bento-card" id="{{ $anchor }}">
-  {{ with $emu.screenshot }}
-    {{ $img := resources.Get . }}
-    {{ if $img }}
-      {{ $thumb := $img.Fit "960x640 webp NearestNeighbor" }}
-      <a href="{{ $page.RelPermalink }}" class="featured-bento-media" tabindex="-1" aria-hidden="true">
-        <img src="{{ $thumb.RelPermalink }}" alt="{{ $alt }}" loading="lazy" decoding="async" />
-        {{ with $emu.badge }}<span class="featured-series-badge">★ {{ . }}</span>{{ end }}
-      </a>
-    {{ end }}
+  {{ with $mediaImg }}
+  <a href="{{ $page.RelPermalink }}" class="featured-bento-media{{ if $isCartridge }} is-cartridge{{ end }}" tabindex="-1" aria-hidden="true">
+    <img src="{{ .RelPermalink }}" alt="{{ $alt }}" loading="lazy" decoding="async" />
+    {{ with $emu.badge }}<span class="featured-series-badge">★ {{ . }}</span>{{ end }}
+  </a>
   {{ end }}
   <div class="featured-bento-body">
     <div class="featured-bento-meta">

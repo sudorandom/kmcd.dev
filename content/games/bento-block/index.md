@@ -16,6 +16,8 @@ emulator:
   system: "Game Boy Advance"
   stack: "Rust + OmniBuf"
   badge: "GBA GAME"
+  cartridge: "images/cartridges/bento-block.png"
+  cartridgeAlt: "Bento Block Game Boy Advance cartridge"
   screenshot: "images/screenshots/bento-block.png"
   screenshotAlt: "Screenshot of Bento Block gameplay on Game Boy Advance"
   aspectRatio: "3 / 2"

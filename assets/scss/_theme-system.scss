@@ -2906,6 +2906,51 @@ article.post-container.stuff-container {
   }
 }
 
+.stuff-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin-top: 32px;
+  margin-bottom: 22px;
+  padding-bottom: 10px;
+  border-bottom: 2px dashed var(--border-secondary);
+
+  .stuff-section:first-of-type & {
+    margin-top: 0;
+  }
+
+  .stuff-section-heading {
+    margin: 0 !important;
+    padding: 0;
+    border-bottom: none;
+  }
+}
+
+.stuff-section-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--bg-tertiary);
+  border: 1.5px solid var(--ink-border);
+  box-shadow: 2px 2px 0px var(--ink-border);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-contrast) !important;
+  text-decoration: none !important;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
+
+  &:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0px var(--riso-coral);
+    color: var(--accent-primary) !important;
+  }
+}
+
 .featured-bento-grid.stuff-bento-grid {
   grid-template-columns: 1fr;
   gap: 20px;
@@ -2922,6 +2967,22 @@ article.post-container.stuff-container {
       min-height: 220px;
       border-bottom: none;
       border-right: 2.5px solid var(--ink-border);
+
+      &.is-cartridge {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 40px 16px 14px;
+        background:
+          radial-gradient(circle at 50% 52%, rgba(255, 255, 255, 0.08) 0%, transparent 72%),
+          var(--bg-tertiary);
+
+        img {
+          width: 100%;
+          height: 100%;
+          object-fit: contain;
+        }
+      }
     }
 
     @media (max-width: 760px) {
@@ -2933,6 +2994,10 @@ article.post-container.stuff-container {
         aspect-ratio: 16 / 10;
         border-right: none;
         border-bottom: 2.5px solid var(--ink-border);
+
+        &.is-cartridge {
+          padding: 36px 20px 14px;
+        }
       }
     }
   }
