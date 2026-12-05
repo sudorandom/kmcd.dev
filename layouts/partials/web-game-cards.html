@@ -2,34 +2,34 @@
 {{- $openTitle := printf "<%s class=\"featured-bento-title\">" $headingTag | safeHTML -}}
 {{- $closeTitle := printf "</%s>" $headingTag | safeHTML -}}
 
-<!-- coloring.kmcd.dev -->
-<article class="featured-bento-card" id="coloring">
-  {{ $coloringImg := (resources.Get "images/screenshots/coloring.png") }}
+<!-- Color Me Something -->
+<article class="featured-bento-card" id="color-me-something">
+  {{ $coloringImg := (resources.Get "images/screenshots/colormesomething.png") }}
   {{ if $coloringImg }}
   {{ $resizedColoringImg := $coloringImg.Fit "900x540 webp" }}
-  <a href="https://coloring.kmcd.dev" target="_blank" rel="noopener" class="featured-bento-media" tabindex="-1" aria-hidden="true">
-    <img src="{{ $resizedColoringImg.RelPermalink }}" alt="Screenshot of coloring.kmcd.dev web app" loading="lazy" decoding="async" />
+  <a href="https://colormesomething.com/" target="_blank" rel="noopener" class="featured-bento-media" tabindex="-1" aria-hidden="true">
+    <img src="{{ $resizedColoringImg.RelPermalink }}" alt="Screenshot of Color Me Something" loading="lazy" decoding="async" />
     <span class="featured-series-badge">★ COLORING APP</span>
   </a>
   {{ end }}
   <div class="featured-bento-body">
     <div class="featured-bento-meta">
-      <span>coloring.kmcd.dev</span>
+      <span>colormesomething.com</span>
       <span>&bull;</span>
       <span>React + Protobuf</span>
     </div>
     {{ $openTitle }}
-      <a href="https://coloring.kmcd.dev" target="_blank" rel="noopener">coloring.kmcd.dev</a>
+      <a href="https://colormesomething.com/" target="_blank" rel="noopener">Color Me Something</a>
     {{ $closeTitle }}
-    <p class="featured-bento-deck">Touch and Apple Pencil coloring and tracing web app.</p>
+    <p class="featured-bento-deck">Ad-free coloring and learn-to-draw studio with 1,000+ pages.</p>
     <p class="featured-bento-excerpt">
-      A browser coloring and learn-to-draw app built for touchscreens and Apple Pencil. Pick a page to flood-fill, color freehand with markers and crayons, or switch to trace mode to practice drawing over faint blue guides. Artwork is stored locally as event-sourced Protobuf logs, so you can replay any drawing stroke by stroke.
+      No ads, no subscriptions, no accounts. Pick from over 1,000 offline coloring pages or import your own photos to flood-fill, color freehand with pencil, ink, marker, and crayon, or trace over faint blue guides with Apple Pencil, touch, or mouse. Every stroke is saved as an event-sourced Protobuf log and embedded directly in exported PNGs, so you can replay drawings stroke by stroke or drag them back in to keep editing.
     </p>
     <div class="featured-bento-footer">
       <div class="featured-bento-tags">
-        <a href="https://github.com/sudorandom/coloring.kmcd.dev" target="_blank" rel="noopener" title="GitHub Repository" aria-label="coloring.kmcd.dev on GitHub"><i class="fa-brands fa-github"></i> Code</a>
+        <a href="https://github.com/sudorandom/colormesomething" target="_blank" rel="noopener" title="GitHub Repository" aria-label="Color Me Something on GitHub"><i class="fa-brands fa-github"></i> Code</a>
       </div>
-      <a href="https://coloring.kmcd.dev" target="_blank" rel="noopener" class="featured-bento-cta">
+      <a href="https://colormesomething.com/" target="_blank" rel="noopener" class="featured-bento-cta">
         Open app &rarr;
       </a>
     </div>
