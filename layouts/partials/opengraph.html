@@ -2,8 +2,17 @@
 {{ $displayFont := resources.Get "fonts/BricolageGrotesque-ExtraBold.ttf" }}
 {{ $monoFont := resources.Get "fonts/SpaceMono-Bold.ttf" }}
 {{ $twitterImage := $siteImage.Permalink }}
+{{- $customOgImg := false -}}
+{{- with .Params.ogImage -}}
+  {{- $customOgImg = $.Resources.Get . | default (resources.Get .) -}}
+{{- end -}}
 {{ if .IsHome }}
     <meta property="og:image" content="{{ $siteImage.Permalink }}"/>
+{{ else if $customOgImg }}
+    {{- $twitterImage = $customOgImg.Permalink -}}
+    <meta property="og:image" content="{{ $customOgImg.Permalink }}"/>
+    <meta property="og:image:width" content="{{ $customOgImg.Width }}"/>
+    <meta property="og:image:height" content="{{ $customOgImg.Height }}"/>
 {{ else }}
     {{- $page := . -}}
 
