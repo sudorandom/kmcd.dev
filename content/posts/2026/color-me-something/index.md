@@ -81,7 +81,17 @@ Everything stays local on your device and works completely offline. Hand an iPad
 - Lasso tool
 - Anything that pulls the experience too far away from actually coloring or drawing
 
+## A few silly bugs along the way
+
+My daughter turned out to be a pretty ruthless QA tester. A few of the funnier bugs we ran into over the last couple of days:
+
+- Pinch-to-zoom on a touchscreen could randomly flip the entire coloring page upside down. Surprise!
+- Some parts of the UI would trigger Scribble in places it doesn't make sense.
+- If a touch event dropped mid-gesture, the canvas stayed permanently convinced your fingers were still glued to the glass with no way to undo it.
+- The procedural rubber eraser sound effect was very loud on and had to be turned way down.
+- Near a screen edge, that same dock would jitter back and forth between horizontal and vertical layouts. It just couldn't make up its mind.
+- My SVG converter excluded all the animals' eyes and noses while stripping colors.
+
 {{< github-repo repo="sudorandom/colormesomething" description="Ad-free, offline coloring and learn-to-draw studio (MIT-licensed)." >}}
 
 Give it a try at [colormesomething.com](https://colormesomething.com), and if your kids manage to find any bugs my daughter missed, let me know.
-
