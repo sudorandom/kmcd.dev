@@ -213,20 +213,21 @@
                         </div>
                     </div>
                     <div class="projects-wrapper">
-                        {{ $projects := slice 
-                            (dict "title" "OmniBuf" "tag" "BINARY ENCODING" "tagClass" "tag-coral" "url" "https://omnibuf.com" "desc" "A binary encoding built as an evolution of Protobuf. Faster and parsable without a schema, supporting both annotated native structs/classes and .proto files for Connect and gRPC on the same wire format." "post" "posts/2026/omnibuf/index.md" "cover" "cover.svg")
-                            (dict "title" "Internet Maps" "tag" "DATAVIZ" "tagClass" "tag-sunflower" "url" "https://map.kmcd.dev" "desc" "A collection of projects visualizing and explaining the global routing and physical infrastructure of the Internet: <a href=\"https://map.kmcd.dev\" target=\"_blank\" rel=\"noopener\">map.kmcd.dev</a> (cables & peering map), <a href=\"https://livemap.kmcd.dev\" target=\"_blank\" rel=\"noopener\">livemap.kmcd.dev</a> (real-time routing updates stream), and <a href=\"https://bgp.kmcd.dev\" target=\"_blank\" rel=\"noopener\">bgp.kmcd.dev</a> (interactive BGP explainer)." "post" "posts/2026/internet-map-2026/index.md" "cover" "cover.svg")
-                            (dict "title" "protoc-gen-connect-openapi" "tag" "OPENAPI + CONNECT" "tagClass" "tag-teal" "url" "https://github.com/connectrpc/protoc-gen-connect-openapi" "desc" "A protoc plugin that generates OpenAPI 3 definitions from Connect and gRPC service definitions, enabling seamless integration with OpenAPI-based tools." "post" "posts/2024/protoc-gen-connect-openapi/index.md" "cover" "cover.jpg")
-                            (dict "title" "fauxrpc" "tag" "PROTOBUF + GO" "tagClass" "tag-coral" "url" "https://fauxrpc.com" "desc" "A tool that generates fake gRPC and Connect servers based on your Protobuf definitions. It produces realistic, randomized data that adheres to your service's constraints." "post" "posts/2024/fauxrpc/index.md" "cover" "cover.jpg")
+                        {{ $projects := slice
+                            (dict "title" "Games" "tag" "GBA + WEB" "tagClass" "tag-teal" "url" ("games/" | relLangURL) "desc" "Game Boy Advance homebrew written in Rust and web games you can play right in your browser: <a href=\"/games/bento-block/\">Bento Block</a>, <a href=\"/games/slime-lab/\">Slime Lab</a>, <a href=\"/games/polar-wing/\">Polar Wing</a>, <a href=\"https://wordseq.com\" target=\"_blank\" rel=\"noopener\">wordseq</a>, and <a href=\"https://colormesomething.com/\" target=\"_blank\" rel=\"noopener\">Color Me Something</a>.")
+                            (dict "title" "Data Viz" "tag" "INTERNET MAPS" "tagClass" "tag-sunflower" "url" "https://map.kmcd.dev" "desc" "A collection of projects visualizing and explaining the global routing and physical infrastructure of the Internet: <a href=\"https://map.kmcd.dev\" target=\"_blank\" rel=\"noopener\">map.kmcd.dev</a> (cables &amp; peering map), <a href=\"https://livemap.kmcd.dev\" target=\"_blank\" rel=\"noopener\">livemap.kmcd.dev</a> (real-time routing updates stream), and <a href=\"https://bgp.kmcd.dev\" target=\"_blank\" rel=\"noopener\">bgp.kmcd.dev</a> (interactive BGP explainer).")
+                            (dict "title" "OmniBuf" "tag" "BINARY ENCODING" "tagClass" "tag-coral" "url" "https://omnibuf.com" "desc" "A binary encoding built as an evolution of Protobuf. Faster and parsable without a schema, supporting both annotated native structs/classes and .proto files for Connect and gRPC on the same wire format.")
+                            (dict "title" "Protobuf" "tag" "API TOOLING" "tagClass" "tag-teal" "url" "https://protobuf.com" "desc" "Open-source Protobuf tooling and guides: <a href=\"https://github.com/connectrpc/protoc-gen-connect-openapi\" target=\"_blank\" rel=\"noopener\">protoc-gen-connect-openapi</a> (OpenAPI 3 specs), <a href=\"https://fauxrpc.com\" target=\"_blank\" rel=\"noopener\">fauxrpc</a> (fake gRPC &amp; Connect servers), <a href=\"https://protodocs.dev/\" target=\"_blank\" rel=\"noopener\">protodocs</a> (API docs browser), and <a href=\"https://protobuf.com\" target=\"_blank\" rel=\"noopener\">protobuf.com</a> (interactive playground).")
                         }}
 
                         {{ range $projects }}
                             {{ $proj := . }}
+                            {{ $isExternal := hasPrefix .url "http" }}
                             <div class="projects-box{{ if .wide }} wide{{ end }}">
                                 <div class="projects-box-content">
                                     <div class="project-info-wrapper">
                                         {{ with .tag }}<span class="project-tag-pill {{ $proj.tagClass }}">{{ . }}</span>{{ end }}
-                                        {{ if .title }}<h3><a href="{{ .url }}" class="project-main-link" target="_blank" rel="noopener">{{ .title }}</a></h3>{{ end }}
+                                        {{ if .title }}<h3><a href="{{ .url }}" class="project-main-link"{{ if $isExternal }} target="_blank" rel="noopener"{{ end }}>{{ .title }}</a></h3>{{ end }}
                                         {{ if .desc }}<p>{{ .desc | safeHTML }}</p>{{ end }}
                                     </div>
                                 </div>

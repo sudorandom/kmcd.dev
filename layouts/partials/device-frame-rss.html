@@ -1,0 +1,24 @@
+{{- $ctx := .ctx -}}
+{{- $src := $ctx.Get "src" -}}
+{{- $original := $ctx.Page.Resources.GetMatch $src -}}
+{{- $image := "" -}}
+{{- if $original -}}
+    {{- if or (eq $original.MediaType.SubType "svg") ($ctx.Get "animate") (eq $original.MediaType.SubType "gif") -}}
+        {{- $image = $original -}}
+    {{- else -}}
+        {{- $image = $original.Fit "1200x1200 webp q85" -}}
+    {{- end -}}
+{{- end -}}
+{{- $finalSrc := cond (ne $image "") $image.Permalink ($src | relURL) -}}
+{{- $altText := $ctx.Get "alt" -}}
+{{- if not $altText -}}
+    {{- with $ctx.Get "caption" -}}
+        {{- $altText = . | markdownify | plainify -}}
+    {{- end -}}
+{{- end -}}
+<figure>
+  <img src="{{ $finalSrc }}" alt="{{ $altText }}"{{- if and $image (ne $image.MediaType.SubType "svg") }} width="{{ $image.Width }}" height="{{ $image.Height }}"{{ end }} />
+  {{- with $ctx.Get "caption" -}}
+    <figcaption>{{ . | markdownify }}</figcaption>
+  {{- end -}}
+</figure>

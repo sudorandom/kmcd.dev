@@ -1,0 +1,134 @@
+{{- $ctx := .ctx -}}
+{{- $device := .device | default "iphone" -}}
+{{- $ctx.Page.Store.Set "hasSpotlight" true -}}
+{{- $widthParam := $ctx.Get "width" -}}
+{{- $figureStyle := "" -}}
+{{- if $widthParam -}}
+    {{- if hasSuffix $widthParam "%" -}}
+        {{- $figureStyle = printf "max-width: %s;" $widthParam -}}
+    {{- else -}}
+        {{- $figureStyle = printf "max-width: %spx;" (replace $widthParam "px" "") -}}
+    {{- end -}}
+{{- end -}}
+{{- $src := $ctx.Get "src" -}}
+{{- $original := $ctx.Page.Resources.GetMatch $src -}}
+{{- $image := "" -}}
+{{- $lightboxURL := printf "%s%s" $ctx.Page.Permalink $src -}}
+{{- $isSVG := hasSuffix $src ".svg" -}}
+{{- $animate := $ctx.Get "animate" -}}
+{{- if $original -}}
+    {{- if or (eq $original.MediaType.SubType "svg") $animate (eq $original.MediaType.SubType "gif") -}}
+        {{- $image = $original -}}
+        {{- if eq $original.MediaType.SubType "svg" -}}
+            {{- $isSVG = true -}}
+        {{- end -}}
+    {{- else -}}
+        {{- $resizeString := "" -}}
+        {{- with $widthParam -}}
+            {{- if hasSuffix . "%" -}}
+                {{- $resizeString = cond (eq $device "iphone") "800x" "1200x" -}}
+            {{- else -}}
+                {{- $targetPx := mul (replace . "px" "" | int) 2 -}}
+                {{- if gt $targetPx $original.Width -}}
+                    {{- $targetPx = $original.Width -}}
+                {{- end -}}
+                {{- $resizeString = printf "%dx" $targetPx -}}
+            {{- end -}}
+        {{- else -}}
+            {{- $defaultPx := cond (eq $device "iphone") 800 1200 -}}
+            {{- if gt $defaultPx $original.Width -}}
+                {{- $defaultPx = $original.Width -}}
+            {{- end -}}
+            {{- $resizeString = printf "%dx" $defaultPx -}}
+        {{- end -}}
+        {{- $image = $original.Resize (printf "%s webp q85" $resizeString) -}}
+        {{- $lightboxImg := $original.Fit "2000x2000 webp q85" -}}
+        {{- $lightboxURL = $lightboxImg.Permalink -}}
+    {{- end -}}
+{{- else -}}
+    {{- warnf "Device frame image not found: %s in %s" $src $ctx.Page.Path -}}
+{{- end -}}
+{{- $orientation := $ctx.Get "orientation" -}}
+{{- if not $orientation -}}
+    {{- if and $original (gt $original.Height $original.Width) -}}
+        {{- $orientation = "portrait" -}}
+    {{- else if eq $device "iphone" -}}
+        {{- $orientation = "portrait" -}}
+    {{- else -}}
+        {{- $orientation = "landscape" -}}
+    {{- end -}}
+{{- end -}}
+{{- $statusBar := or ($ctx.Get "status-bar") ($ctx.Get "statusBar") "dark" -}}
+{{- $showHomeIndicator := ne ($ctx.Get "home-indicator") "false" -}}
+{{- $loading := or ($ctx.Get "loading") "lazy" -}}
+{{- $imgWidth := 0 -}}
+{{- $imgHeight := 0 -}}
+{{- if and $image (not $isSVG) -}}
+    {{- $imgWidth = $image.Width -}}
+    {{- $imgHeight = $image.Height -}}
+{{- end -}}
+{{- $finalSrc := cond (ne $image "") $image.Permalink ($src | relURL) -}}
+{{- $altText := $ctx.Get "alt" -}}
+{{- if not $altText -}}
+    {{- with $ctx.Get "caption" -}}
+        {{- $altText = . | markdownify | plainify -}}
+    {{- end -}}
+{{- end -}}
+<figure class="md__image device-figure device-figure--{{ $device }} device-figure--{{ $orientation }}{{ with $ctx.Get "class" }} {{ . }}{{ end }}"{{ with $figureStyle }} style="{{ . | safeCSS }}"{{ end }}>
+  <div class="device-frame-stage">
+    <div class="device-frame device-frame--{{ $device }} device-frame--{{ $orientation }}">
+      {{- if eq $device "iphone" -}}
+        <span class="device-btn device-btn--action" aria-hidden="true"></span>
+        <span class="device-btn device-btn--vol-up" aria-hidden="true"></span>
+        <span class="device-btn device-btn--vol-down" aria-hidden="true"></span>
+        <span class="device-btn device-btn--power" aria-hidden="true"></span>
+      {{- else -}}
+        <span class="device-btn device-btn--ipad-power" aria-hidden="true"></span>
+        <span class="device-btn device-btn--ipad-vol-up" aria-hidden="true"></span>
+        <span class="device-btn device-btn--ipad-vol-down" aria-hidden="true"></span>
+        <span class="device-camera" aria-hidden="true"></span>
+      {{- end -}}
+      <div class="device-screen device-screen--{{ $statusBar }}">
+        {{- if and (eq $device "iphone") (ne $statusBar "none") -}}
+          <div class="device-status-bar{{ if eq $statusBar "overlay" }} device-status-bar--overlay{{ end }}" aria-hidden="true">
+            <span class="device-dynamic-island"></span>
+          </div>
+        {{- end -}}
+        <a href="{{ if $ctx.Get "link" }}{{ $ctx.Page.Permalink }}{{ $ctx.Get "link" }}{{ else }}{{ $lightboxURL }}{{ end }}"
+           {{- with $ctx.Get "target" }} target="{{ . }}"{{ end -}}
+           {{- with $ctx.Get "rel" }} rel="{{ . }}"{{ end }}
+           class="spotlight device-screen-link"
+           data-download="true"
+           aria-label="{{ $altText }}">
+          <img src="{{ $finalSrc }}"
+               class="img-fade-in"
+               onload="this.classList.add('is-loaded')"
+               alt="{{ $altText }}"
+               {{- with $imgWidth }} width="{{ . }}"{{ end -}}
+               {{- with $imgHeight }} height="{{ . }}"{{ end -}}
+               {{- if and $imgWidth $imgHeight }} style="aspect-ratio: {{ $imgWidth }} / {{ $imgHeight }};"{{ end }}
+               loading="{{ $loading }}"
+          />
+        </a>
+        {{- if $showHomeIndicator -}}
+          <span class="device-home-indicator" aria-hidden="true"></span>
+        {{- end -}}
+      </div>
+    </div>
+  </div>
+  {{- if or (or ($ctx.Get "title") ($ctx.Get "caption")) ($ctx.Get "attr") -}}
+    <figcaption>
+      {{- with ($ctx.Get "title") -}}
+        <h4>{{ . }}</h4>
+      {{- end -}}
+      {{- if or ($ctx.Get "caption") ($ctx.Get "attr") -}}<p>
+        {{- $ctx.Get "caption" | markdownify -}}
+        {{- with $ctx.Get "attrlink" }}
+          <a href="{{ . }}">
+        {{- end -}}
+        {{- $ctx.Get "attr" | markdownify -}}
+        {{- if $ctx.Get "attrlink" }}</a>{{ end }}</p>
+      {{- end -}}
+    </figcaption>
+  {{- end -}}
+</figure>
