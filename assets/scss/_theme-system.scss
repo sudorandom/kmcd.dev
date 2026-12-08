@@ -2012,8 +2012,8 @@ article h4 {
 }
 
 /* Links in content */
-.post-content a:not(.anchor),
-.blog-content a {
+.post-content a:not(.anchor):not(.app-cta-btn):not(.github-repo-card),
+.blog-content a:not(.app-cta-btn):not(.github-repo-card) {
   color: var(--accent-primary);
   text-decoration: underline !important;
   text-decoration-color: var(--link-underline) !important;
@@ -5366,9 +5366,9 @@ blockquote {
 
 /* Global Content Links (Clean underline, accent hover) */
 p a,
-.content a,
-.post-content a:not(.anchor),
-.blog-content a,
+.content a:not(.app-cta-btn):not(.github-repo-card),
+.post-content a:not(.anchor):not(.app-cta-btn):not(.github-repo-card),
+.blog-content a:not(.app-cta-btn):not(.github-repo-card),
 .post-excerpt a,
 .post-summary a:not(.post-summary-link),
 .project-card-desc a,

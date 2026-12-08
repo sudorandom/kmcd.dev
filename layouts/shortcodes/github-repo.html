@@ -1,9 +1,10 @@
 <a href="https://github.com/{{ .Get "repo" }}" target="_blank" rel="noopener noreferrer" class="github-repo-card">
   <div class="github-repo-card-header">
-    <div class="github-repo-icon">
+    <div class="github-repo-icon" aria-hidden="true">
       {{- partial "svg.html" (dict "name" "github") -}}
     </div>
     <span class="github-repo-name">{{ .Get "repo" }}</span>
+    <span class="github-repo-cta">View on GitHub &rarr;</span>
   </div>
   {{- with .Get "description" -}}
   <p class="github-repo-description">{{ . }}</p>
