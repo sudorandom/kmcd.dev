@@ -16,19 +16,23 @@ devtoSkip: true
 
 I'm a parent of a 7 year old (soon to be 8) and I've become extremely frustrated with the quality of drawing and coloring apps for kids. Almost all of them are full of ads. The ones that aren't push constant upsells or insane weekly subscriptions. Half the time the tools behave unintuitively anyway. They're packed with third-party tracking. And somehow almost none of them let you import or make your own coloring pages.
 
-Today, I'm announcing an app my daughter has been using for a while (she's worked out most of the bugs for me). It's called **[Color Me Something](https://colormesomething.com)**. You can use it in the browser right now at [colormesomething.com](https://colormesomething.com). The iOS and iPadOS app is currently in App Store review, and the Android app is going through Google Play's closed testing process (have an Android device? [Jump down to help test it](#help-test-the-android-app)).
+Today, I'm announcing an app my daughter has been using for a while (she's worked out most of the bugs for me). It's called **[Color Me Something](https://colormesomething.com)**. You can use it in the browser right now at [colormesomething.com](https://colormesomething.com). The iOS and iPadOS app is currently in App Store review (with a [TestFlight beta](https://testflight.apple.com/join/2nHxdUJr) open now), and the Android app is going through Google Play's closed testing process (have an Android device? [Jump down to help test it](#help-test-the-mobile-apps)).
 
 {{< app-cta
     web="https://colormesomething.com"
     webSub="Try it now"
     webLabel="Open Web App"
-    iosStatus="In review"
-    androidStatus="In testing"
-    testingUrl="#help-test-the-android-app"
-    testingLabel="Join Android closed test"
+    ios="https://testflight.apple.com/join/2nHxdUJr"
+    iosSub="TestFlight beta"
+    iosLabel="App Store"
+    iosBadge="Beta"
+    android="#help-test-the-mobile-apps"
+    androidSub="Closed beta"
+    androidLabel="Google Play"
+    androidBadge="Beta"
 >}}
 
-{{< figure src="preview.png" alt="Color Me Something studio preview showing a mountain waterfall coloring page, trace mode, and freehand tools" caption="[Color Me Something](https://colormesomething.com) runs in the browser today, with iOS and iPadOS in App Store review and Android in closed testing." loading="lazy" >}}
+{{< figure src="preview.png" alt="Color Me Something studio preview showing a mountain waterfall coloring page, trace mode, and freehand tools" caption="[Color Me Something](https://colormesomething.com) runs in the browser today, with a TestFlight beta for iOS and iPadOS and closed testing on Android." loading="lazy" >}}
 
 ## Built to grow with your kid
 
@@ -116,14 +120,16 @@ My daughter turned out to be a pretty ruthless QA tester. A few of the funnier b
 - Near a screen edge, the floating dock would jitter back and forth between horizontal and vertical layouts. It just couldn't make up its mind.
 - My SVG converter deleted all the animals' eyes and noses along with the colors.
 
-## Help test the Android app
+## Help test the mobile apps
 
-Right now the iOS and iPadOS app is sitting in Apple App Store review, so that side is mostly a waiting game. Android has a different hoop to jump through. Google Play requires 12 closed testers to stay opted in for 14 days before I'm allowed to publish to the Play Store. Anyone with an Android phone or tablet and about 30 seconds can help get it over that line:
+The iOS and iPadOS app is currently sitting in Apple App Store review, though you can already try it out through the [TestFlight public beta](https://testflight.apple.com/join/2nHxdUJr).
+
+Android has different requirements that you can actually help me with! Google Play requires 12 closed testers to stay opted in for 14 days before I'm allowed to publish to the Play Store. Anyone with an Android phone or tablet and about 30 seconds can help get it over that line:
 
 1. Join the [colormesomething-testers Google Group](https://groups.google.com/g/colormesomething-testers) (this gives your account access to the test track)
 2. [Opt in and install from Google Play](https://play.google.com/apps/testing/com.colormesomething.app)
 
-Stay opted in for the full 14 days and open the app at least once so Google counts it. Any bugs or feedback are welcome at [feedback@colormesomething.com](mailto:feedback@colormesomething.com).
+Stay opted in for the full 14 days and open the app at least once so Google counts it. Any bugs or feedback on either beta are welcome at [feedback@colormesomething.com](mailto:feedback@colormesomething.com).
 
 {{< github-repo repo="sudorandom/colormesomething" description="Ad-free, offline coloring and learn-to-draw studio (MIT-licensed)." >}}
 

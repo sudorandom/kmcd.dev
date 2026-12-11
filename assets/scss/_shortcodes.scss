@@ -813,6 +813,18 @@ details > summary {
     color: #78350f;
     border-color: #141a2e;
   }
+
+  &--beta {
+    background: #a78bfa;
+    color: #0b1120;
+    border-color: #0b1120;
+
+    [data-theme="light"] & {
+      background: #00a896;
+      color: #ffffff;
+      border-color: #141a2e;
+    }
+  }
 }
 
 .app-cta-extras {
