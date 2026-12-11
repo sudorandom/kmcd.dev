@@ -34,48 +34,140 @@ Today, I'm announcing an app my daughter has been using for a while (she's worke
 
 {{< figure src="preview.png" alt="Color Me Something studio preview showing a mountain waterfall coloring page, trace mode, and freehand tools" caption="[Color Me Something](https://colormesomething.com) runs in the browser today, with a TestFlight beta for iOS and iPadOS and closed testing on Android." loading="lazy" >}}
 
+## Pages and My Book
+
+Open the app and you land straight on a coloring canvas. No login wall, no onboarding tour, nothing blocking a kid from tapping a color right away.
+
+Tap **Pages** in the top-left whenever you want to pick a new coloring sheet. I bundled over 1,000 open-licensed pages out of the box (animals, space, food, mythical creatures, holidays, shapes, and plenty of weird everyday stuff). You can browse by category, search by keyword, start from a **Blank Page**, or import your own files (custom sheets you bring in show up under **My Pages**, and you can organize them into your own categories). Any page prints to real paper in one click too.
+
+{{< figure src="pages-gallery.png" alt="Pages gallery showing category filters, search bar, Import button, Blank Page free draw option, and a grid of open-licensed coloring pages" caption="Over 1,000 open-licensed pages bundled offline, plus a Blank Page option and custom file or GitHub import." loading="lazy" >}}
+
+Right next to **Pages** is **My Book**. The easiest way to think about the split is that **Pages** holds blank templates and **My Book** holds your actual drawings. The moment you make a fill or stroke on any sheet, it starts auto-saving into **My Book**. You can color the same dinosaur page five different times and every version stays separate; the blank template never gets touched.
+
+Open **My Book** to jump back into an unfinished picture, sort by last opened or last modified, or flip between the standard **Grid** and a **Fridge Collage** view that pins your kid's drawings up like magnets on a refrigerator. From there you can also download individual drawings as PNGs, import drawings from another device, or back up the whole book to a single ZIP archive.
+
+{{< ipad src="my-book.png" alt="My Book library in dark mode on iPad showing saved coloring and trace-mode drawings stored locally on the device alongside Grid, Collage, Import, and Backup (.zip) buttons" caption="My Book keeps every drawing on-device with Grid and Fridge Collage views, one-click ZIP backups, and dark mode." loading="lazy" >}}
+
 ## Built to grow with your kid
 
 One thing I like about this app is that it grows with your kid's abilities. For younger kids, you can open a simple page and just tap sections to fill them in. Pick a color, tap, done. The rest of the UI stays out of their way.
 
-Past flood-fill, there's a crayon, pencil, marker, and ink pen for coloring freehand and trying to stay inside the lines. The black line art always stays on top of your strokes, so going slightly over an edge won't wreck the whole drawing. Each tool feels a bit different, and soft paper and crayon sounds respond to how fast you draw (with a mute toggle right on screen for airplanes or quiet rooms).
+Past flood-fill, there's a crayon, pencil, marker, and ink pen for coloring freehand. Each stroke also has a line mode: **Under**, **Inside**, or **Over**. **Under** is the default, where the black line art stays on top of your strokes so going slightly over an edge won't wreck the drawing. **Inside** clips your brush to the region you started in, so younger kids can scribble freely and still stay completely inside the lines. And **Over** paints right on top of the black outlines whenever you want to add details or white highlights. Since the mode is stored per stroke, you can mix all three on the same page with zero layers involved. Each tool feels a bit different, with optional stroke stabilization for steadier hands, and soft paper and tool sounds that respond to how fast you draw (with a mute toggle right on screen for airplanes or quiet rooms).
 
 {{< figure src="coloring-light.png" alt="Color Me Something canvas in light mode showing a squirrel coloring page and the bottom dock with fill, pencil, ink pen, marker, crayon, eraser, and color swatches" caption="Tap-to-fill and freehand drawing tools tucked into a floating dock at the bottom." loading="lazy" >}}
 
-Eventually, tracing comes next. Trace Mode turns any coloring page into a faint blue guide underneath your strokes, and you can dial the opacity up or down depending on how much help they want. Children learn a lot from tracing lines. It builds the hand motions and muscle memory that actually carry over into drawing on their own. Apple Pencil pressure and tilt work here too, and the blue guide disappears on export so only your kid's lines end up in the saved picture.
+Eventually, tracing comes next. Trace Mode turns any coloring page into a faint blue guide underneath your strokes, and you can dial both the opacity and line thickness up or down depending on how much help they want. Children learn a lot from tracing lines. It builds the hand motions and muscle memory that actually carry over into drawing on their own. Apple Pencil pressure and tilt work here too, and the blue guide disappears on export so only your kid's lines end up in the saved picture.
 
 {{< figure src="trace-mode.png" alt="Trace Mode showing a faint blue iPad and apple guide with pencil strokes on top and the Sheet Mode popover open with Blue Guide enabled and strength set to 28%" caption="Trace Mode turns any coloring page into an adjustable blue guide underneath your strokes." loading="lazy" >}}
 
-Past tracing, there's a blank page for making something new. Once your kid gets to that point and starts asking for layers or custom brushes, please move them up to a more advanced drawing app. I recommend [Procreate](https://procreate.com/). It's worth it.
+Past tracing, there's a blank page for making something new. Draw a rough line, arc, circle, ellipse, triangle, square, or rectangle and hold for a beat at the end of the stroke, and it snaps into a clean geometric shape you can drag to resize or rotate (a lot like Procreate's QuickShape). Once your kid gets past that point and starts asking for layers or custom brushes, please move them up to a more advanced drawing app. I recommend [Procreate](https://procreate.com/). It's worth it.
 
 ## A few unique features
 
 Every brush stroke and fill gets logged locally, so you can open the stroke history view at any time to scrub through a visual timeline of the drawing, watch it replay from start to finish, or restore an earlier step and take the picture in a different direction. Saving the image builds on that same log. Exported images are completely normal PNG files you can print out or text to grandparents, except tucked inside a standard PNG metadata chunk is the full stroke history and original line art. Drop that PNG into another copy of Color Me Something and the entire stroke history comes right back. No cloud account needed.
 
-And for those of you who are curious: yes, I used Protobuf in this project. The PNG metadata chunk holds gzipped Protobuf data, and I used [delta-encoding](https://buf.build/blog/delta-encoding-in-protobuf) to save significantly on disk usage because stroke offsets are typically really close to each other. The techniques I write about are actually useful!
+And for those of you who are curious: yes, I used Protobuf in this project. Every exported PNG tucks a zlib-compressed binary [`coloring.v1.SavedArtwork`](https://github.com/sudorandom/colormesomething/blob/main/proto/coloring/v1/artwork.proto) payload inside a standard PNG `zTXt` chunk right before `IEND` (under the keyword `squirrel-coloring-v1`, named after the first test page I drew on; the chunk writer lives in [`pngArtwork.ts`](https://github.com/sudorandom/colormesomething/blob/main/src/lib/pngArtwork.ts)).
+
+The schema stores an ordered list of fills and freehand strokes, the undo/redo `cursor`, any custom imported SVG line art, the saved palette, and your per-tool settings. For freehand strokes, I quantized normalized coordinates onto a fixed-point grid and applied 2nd-order [delta-encoding](https://buf.build/blog/delta-encoding-in-protobuf) (`ddx` and `ddy` as `sint32` ZigZag varints) so smooth curves cluster tightly around zero and compress way down. Pressure, tilt, Apple Pencil Pro barrel roll (`dtwist`), and per-point timing get dropped completely whenever they're constant or unused by that tool, and textured brushes like the crayon store a PRNG `seed` so replays reproduce the exact same wax grain. The techniques I write about are actually useful!
+
+Here are the main messages from [`proto/coloring/v1/artwork.proto`](https://github.com/sudorandom/colormesomething/blob/main/proto/coloring/v1/artwork.proto):
+
+```protobuf
+message PackedStrokePoints {
+  uint32 coord_scale = 1;       // e.g. 16384 (~0.07px at 1200px)
+  uint32 attr_scale = 2;        // e.g. 255 for pressure & tilt
+  uint32 count = 3;
+  repeated sint32 ddx = 4;      // 2nd-order delta-encoded x
+  repeated sint32 ddy = 5;      // 2nd-order delta-encoded y
+  repeated sint32 dp = 6;       // 1st-order pressure deltas (omitted if constant)
+  repeated sint32 dtilt = 7;    // 1st-order tilt deltas (omitted if constant)
+  repeated uint32 dt_ms = 8;    // elapsed ms per point (pen tool)
+  repeated sint32 dtwist = 9;   // Apple Pencil Pro barrel roll deltas
+  uint32 default_pressure = 10;
+  uint32 default_tilt = 11;
+  uint32 default_twist = 12;
+}
+
+message StrokeOperation {
+  StrokeTool tool = 1;
+  string color = 2;
+  float opacity = 3;
+  float size = 4;
+  uint32 seed = 5;              // deterministic PRNG seed for crayon texture
+  PackedStrokePoints packed_points = 7;
+  bool clip_to_region = 8;      // Inside mode (stay inside lines)
+  bool paint_over_lines = 9;    // Over mode (draw on top of outlines)
+}
+
+message SavedArtwork {
+  string id = 1;
+  string sheet_id = 2;
+  string sheet_title = 3;
+  string custom_sheet_svg = 4;
+  repeated DrawingOperation operations = 5;
+  uint32 cursor = 6;            // preserves undo/redo position
+  bool trace_mode = 9;
+  repeated string palette_colors = 10;
+  ToolState tool_state = 12;
+}
+```
+
+Decoded back to JSON, a saved drawing with a single flood-fill and one Inside-mode crayon stroke looks like this:
+
+```json
+{
+  "sheetId": "squirrel-acorn",
+  "sheetTitle": "Squirrel with Acorn",
+  "cursor": 2,
+  "operations": [
+    {
+      "id": "op-1",
+      "timestampMs": "1765441200000",
+      "fill": { "x": 0.48, "y": 0.42, "color": "#C86D2D", "opacity": 1 }
+    },
+    {
+      "id": "op-2",
+      "timestampMs": "1765441204250",
+      "stroke": {
+        "tool": "STROKE_TOOL_CRAYON",
+        "color": "#F2B138",
+        "opacity": 0.9,
+        "size": 0.024,
+        "seed": 418923,
+        "clipToRegion": true,
+        "packedPoints": {
+          "coordScale": 16384,
+          "attrScale": 255,
+          "count": 6,
+          "ddx": [7210, 42, -3, 1, 0, -2],
+          "ddy": [6840, 18, 2, -1, 1, 0],
+          "defaultPressure": 190,
+          "defaultTilt": 64
+        }
+      }
+    }
+  ]
+}
+```
+
+Notice how tiny those `ddx` and `ddy` values stay after the first point. Most points on a smooth stroke encode down to a single byte each before zlib even touches them.
 
 {{< ipad src="stroke-history.png" alt="Stroke history view on iPad showing a hatching dragon drawing with a visual filmstrip timeline at step 21 of 42, replay controls, and a Restore Here button" caption="Scrub through every fill and stroke on the visual timeline, replay the drawing, or branch from an earlier step." loading="lazy" >}}
 
-I bundled over 1,000 open-licensed coloring pages out of the box (animals, space, food, mythical creatures, holidays, and plenty of weird everyday stuff), and any page prints to real paper in one click too.
-
-{{< figure src="pages-gallery.png" alt="Pages gallery showing category filters, search bar, Import button, Blank Page free draw option, and a grid of open-licensed coloring pages" caption="Over 1,000 open-licensed pages bundled offline, plus a Blank Page option and custom photo or SVG import." loading="lazy" >}}
-
 ## Importing your own artwork
 
-No matter how many pages you bundle, kids always ask for the one specific thing you don't have. You can upload individual SVGs, PNGs, or JPEGs straight from your device, or paste in a public GitHub folder full of images and load the whole repo into the gallery. A few repos from the [README](https://github.com/sudorandom/colormesomething#custom-github-packs--datasources) that work well:
+No matter how many pages you bundle, kids always ask for the one specific thing you don't have. You can drop files straight from your device (SVG, PNG, JPEG, WebP, HEIC iPhone photos, PDFs, and even Adobe Illustrator `.ai`, Photoshop `.psd`, `.procreate`, Krita `.kra`, and OpenRaster `.ora` files), or paste in a public GitHub folder full of images and load the whole repo into the gallery. A few repos from the [README](https://github.com/sudorandom/colormesomething#custom-github-packs--datasources) that work well:
 
 - [Pokémon Dream World SVGs](https://github.com/PokeAPI/sprites/tree/master/sprites/pokemon/other/dream-world) (from `PokeAPI/sprites`)
 - [Mega Doodles Pack](https://github.com/MariaLetta/mega-doodles-pack/tree/master/doodles/svg) (151 hand-drawn doodles)
 - [Free Gophers Pack](https://github.com/MariaLetta/free-gophers-pack/tree/master/characters/svg) (for the Go fans out there)
 - [OpenMoji](https://github.com/hfg-gmuend/openmoji/tree/master/black/svg) and [World Country Flags](https://github.com/hampusborgos/country-flags/tree/main/svg)
 
-Most images you grab off the internet aren't ready to color as-is. I built a conversion step that runs locally in the app to strip colors and thick lines out of SVGs and vectorize raster images like PNGs and JPEGs into black-and-white outlines. It also pulls the dominant colors from the original image into the palette so you don't have to hunt for the right shades. It still needs some tweaking, honestly, though it's already come a pretty long way. Illustrations are by far the best input here. Photos with heavy lighting and shading are more hit-or-miss.
+Most images you grab off the internet aren't ready to color as-is. I built a conversion step that runs locally in a Web Worker to strip colors and thick lines out of SVGs and turn raster images and photos into black-and-white outlines. It also pulls the dominant colors from the original image into the palette so you don't have to hunt for the right shades. It still needs some tweaking, honestly, though it's already come a pretty long way. Illustrations are by far the best input here. Photos with heavy lighting and shading are more hit-or-miss.
 
 ## Local-first and offline
 
 Everything stays local on your device and works completely offline. Hand an iPad to your kid in airplane mode and it just works. On the upcoming iOS, iPadOS, and Android apps, drawings are written straight to the app's folder as normal PNG files, so your kid's artwork isn't locked inside some hidden database. You can grab those files directly, back up an entire coloring book to a ZIP file, switch on dark mode at night, and never deal with an account or third-party tracking.
-
-{{< ipad src="my-book.png" alt="My Book library in dark mode on iPad showing saved coloring and trace-mode drawings stored locally on the device alongside Import and Backup (.zip) buttons" caption="My Book keeps every drawing on-device with one-click ZIP backups and dark mode." loading="lazy" >}}
 
 Phones get the same setup, just tighter. You can snap the floating dock vertically along the edge so it stays out of the way while coloring on a smaller screen.
 
@@ -87,14 +179,18 @@ Phones get the same setup, just tighter. You can snap the floating dock vertical
 
 ## Features
 
-- Apple Pencil and stylus support, plus a Pencil-only mode (no more accidentally making marks with your palm or hand)
-- Download any coloring page
+- Apple Pencil and stylus support (120Hz low-latency drawing, double-tap/secondary tap support, plus a Pencil-only mode where your fingers still pinch-to-zoom and pan)
+- Shape snapping (hold at the end of a stroke to snap rough lines, arcs, circles, ellipses, triangles, squares, and rectangles into clean shapes)
+- Per-stroke Under, Inside ("stay inside the lines"), and Over line modes, plus optional stroke stabilization
+- Import SVG, PNG, JPEG, WebP, HEIC, PDF, Adobe Illustrator (`.ai`), Photoshop (`.psd`), `.procreate`, Krita (`.kra`), and OpenRaster (`.ora`) files, including multi-file drag-and-drop
+- My Book library with Grid and Fridge Collage views, Last Opened / Last Modified sorting, and one-click ZIP backups
+- Download or print any coloring page
 - Custom artwork, including some drawn by my daughter!
-- Filling, coloring, tracing, and freehand drawing
+- Filling, coloring, tracing (with adjustable guide strength and line thickness), and freehand drawing
 - Keyboard shortcuts (on the web, or with a keyboard hooked up to your tablet)
 - Complementary color picker alongside the standard modes (spectrum, grid of common colors, and hue/saturation/brightness sliders)
 - Undo and redo
-- Satisfying paper and drawing sounds
+- Soft procedural sounds for each tool, shape snapping, undo/redo, and page actions (with a quick mute button)
 
 {{< columns >}}
 {{< figure src="store-ipad-hero.png" alt="App Store preview for Color Me Something on iPad reading Free, No Ads, No Accounts: Just open and start coloring" caption="App Store preview for coloring mode on iPad." loading="lazy" >}}
