@@ -1,6 +1,6 @@
 ---
 title: "Why Network Byte Order Is Still Big-Endian"
-date: "2026-12-11T10:00:00Z"
+date: "2026-12-13T10:00:00Z"
 categories: ["article", "engineering"]
 tags: ["networking", "quic", "http3", "protocols", "wire-format"]
 keywords: ["network byte order", "big-endian", "little-endian", "quic endianness", "ietf 97 quic", "gquic q039", "ien 137"]
