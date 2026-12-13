@@ -52,7 +52,9 @@ For normal structs with scalar fields, OmniBuf payloads are usually a bit larger
 
 ## What happens at field 16?
 
-There's another quirk with how Protobuf tags work. Field numbers 1 through 15 only take 1 byte to encode, while field 16 and up need 2 bytes. Usually nobody cares about a single extra byte on a field. The problem with maps is that Protobuf repeats the outer field tag on every entry, so if your map happens to be field 16 or higher (which is pretty common when someone adds a `metadata` or `labels` map to an existing message), that extra byte shows up on every key/value pair. With 1,000 entries, bumping the field number from 1 to 16 makes the Protobuf payload 1,000 bytes bigger. OmniBuf only writes the field tag once in the header, so the same change costs 1 byte total.
+It gets even worse when you look at field numbers. In Protobuf, field numbers 1 through 15 fit in 1 byte. Field 16 and up take 2 bytes. For a normal field, one extra byte is no big deal.
+
+With a map, though, that field tag gets written on *every single entry*. And maps like `labels` or `metadata` get added to existing messages all the time, so they end up at field 16+ pretty often. If you have 1,000 entries in a map at field 16 instead of field 1, Protobuf adds 1,000 extra bytes to the message. OmniBuf only writes the field tag once in the map header, so it's just 1 extra byte total.
 
 ## Scaling up and adding compression
 
