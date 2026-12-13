@@ -42,7 +42,9 @@ Let's use a 5-entry `map<string, uint32>` as an example:
 {"fra": 12, "ams": 8, "iad": 24, "nrt": 95, "syd": 142}
 ```
 
-{{< figure src="map-wire-comparison.svg" alt="Wire layout comparison of a 5-entry map in Protobuf versus OmniBuf" >}}
+{{< diagram >}}
+{{< image src="map-wire-comparison.svg" class="center" inline="true" >}}
+{{< /diagram >}}
 
 Using Protobuf, those five entries are encoded as 46 bytes on the wire with 20 bytes being map-specific framing. Fun fact: this is actually the exact same size as the JSON version with the whitespace removed. In [OmniBuf](https://omnibuf.com/), the same map is 31 bytes.
 
