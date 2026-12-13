@@ -11,6 +11,8 @@
 {{- $androidLabel := .Get "androidLabel" | default "Google Play" -}}
 {{- $androidBadge := .Get "androidBadge" -}}
 {{- $androidStatus := .Get "androidStatus" | default "Coming soon" -}}
+{{- $installUrl := .Get "installUrl" -}}
+{{- $installLabel := .Get "installLabel" | default "All install options" -}}
 {{- $testingUrl := .Get "testingUrl" -}}
 {{- $testingLabel := .Get "testingLabel" | default "Join Android closed test" -}}
 {{- $apk := .Get "apk" -}}
@@ -93,8 +95,15 @@
     {{- end -}}
   </div>
 
-  {{- if or $testingUrl $apk -}}
+  {{- if or $installUrl $testingUrl $apk -}}
   <div class="app-cta-extras">
+    {{- if $installUrl -}}
+    {{- $installExternal := hasPrefix $installUrl "http" -}}
+    <a href="{{ $installUrl }}" class="app-cta-extra-link"{{ if $installExternal }} target="_blank" rel="noopener noreferrer"{{ end }}>{{ $installLabel }} &rarr;</a>
+    {{- end -}}
+    {{- if and $installUrl (or $testingUrl $apk) -}}
+    <span class="app-cta-extra-sep" aria-hidden="true">&bull;</span>
+    {{- end -}}
     {{- if $testingUrl -}}
     <a href="{{ $testingUrl }}" class="app-cta-extra-link">{{ $testingLabel }} &rarr;</a>
     {{- end -}}

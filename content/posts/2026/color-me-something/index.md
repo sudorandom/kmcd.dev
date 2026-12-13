@@ -30,6 +30,8 @@ Today, I'm announcing an app my daughter has been using for a while (she's worke
     androidSub="Closed beta"
     androidLabel="Google Play"
     androidBadge="Beta"
+    installUrl="https://colormesomething.com/install"
+    installLabel="All install options (colormesomething.com/install)"
 >}}
 
 {{< figure src="preview.png" alt="Color Me Something studio preview showing a mountain waterfall coloring page, trace mode, and freehand tools" caption="[Color Me Something](https://colormesomething.com) runs in the browser today, with a TestFlight beta for iOS and iPadOS and closed testing on Android." loading="lazy" >}}
@@ -229,4 +231,4 @@ Stay opted in for the full 14 days and open the app at least once so Google coun
 
 {{< github-repo repo="sudorandom/colormesomething" description="Ad-free, offline coloring and learn-to-draw studio (MIT-licensed)." >}}
 
-Give it a try at [colormesomething.com](https://colormesomething.com), and if your kids manage to find any bugs my daughter missed, let me know.
+Give it a try at [colormesomething.com](https://colormesomething.com) (all install links live at [colormesomething.com/install](https://colormesomething.com/install)), and if your kids manage to find any bugs my daughter missed, let me know.

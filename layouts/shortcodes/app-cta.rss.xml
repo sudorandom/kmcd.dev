@@ -2,5 +2,6 @@
 {{- with .Get "web" }}<a href="{{ . }}"><strong>Open Web App</strong></a>{{- end -}}
 {{- with .Get "ios" }} &middot; <a href="{{ if hasPrefix . "#" }}{{ $.Page.Permalink }}{{ . }}{{ else }}{{ . }}{{ end }}">{{ $.Get "iosLabel" | default "App Store" }}{{- with $.Get "iosBadge" }} ({{ . }}){{- end }}</a>{{- else }} &middot; App Store ({{ .Get "iosStatus" | default "Coming soon" }}){{- end -}}
 {{- with .Get "android" }} &middot; <a href="{{ if hasPrefix . "#" }}{{ $.Page.Permalink }}{{ . }}{{ else }}{{ . }}{{ end }}">{{ $.Get "androidLabel" | default "Google Play" }}{{- with $.Get "androidBadge" }} ({{ . }}){{- end }}</a>{{- else }} &middot; Google Play ({{ .Get "androidStatus" | default "Coming soon" }}){{- end -}}
+{{- with .Get "installUrl" }} &middot; <a href="{{ . }}">{{ $.Get "installLabel" | default "Install options" }}</a>{{- end -}}
 {{- with .Get "apk" }} &middot; <a href="{{ . }}">{{ $.Get "apkLabel" | default "Download APK" }}</a>{{- end -}}
 </p>
