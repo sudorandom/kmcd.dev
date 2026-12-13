@@ -8,6 +8,7 @@
       --mw-muted: #94a3b8;
       --mw-frame-bg: #7f1d1d; --mw-frame-stroke: #ef4444; --mw-frame-txt: #fecaca;
       --mw-key-bg: #0c4a6e; --mw-key-stroke: #38bdf8; --mw-key-txt: #e0f2fe;
+      --mw-keylen-bg: #082f49; --mw-keylen-txt: #7dd3fc;
       --mw-val-bg: #14532d; --mw-val-stroke: #4ade80; --mw-val-txt: #dcfce7;
       --mw-json-meta: #fbbf24;
       --mw-proto-meta: #fca5a5;
@@ -22,6 +23,7 @@
         --mw-muted: #4b5563;
         --mw-frame-bg: #fee2e2; --mw-frame-stroke: #dc2626; --mw-frame-txt: #991b1b;
         --mw-key-bg: #e0f2fe; --mw-key-stroke: #0284c7; --mw-key-txt: #075985;
+        --mw-keylen-bg: #bae6fd; --mw-keylen-txt: #0369a1;
         --mw-val-bg: #dcfce7; --mw-val-stroke: #16a34a; --mw-val-txt: #166534;
         --mw-json-meta: #b45309;
         --mw-proto-meta: #b91c1c;
@@ -36,6 +38,7 @@
       --mw-muted: #4b5563;
       --mw-frame-bg: #fee2e2; --mw-frame-stroke: #dc2626; --mw-frame-txt: #991b1b;
       --mw-key-bg: #e0f2fe; --mw-key-stroke: #0284c7; --mw-key-txt: #075985;
+      --mw-keylen-bg: #bae6fd; --mw-keylen-txt: #0369a1;
       --mw-val-bg: #dcfce7; --mw-val-stroke: #16a34a; --mw-val-txt: #166534;
       --mw-json-meta: #b45309;
       --mw-proto-meta: #b91c1c;
@@ -56,6 +59,8 @@
     .mw-frame-txt { fill: var(--mw-frame-txt); }
     .mw-key { fill: var(--mw-key-bg); stroke: var(--mw-key-stroke); stroke-width: 1; rx: 4; }
     .mw-key-txt { fill: var(--mw-key-txt); }
+    .mw-keylen { fill: var(--mw-keylen-bg); stroke: var(--mw-key-stroke); stroke-width: 1; rx: 4; }
+    .mw-keylen-txt { fill: var(--mw-keylen-txt); }
     .mw-val { fill: var(--mw-val-bg); stroke: var(--mw-val-stroke); stroke-width: 1; rx: 4; }
     .mw-val-txt { fill: var(--mw-val-txt); }
   </style>
@@ -135,12 +140,13 @@
   <text x="576" y="256" class="mw-meta mw-meta-proto">46B total (20B map framing)</text>
 
   <g transform="translate(24, 266)">
-    <!-- Row 1: tag | len | k.tag | "fra" (4B) | v.tag | 12 (9B) -->
+    <!-- Row 1: tag | len | k.tag | k.len | fra | v.tag | 12 (9B) -->
     <g transform="translate(0, 0)">
       <rect x="1" y="0" width="46" height="24" class="mw-frame" /><text x="24" y="15.5" class="mw-lbl-tag mw-frame-txt">tag</text>
       <rect x="49" y="0" width="46" height="24" class="mw-frame" /><text x="72" y="15.5" class="mw-lbl-tag mw-frame-txt">len</text>
       <rect x="97" y="0" width="46" height="24" class="mw-frame" /><text x="120" y="15.5" class="mw-lbl-tag mw-frame-txt">k.tag</text>
-      <rect x="145" y="0" width="190" height="24" class="mw-key" /><text x="240" y="16" class="mw-lbl mw-key-txt">"fra" (len + 3B)</text>
+      <rect x="145" y="0" width="46" height="24" class="mw-keylen" /><text x="168" y="15.5" class="mw-lbl-tag mw-keylen-txt">k.len</text>
+      <rect x="193" y="0" width="142" height="24" class="mw-key" /><text x="264" y="16" class="mw-lbl mw-key-txt">fra</text>
       <rect x="337" y="0" width="46" height="24" class="mw-frame" /><text x="360" y="15.5" class="mw-lbl-tag mw-frame-txt">v.tag</text>
       <rect x="385" y="0" width="46" height="24" class="mw-val" /><text x="408" y="16" class="mw-lbl mw-val-txt">12</text>
       <text x="552" y="16" class="mw-row-size">9B</text>
@@ -151,7 +157,8 @@
       <rect x="1" y="0" width="46" height="24" class="mw-frame" /><text x="24" y="15.5" class="mw-lbl-tag mw-frame-txt">tag</text>
       <rect x="49" y="0" width="46" height="24" class="mw-frame" /><text x="72" y="15.5" class="mw-lbl-tag mw-frame-txt">len</text>
       <rect x="97" y="0" width="46" height="24" class="mw-frame" /><text x="120" y="15.5" class="mw-lbl-tag mw-frame-txt">k.tag</text>
-      <rect x="145" y="0" width="190" height="24" class="mw-key" /><text x="240" y="16" class="mw-lbl mw-key-txt">"ams"</text>
+      <rect x="145" y="0" width="46" height="24" class="mw-keylen" /><text x="168" y="15.5" class="mw-lbl-tag mw-keylen-txt">k.len</text>
+      <rect x="193" y="0" width="142" height="24" class="mw-key" /><text x="264" y="16" class="mw-lbl mw-key-txt">ams</text>
       <rect x="337" y="0" width="46" height="24" class="mw-frame" /><text x="360" y="15.5" class="mw-lbl-tag mw-frame-txt">v.tag</text>
       <rect x="385" y="0" width="46" height="24" class="mw-val" /><text x="408" y="16" class="mw-lbl mw-val-txt">8</text>
       <text x="552" y="16" class="mw-row-size">9B</text>
@@ -162,7 +169,8 @@
       <rect x="1" y="0" width="46" height="24" class="mw-frame" /><text x="24" y="15.5" class="mw-lbl-tag mw-frame-txt">tag</text>
       <rect x="49" y="0" width="46" height="24" class="mw-frame" /><text x="72" y="15.5" class="mw-lbl-tag mw-frame-txt">len</text>
       <rect x="97" y="0" width="46" height="24" class="mw-frame" /><text x="120" y="15.5" class="mw-lbl-tag mw-frame-txt">k.tag</text>
-      <rect x="145" y="0" width="190" height="24" class="mw-key" /><text x="240" y="16" class="mw-lbl mw-key-txt">"iad"</text>
+      <rect x="145" y="0" width="46" height="24" class="mw-keylen" /><text x="168" y="15.5" class="mw-lbl-tag mw-keylen-txt">k.len</text>
+      <rect x="193" y="0" width="142" height="24" class="mw-key" /><text x="264" y="16" class="mw-lbl mw-key-txt">iad</text>
       <rect x="337" y="0" width="46" height="24" class="mw-frame" /><text x="360" y="15.5" class="mw-lbl-tag mw-frame-txt">v.tag</text>
       <rect x="385" y="0" width="46" height="24" class="mw-val" /><text x="408" y="16" class="mw-lbl mw-val-txt">24</text>
       <text x="552" y="16" class="mw-row-size">9B</text>
@@ -173,7 +181,8 @@
       <rect x="1" y="0" width="46" height="24" class="mw-frame" /><text x="24" y="15.5" class="mw-lbl-tag mw-frame-txt">tag</text>
       <rect x="49" y="0" width="46" height="24" class="mw-frame" /><text x="72" y="15.5" class="mw-lbl-tag mw-frame-txt">len</text>
       <rect x="97" y="0" width="46" height="24" class="mw-frame" /><text x="120" y="15.5" class="mw-lbl-tag mw-frame-txt">k.tag</text>
-      <rect x="145" y="0" width="190" height="24" class="mw-key" /><text x="240" y="16" class="mw-lbl mw-key-txt">"nrt"</text>
+      <rect x="145" y="0" width="46" height="24" class="mw-keylen" /><text x="168" y="15.5" class="mw-lbl-tag mw-keylen-txt">k.len</text>
+      <rect x="193" y="0" width="142" height="24" class="mw-key" /><text x="264" y="16" class="mw-lbl mw-key-txt">nrt</text>
       <rect x="337" y="0" width="46" height="24" class="mw-frame" /><text x="360" y="15.5" class="mw-lbl-tag mw-frame-txt">v.tag</text>
       <rect x="385" y="0" width="46" height="24" class="mw-val" /><text x="408" y="16" class="mw-lbl mw-val-txt">95</text>
       <text x="552" y="16" class="mw-row-size">9B</text>
@@ -184,7 +193,8 @@
       <rect x="1" y="0" width="46" height="24" class="mw-frame" /><text x="24" y="15.5" class="mw-lbl-tag mw-frame-txt">tag</text>
       <rect x="49" y="0" width="46" height="24" class="mw-frame" /><text x="72" y="15.5" class="mw-lbl-tag mw-frame-txt">len</text>
       <rect x="97" y="0" width="46" height="24" class="mw-frame" /><text x="120" y="15.5" class="mw-lbl-tag mw-frame-txt">k.tag</text>
-      <rect x="145" y="0" width="190" height="24" class="mw-key" /><text x="240" y="16" class="mw-lbl mw-key-txt">"syd"</text>
+      <rect x="145" y="0" width="46" height="24" class="mw-keylen" /><text x="168" y="15.5" class="mw-lbl-tag mw-keylen-txt">k.len</text>
+      <rect x="193" y="0" width="142" height="24" class="mw-key" /><text x="264" y="16" class="mw-lbl mw-key-txt">syd</text>
       <rect x="337" y="0" width="46" height="24" class="mw-frame" /><text x="360" y="15.5" class="mw-lbl-tag mw-frame-txt">v.tag</text>
       <rect x="385" y="0" width="94" height="24" class="mw-val" /><text x="432" y="16" class="mw-lbl mw-val-txt">142</text>
       <text x="552" y="16" class="mw-row-size">10B</text>
@@ -208,37 +218,42 @@
       <text x="552" y="16" class="mw-row-size">5B (header)</text>
     </g>
 
-    <!-- Row 1: "fra" | 12 (5B) -->
+    <!-- Row 1: k.len | fra | 12 (5B) -->
     <g transform="translate(0, 36)">
-      <rect x="1" y="0" width="190" height="24" class="mw-key" /><text x="96" y="16" class="mw-lbl mw-key-txt">"fra" (len + 3B)</text>
+      <rect x="1" y="0" width="46" height="24" class="mw-keylen" /><text x="24" y="15.5" class="mw-lbl-tag mw-keylen-txt">k.len</text>
+      <rect x="49" y="0" width="142" height="24" class="mw-key" /><text x="120" y="16" class="mw-lbl mw-key-txt">fra</text>
       <rect x="193" y="0" width="46" height="24" class="mw-val" /><text x="216" y="16" class="mw-lbl mw-val-txt">12</text>
       <text x="552" y="16" class="mw-row-size">5B</text>
     </g>
 
-    <!-- Row 2: "ams" | 8 (5B) -->
+    <!-- Row 2: k.len | ams | 8 (5B) -->
     <g transform="translate(0, 66)">
-      <rect x="1" y="0" width="190" height="24" class="mw-key" /><text x="96" y="16" class="mw-lbl mw-key-txt">"ams"</text>
+      <rect x="1" y="0" width="46" height="24" class="mw-keylen" /><text x="24" y="15.5" class="mw-lbl-tag mw-keylen-txt">k.len</text>
+      <rect x="49" y="0" width="142" height="24" class="mw-key" /><text x="120" y="16" class="mw-lbl mw-key-txt">ams</text>
       <rect x="193" y="0" width="46" height="24" class="mw-val" /><text x="216" y="16" class="mw-lbl mw-val-txt">8</text>
       <text x="552" y="16" class="mw-row-size">5B</text>
     </g>
 
-    <!-- Row 3: "iad" | 24 (5B) -->
+    <!-- Row 3: k.len | iad | 24 (5B) -->
     <g transform="translate(0, 96)">
-      <rect x="1" y="0" width="190" height="24" class="mw-key" /><text x="96" y="16" class="mw-lbl mw-key-txt">"iad"</text>
+      <rect x="1" y="0" width="46" height="24" class="mw-keylen" /><text x="24" y="15.5" class="mw-lbl-tag mw-keylen-txt">k.len</text>
+      <rect x="49" y="0" width="142" height="24" class="mw-key" /><text x="120" y="16" class="mw-lbl mw-key-txt">iad</text>
       <rect x="193" y="0" width="46" height="24" class="mw-val" /><text x="216" y="16" class="mw-lbl mw-val-txt">24</text>
       <text x="552" y="16" class="mw-row-size">5B</text>
     </g>
 
-    <!-- Row 4: "nrt" | 95 (5B) -->
+    <!-- Row 4: k.len | nrt | 95 (5B) -->
     <g transform="translate(0, 126)">
-      <rect x="1" y="0" width="190" height="24" class="mw-key" /><text x="96" y="16" class="mw-lbl mw-key-txt">"nrt"</text>
+      <rect x="1" y="0" width="46" height="24" class="mw-keylen" /><text x="24" y="15.5" class="mw-lbl-tag mw-keylen-txt">k.len</text>
+      <rect x="49" y="0" width="142" height="24" class="mw-key" /><text x="120" y="16" class="mw-lbl mw-key-txt">nrt</text>
       <rect x="193" y="0" width="46" height="24" class="mw-val" /><text x="216" y="16" class="mw-lbl mw-val-txt">95</text>
       <text x="552" y="16" class="mw-row-size">5B</text>
     </g>
 
-    <!-- Row 5: "syd" | 142 (6B) -->
+    <!-- Row 5: k.len | syd | 142 (6B) -->
     <g transform="translate(0, 156)">
-      <rect x="1" y="0" width="190" height="24" class="mw-key" /><text x="96" y="16" class="mw-lbl mw-key-txt">"syd"</text>
+      <rect x="1" y="0" width="46" height="24" class="mw-keylen" /><text x="24" y="15.5" class="mw-lbl-tag mw-keylen-txt">k.len</text>
+      <rect x="49" y="0" width="142" height="24" class="mw-key" /><text x="120" y="16" class="mw-lbl mw-key-txt">syd</text>
       <rect x="193" y="0" width="94" height="24" class="mw-val" /><text x="240" y="16" class="mw-lbl mw-val-txt">142</text>
       <text x="552" y="16" class="mw-row-size">6B</text>
     </g>
