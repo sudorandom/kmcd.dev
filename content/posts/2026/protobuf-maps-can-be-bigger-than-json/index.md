@@ -10,7 +10,6 @@ linktitle: ""
 title: "Protobuf maps can be bigger than JSON"
 slug: "protobuf-maps-can-be-bigger-than-json"
 type: "posts"
-draft: true
 devtoSkip: true
 canonical_url: https://kmcd.dev/posts/protobuf-maps-can-be-bigger-than-json/
 ---
