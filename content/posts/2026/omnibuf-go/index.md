@@ -483,7 +483,7 @@ This gets a little annoying at 16 KiB, where the length no longer fits. If I alr
 
 That inner `for num >= 1<<7` loop is something I wanted to get rid of when designing OmniBuf. With prefix-varints, we know how many bytes an integer occupies from its first byte. I already went through the bit layout and microbenchmarks in [Variable-Length Integers in Go](/posts/variable-length-integers/). With the 10,000-element array in the benchmarks above, that loop runs 10,000 times per message.
 
-Protobuf also doesn't put element counts on the wire for repeated fields or maps (I wrote about maps in [Protobuf maps are secretly lists](/posts/protobuf-maps-are-secretly-lists/)). There's a clever bit of code in vtprotobuf's decoder for packed varints. You can count the integers before decoding them by counting how many bytes have the high bit unset:
+Protobuf also doesn't put element counts on the wire for repeated fields or maps (I wrote about maps in [Protobuf maps can be bigger than JSON](/posts/protobuf-maps-can-be-bigger-than-json/)). There's a clever bit of code in vtprotobuf's decoder for packed varints. You can count the integers before decoding them by counting how many bytes have the high bit unset:
 
 ```go
 var count int

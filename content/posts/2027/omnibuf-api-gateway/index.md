@@ -66,7 +66,7 @@ The cost isn't only CPU and allocations (remember, the proxy never inspects any 
 
 We only care about field `#15`. Go's Protobuf runtime ships a `protowire` package ([rewrite_protobuf.go](https://github.com/sudorandom/kmcd.dev/blob/main/content/posts/2027/omnibuf-api-gateway/go/internal/gateway/rewrite_protobuf.go)) that reads field tags and computes where each value ends, no struct unmarshaling required. For every field except `#15`, the middleware copies the raw byte range into the output buffer. At the end, it marshals the new `UserMetadata` into a temporary slice (one allocation, needed to compute the varint length prefix) and appends field `#15`.
 
-That gets rid of the switch statement and backend schema imports, though performance still depends heavily on what's inside the message. Protobuf encodes each map entry, repeated message, and repeated string with its own field tag, as I covered in [Protobuf maps are secretly lists](/posts/protobuf-maps-are-secretly-lists/). My 400-item test order also has 40 tags and 30 fee map entries, so `protowire` reads **474 field tags** even though the proxy ignores every one of their values.
+That gets rid of the switch statement and backend schema imports, though performance still depends heavily on what's inside the message. Protobuf encodes each map entry, repeated message, and repeated string with its own field tag, as I covered in [Protobuf maps can be bigger than JSON](/posts/protobuf-maps-can-be-bigger-than-json/). My 400-item test order also has 40 tags and 30 fee map entries, so `protowire` reads **474 field tags** even though the proxy ignores every one of their values.
 
 ### Splicing with OmniBuf
 
