@@ -2,13 +2,14 @@
 categories: ["article"]
 tags: ["api", "grpc", "protobuf", "rest", "restful"]
 date: "2026-09-21T10:00:00Z"
-description: "The traditional advice is REST for public APIs and gRPC for microservices. But is this a false dichotomy?"
+description: "Comparing gRPC and REST trade-offs (HTTP/JSON vs Protobuf binary, browser support, streaming) and how Connect and transcoding let one API serve both."
 cover: "cover.svg"
 images: ["/posts/grpc-vs-rest/cover.svg"]
 featuredalt: ""
 featuredpath: "date"
 linktitle: ""
 title: "gRPC vs REST Is the Wrong Question"
+seoTitle: "gRPC vs REST: Trade-offs, Benchmarks, and Using Both"
 slug: "grpc-vs-rest"
 type: "posts"
 devtoSkip: true

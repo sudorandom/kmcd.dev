@@ -4594,10 +4594,14 @@ article.post-container.stuff-container {
       margin-bottom: 4px;
     }
 
-    h2 {
+    h2,
+    .share-box-heading {
       margin: 0 !important;
+      font-family: var(--font-heading);
+      font-weight: 800;
       font-size: 1.25rem !important;
       line-height: 1.25 !important;
+      color: var(--text-primary);
     }
   }
 

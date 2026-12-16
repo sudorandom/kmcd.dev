@@ -3,12 +3,12 @@ categories: ["article"]
 tags: ["http", "protocols", "api", "webdev", "golang"]
 date: "2025-06-04T10:00:00Z"
 cover: "cover.png"
-images: ["/posts/wordseq/wordseq.svg"]
+images: ["/posts/http-query/cover.png"]
 featuredalt: ""
 featuredpath: "date"
 linktitle: ""
 title: "HTTP QUERY and Go"
-description: "We need another HTTP verb. I'll explain why."
+description: "How the HTTP QUERY method enables cacheable requests with a request body, how it compares to GET and POST, and how to use it in Go."
 slug: "http-query"
 type: "posts"
 devtoSkip: true

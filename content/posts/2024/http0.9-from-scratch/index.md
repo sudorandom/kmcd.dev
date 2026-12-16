@@ -3,9 +3,9 @@ categories: ["article"]
 tags: ["networking", "http", "golang", "tutorial", "web", "webdev"]
 series: ["HTTP from Scratch"]
 date: "2024-07-30"
-description: "Building the foundation with HTTP/0.9"
+description: "Build an HTTP/0.9 server in Go from scratch and see how the original 1991 single-line web protocol worked before headers, status codes, or POST existed."
 cover: "cover.jpg"
-images: ["/posts/http1.0-from-scratch/cover.jpg"]
+images: ["/posts/http0.9-from-scratch/cover.jpg"]
 featuredalt: ""
 featuredpath: "date"
 linktitle: ""

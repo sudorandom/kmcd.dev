@@ -2,7 +2,7 @@
 categories: ["article", "tutorial"]
 tags: ["networking", "grpc", "http", "tutorial", "protobuf"]
 date: "2024-02-25"
-description: ""
+description: "How to decode and inspect raw binary Protobuf messages using Protoscope, both with and without .proto files or descriptor sets."
 cover: "cover.jpg"
 images: ["/posts/inspecting-protobuf-messages/social.jpg"]
 featuredalt: ""

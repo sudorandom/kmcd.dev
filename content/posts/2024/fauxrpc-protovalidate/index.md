@@ -2,7 +2,7 @@
 categories: ["article"]
 tags: ["fauxrpc", "grpc", "protobuf", "protovalidate", "api", "connectrpc", "testing"]
 date: "2024-11-12T10:00:00Z"
-description: ""
+description: "FauxRPC now validates fake gRPC server requests automatically using Protovalidate rules defined directly in your Protobuf schemas."
 cover: "cover.jpg"
 images: ["/posts/fauxrpc-protovalidate/cover.jpg"]
 featuredalt: ""

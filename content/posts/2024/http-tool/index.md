@@ -2,7 +2,7 @@
 categories: ["article"]
 tags: ["http", "http2", "http3"]
 date: "2024-07-23T10:00:00Z"
-description: "Find out if your browser using the latest and greatest."
+description: "Test whether your browser connects over HTTP/1.1, HTTP/2, or HTTP/3 (QUIC) and see how the browser protocol check works under the hood."
 cover: "cover.png"
 images: ["/posts/http-tool/cover.png"]
 featuredalt: ""

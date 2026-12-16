@@ -2,7 +2,7 @@
 categories: ["article"]
 tags: ["protobuf", "grpc", "testing", "json"]
 date: "2024-09-10T10:00:00Z"
-description: "Deep dive into a small Protobuf tool"
+description: "Converting JSON payloads into Protobuf schemas with json-to-proto: where automated conversion saves time and which edge cases need manual cleanup."
 cover: "cover.jpg"
 images: ["/posts/json-to-proto/cover.jpg"]
 featuredalt: ""

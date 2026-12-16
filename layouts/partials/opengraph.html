@@ -197,6 +197,7 @@
     <meta property="og:image" content="{{ $squareImg.Permalink }}"/>
 {{ end }}
 
+{{- .Page.Store.Set "socialImage" $twitterImage -}}
 {{- $ogDesc := or .Description .Summary site.Params.description | plainify | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace | truncate 160 -}}
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="{{ $twitterImage }}">

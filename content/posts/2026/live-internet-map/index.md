@@ -2,7 +2,7 @@
 categories: ["article", "project"]
 tags: ["dataviz", "internet-map", "internet", "networking", "bgp", "map", "world", "infrastructure", "ebitengine", "golang"]
 date: "2026-03-02T08:00:00Z"
-description: "Building a cool looking, real-time BGP map"
+description: "How I built a real-time global BGP routing map in Go and Ebitengine using RIPE's RIS Live WebSocket stream to visualize live prefix announcements."
 cover: "map.png"
 images: ["/posts/live-internet-map/map.png"]
 featuredalt: ""

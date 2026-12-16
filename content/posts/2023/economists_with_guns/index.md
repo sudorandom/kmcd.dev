@@ -4,8 +4,7 @@ tags: ["eve-online", "gaming", "evepraisal"]
 date: "2023-08-11"
 description: "This is a story about how I came to create evepraisal.com, a popular tool for Eve Online that is commonly used to price check cargo scans, contracts, EFT fittings, assets, and more. If none of that means anything to you that's totally fine! I barely know, too."
 cover: "cover.svg"
-images: ["/posts/evepraisal.com/thumbnail.png"]
-featured: "thumbnail.png"
+images: ["/posts/economists-with-guns/cover.svg"]
 featuredalt: ""
 featuredpath: "date"
 linktitle: ""

@@ -3,7 +3,7 @@ categories: ["article"]
 tags: ["networking", "http", "golang", "tutorial", "web", "webdev"]
 series: ["HTTP from Scratch"]
 date: "2026-02-04"
-description: "When the web became whole."
+description: "How HTTP/1.1 scaled the web with keep-alive connections, Host headers, and chunked transfer encoding, plus a working HTTP/1.1 server in Go."
 cover: "cover.svg"
 images: ["/posts/http1.1-from-scratch/cover.svg"]
 featuredalt: ""

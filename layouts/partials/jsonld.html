@@ -159,16 +159,33 @@
 {{- else if and .IsPage (or (eq .Type "posts") (eq .Layout "http")) -}}
   {{- $pageDescription := or .Description .Summary (printf "%s by %s" .Title $authorName) | plainify | htmlUnescape | chomp -}}
   {{- $images := slice -}}
-  {{- with .Params.cover -}}
-    {{- $coverRes := $.Resources.GetMatch . -}}
-    {{- if $coverRes -}}
-      {{- $images = $images | append $coverRes.Permalink -}}
-    {{- else -}}
-      {{- with resources.Get . -}}
-        {{- $images = $images | append .Permalink -}}
-      {{- else -}}
-        {{- $images = $images | append (. | absURL) -}}
+  {{- with .Params.ogImage -}}
+    {{- $ogRes := $.Resources.GetMatch . | default (resources.Get .) -}}
+    {{- if and $ogRes (ne $ogRes.MediaType.SubType "svg") -}}
+      {{- $images = $images | append $ogRes.Permalink -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if eq (len $images) 0 -}}
+    {{- with .Params.cover -}}
+      {{- $coverRes := $.Resources.GetMatch . -}}
+      {{- if and $coverRes (ne $coverRes.MediaType.SubType "svg") -}}
+        {{- $images = $images | append $coverRes.Permalink -}}
+      {{- else if not $coverRes -}}
+        {{- with resources.Get . -}}
+          {{- if ne .MediaType.SubType "svg" -}}
+            {{- $images = $images | append .Permalink -}}
+          {{- end -}}
+        {{- else -}}
+          {{- if not (strings.HasSuffix (lower .) ".svg") -}}
+            {{- $images = $images | append (. | absURL) -}}
+          {{- end -}}
+        {{- end -}}
       {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if eq (len $images) 0 -}}
+    {{- with .Page.Store.Get "socialImage" -}}
+      {{- $images = $images | append . -}}
     {{- end -}}
   {{- end -}}
   {{- if eq (len $images) 0 -}}
@@ -235,8 +252,12 @@
 
 {{- else if and .IsPage (eq .Type "prompts") -}}
   {{- $images := slice -}}
-  {{- with partial "prompts/load-cover.html" . -}}
-    {{- $images = $images | append .Permalink -}}
+  {{- with .Page.Store.Get "socialImage" -}}
+    {{- $images = $images | append . -}}
+  {{- else -}}
+    {{- with resources.Get "images/site_cover.png" -}}
+      {{- $images = $images | append .Permalink -}}
+    {{- end -}}
   {{- end -}}
 
   {{- $datePublished := .Date.Format "2006-01-02T15:04:05Z07:00" -}}
@@ -408,8 +429,13 @@
     {{- $dateModified = $lastPost.Lastmod.Format "2006-01-02T15:04:05Z07:00" -}}
     {{- with $lastPost.Params.cover -}}
       {{- $coverRes := $lastPost.Resources.GetMatch . -}}
-      {{- if $coverRes -}}
+      {{- if and $coverRes (ne $coverRes.MediaType.SubType "svg") -}}
         {{- $images = $images | append $coverRes.Permalink -}}
+      {{- end -}}
+    {{- end -}}
+    {{- if eq (len $images) 0 -}}
+      {{- with .Page.Store.Get "socialImage" -}}
+        {{- $images = $images | append . -}}
       {{- end -}}
     {{- end -}}
     {{- range $sorted -}}

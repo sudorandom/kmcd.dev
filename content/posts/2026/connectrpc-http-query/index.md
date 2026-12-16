@@ -1,5 +1,6 @@
 ---
 title: "It's Time for ConnectRPC to Adopt HTTP QUERY"
+description: "HTTP QUERY is standardized in RFC 10008. Here is why ConnectRPC should adopt QUERY alongside GET for cacheable, body-carrying unary RPCs."
 date: "2026-07-28T10:00:00Z"
 tags: ["connectrpc", "http", "networking", "api", "protobuf", "golang"]
 categories: ["Backend Engineering"]
