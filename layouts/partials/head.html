@@ -1,7 +1,6 @@
 <meta charset="UTF-8">
-<meta http-equiv="X-UA-Compatible" content="ie=edge">
-<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<meta name="author" content="{{ if .Params.author }}{{ .Params.author }}{{ else }}{{ range .Site.Author }}{{ . }} {{ end }}{{ end }}">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="{{ or .Params.author .Site.Params.author.name }}">
 
 {{- $paginator := "" -}}
 {{- if and (eq .Kind "section") (eq .Section "prompts") -}}
@@ -55,7 +54,13 @@
 {{- end -}}
 <meta name="description" content="{{ $metaDesc }}" />
 
-<meta name="keywords" content="{{ .Site.Params.keywords }}{{ with .Params.tags }}{{ range . }}, {{ . }}{{ end }}{{ end }}{{ with .Params.keywords }}{{ range . }}, {{ . }}{{ end }}{{ end }}" />
+{{- $kwList := slice -}}
+{{- with .Site.Params.keywords -}}{{- $kwList = $kwList | append . -}}{{- end -}}
+{{- with .Params.tags -}}{{- range . -}}{{- $kwList = $kwList | append . -}}{{- end -}}{{- end -}}
+{{- with .Params.keywords -}}{{- range . -}}{{- $kwList = $kwList | append . -}}{{- end -}}{{- end -}}
+{{- if gt (len $kwList) 0 }}
+<meta name="keywords" content="{{ delimit $kwList ", " }}" />
+{{- end }}
 {{- $isThinArchiveOrPrompt := or (and .IsPage (eq .Type "prompts")) (eq .Type "tags") (eq .Type "categories") (eq .RelPermalink "/search/") (eq .RelPermalink "/banners/") -}}
 {{ if .Params.noindex }}
 <meta name="robots" content="noindex, nofollow" />
@@ -64,7 +69,7 @@
 {{ else }}
 <meta name="robots" content="index, follow" />
 {{ end }}
-<meta name="theme-color" content="{{ .Site.Params.themeColor }}" />
+<meta name="theme-color" content="{{ .Site.Params.themeColor | default "#0d121f" }}" />
 <link rel="canonical" href="{{ $canonicalURL }}" />
 {{- if $paginator -}}
     {{- if $paginator.HasPrev }}
@@ -77,7 +82,7 @@
 
 {{- $pageTitle := "" -}}
 {{- if .IsHome -}}
-    {{- $pageTitle = printf "%s | Networking, Programming & Tech" $.Site.Title -}}
+    {{- $pageTitle = printf "%s | Networking, Programming & Systems Engineering" $.Site.Title -}}
 {{- else if and .IsPage (eq .Type "prompts") -}}
     {{- $pageTitle = printf "Daily Prompt (%s): %s" (.Date.Format "2006-01-02") (.Title | plainify | htmlUnescape) | truncate 60 -}}
 {{- else if eq .Type "tags" -}}
@@ -110,7 +115,9 @@
 {{- if gt $pageNum 1 -}}
     {{- $pageTitle = printf "%s (Page %d)" $pageTitle $pageNum -}}
 {{- end -}}
-<title>{{ $pageTitle | truncate 65 }}</title>
+{{- $finalTitle := $pageTitle | truncate 65 -}}
+{{- .Page.Store.Set "pageTitle" $finalTitle -}}
+<title>{{ $finalTitle }}</title>
 
 
 
