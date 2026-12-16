@@ -17,6 +17,10 @@ canonical_url: https://kmcd.dev/posts/gnmi/
 mastodonID: "112277288984060202"
 ---
 
+{{< disclaimer >}}
+This article was originally published in 2023 and updated in 2026 to cover the rest of the OpenConfig gRPC networking protocols (gNOI, gNSI, and gRIBI).
+{{< /disclaimer >}}
+
 Network engineers deal with a unique set of headaches when managing infrastructure. [SNMP](https://en.wikipedia.org/wiki/Simple_Network_Management_Protocol) is over 30 years old, and most networks still depend on it today. We finally have a strong modern alternative and it is time to move on.
 
 SNMP has been the standard for decades, but its flaws are hard to ignore now. It is clunky, inefficient, and simply does not scale in modern environments.
