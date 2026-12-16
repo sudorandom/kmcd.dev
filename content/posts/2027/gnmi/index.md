@@ -1,7 +1,7 @@
 ---
 categories: ["opinion"]
 tags: ["networking", "gnmi", "snmp", "monitoring", "network-management", "open-source", "grpc"]
-keywords: ["gnmi vs grpc"]
+keywords: ["gnmi vs grpc", "gnmi vs snmp", "gnoi", "gnsi", "gribi"]
 date: "2023-11-04"
 description: "gNMI vs SNMP for modern network management: how gRPC streaming telemetry, OpenConfig, and Protobuf replace clunky polling at scale."
 cover: "cover.svg"
@@ -9,7 +9,7 @@ images: ["/posts/gnmi/cover.svg"]
 featuredalt: ""
 featuredpath: "date"
 linktitle: ""
-title: "Why you should use gNMI over SNMP in 2026"
+title: "Why you should use gNMI over SNMP in 2027"
 slug: "gnmi"
 type: "posts"
 devtoSkip: true
@@ -102,6 +102,23 @@ A major architectural shift here is **Dial-Out** telemetry. With traditional Dia
 Since we are talking about YANG models, you might wonder why we are not just using [NETCONF](https://datatracker.ietf.org/doc/html/rfc6241). Both have their place in modern networks.
 
 NETCONF uses [XML](https://www.w3.org/XML/) and is heavily focused on transactional configuration. It is fantastic when you need to apply a complex, multi-device configuration change and ensure it either fully succeeds or rolls back. However, XML is heavy. For high-speed telemetry and streaming state data, gNMI with its binary Protobuf format is far superior.
+
+### The rest of the gRPC networking family
+
+gNMI gets most of the attention, partly because replacing SNMP is such an obvious win. OpenConfig did not stop at config and telemetry, though. They built a whole set of gRPC protocols to cover the messy parts of network operations that people still glue together over SSH.
+
+The first one you will probably run into is [gNOI](https://github.com/openconfig/gnoi) (gRPC Network Operations Interface). Config and telemetry do not cover day-to-day tasks like rebooting a switch, pushing a new OS image, running a ping or traceroute from a router, or clearing a BGP session. For years, automating those meant scraping CLI output over SSH and hoping a firmware upgrade did not shift a column by two spaces. gNOI turns all of that into typed RPCs.
+
+Then there is [gNSI](https://github.com/openconfig/gnsi) (gRPC Network Security Interface), which handles credentials and security policy on the device: rotating TLS certificates, updating SSH keys, configuring path-based access controls, and managing accounting rules. Splitting that out from regular device config makes a lot of sense. You usually do not want the same pipeline that edits interface descriptions also holding the keys to your cert store.
+
+There is also [gRIBI](https://github.com/openconfig/gribi) (gRPC Routing Information Base Interface), which lets an external controller write routes and next-hop groups straight into a router's forwarding table. Most smaller shops will never touch it. BGP already does the job well enough, and nobody wants to maintain a custom routing controller unless they have to. Big cloud networks reach for gRIBI when regular BGP convergence is too slow or too coarse for their traffic engineering. (Go one layer lower into programmable switch ASICs and you run into [P4Runtime](https://p4.org/specs/), which also speaks gRPC.)
+
+| Protocol | Focus | Replaces |
+| :--- | :--- | :--- |
+| **gNMI** | Streaming telemetry & configuration | SNMP, parts of NETCONF |
+| **gNOI** | Operational tasks (reboot, ping, OS upgrade) | SSH/Expect CLI scraping |
+| **gNSI** | Certs, credentials, authz, accounting | Manual security config |
+| **gRIBI** | Direct RIB route injection | Custom BGP injection / static route scripts |
 
 ### The Gotchas
 
