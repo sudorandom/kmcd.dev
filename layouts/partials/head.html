@@ -56,10 +56,13 @@
 <meta name="description" content="{{ $metaDesc }}" />
 
 <meta name="keywords" content="{{ .Site.Params.keywords }}{{ with .Params.tags }}{{ range . }}, {{ . }}{{ end }}{{ end }}{{ with .Params.keywords }}{{ range . }}, {{ . }}{{ end }}{{ end }}" />
+{{- $isThinArchiveOrPrompt := or (and .IsPage (eq .Type "prompts")) (eq .Type "tags") (eq .Type "categories") (eq .RelPermalink "/search/") (eq .RelPermalink "/banners/") -}}
 {{ if .Params.noindex }}
 <meta name="robots" content="noindex, nofollow" />
+{{ else if $isThinArchiveOrPrompt }}
+<meta name="robots" content="noindex, follow" />
 {{ else }}
-<meta name="robots" content="index, archive" />
+<meta name="robots" content="index, follow" />
 {{ end }}
 <meta name="theme-color" content="{{ .Site.Params.themeColor }}" />
 <link rel="canonical" href="{{ $canonicalURL }}" />

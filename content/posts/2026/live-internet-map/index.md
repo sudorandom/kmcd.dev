@@ -21,7 +21,7 @@ I made a map that lets us listen in on this conversation, but in a relaxing, aes
 
 In my [last post](/posts/internet-map-2026/), I mentioned a [websocket-based streaming API from RIPE](https://ris-live.ripe.net/). At the time, I set it aside. Soon, it became my obsession and the live view was born. While this visualization occasionally stumbles into being practically useful for spotting global outages, my primary requirement was simply to build a really cool looking map.
 
-You can check out the source code for this project on [GitHub](https://github.com/sudorandom/bgp-stream/) or watch the map in action on my [YouTube channel](https://livemap.kmcd.dev) or here:
+You can check out the source code for this project on [GitHub](https://github.com/sudorandom/bgp-stream/), explore the interactive BGP routing guide at [bgp.kmcd.dev](https://bgp.kmcd.dev), or watch the map in action on my [YouTube channel](https://livemap.kmcd.dev) or here:
 
 {{< youtube-live channel="UCA9eO4Gt-Ua6lAEGzWQHQFA" >}}
 

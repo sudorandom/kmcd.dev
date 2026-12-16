@@ -2,7 +2,7 @@
 categories: ["article"]
 tags: ["protobuf", "grpc", "protovalidate", "buf", "web"]
 date: "2025-02-11T10:00:00Z"
-description: "Effortless input validation for Protobuf! Protovalidate lets you define rules directly in your .proto files."
+description: "Validate Protobuf messages directly in .proto files with Protovalidate and CEL rules, sharing constraints across Go backends and TypeScript clients."
 cover: "cover.jpg"
 images: ["/posts/protovalidate/cover.jpg"]
 featuredalt: ""

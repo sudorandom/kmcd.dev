@@ -2,7 +2,7 @@
 categories: ["article"]
 tags: ["development", "tooling", "programming", "devops", "productivity"]
 date: "2026-03-19T10:00:00Z"
-description: "Why I default to this tool for every project"
+description: "Why mise-en-place (mise) replaced pyenv, nvm, gvm, and asdf in my workflow with one fast polyglot mise.toml for project-scoped dev tooling."
 cover: "cover.svg"
 images: ["/posts/mise-en-place/cover.svg"]
 featuredalt: ""

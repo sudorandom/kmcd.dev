@@ -3,7 +3,7 @@ categories: ["article"]
 tags: ["networking", "http", "golang", "tutorial", "web", "webdev"]
 series: ["HTTP from Scratch"]
 date: "2024-08-13"
-description: "Laying the Foundation: Building the Web with HTTP/1.0."
+description: "Learn how HTTP/1.0 added headers, status codes, and POST requests to the early web, then build a working HTTP/1.0 server from scratch in Go."
 cover: "cover.jpg"
 images: ["/posts/http1.0-from-scratch/cover.jpg"]
 featuredalt: ""

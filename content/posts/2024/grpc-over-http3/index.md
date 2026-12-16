@@ -3,7 +3,7 @@ categories: ["article"]
 tags: ["grpc", "protobuf", "api", "rpc", "webdev", "http2", "http3", "connectrpc", "web"]
 series: ["grpc-over-http3"]
 date: "2024-07-09T10:00:00Z"
-description: "Turbocharging gRPC with HTTP/3"
+description: "How HTTP/3 and QUIC eliminate head-of-line blocking for gRPC services, with practical Go examples running gRPC servers and clients over HTTP/3."
 cover: "cover.jpg"
 images: ["/posts/grpc-over-http3/cover.jpg"]
 featuredalt: ""

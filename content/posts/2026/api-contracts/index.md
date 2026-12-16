@@ -2,7 +2,7 @@
 categories: ["tutorial"]
 tags: ["api", "protobuf", "grpc", "openapi", "avro", "thrift", "trpc", "connectrpc", "graphql", "twirp"]
 date: "2026-04-28"
-description: "Building for Scale: Why contract-based APIs are the future."
+description: "Why contract-first APIs using Protobuf, OpenAPI, and gRPC beat ad-hoc endpoints, and how shared schemas simplify code generation across teams."
 cover: "cover.svg"
 images: ["/posts/api-contracts/cover.svg"]
 title: "Building APIs with Contracts"

@@ -272,4 +272,4 @@ You can access these directly to build your own visualizations, analyze the grow
 
 You might ask why I burned so much time manually attributing IP space when services like [MaxMind](https://www.maxmind.com) or [IPInfo](https://ipinfo.io/) already exist. The honest answer? Buying the data isn't fun. The joy of this project comes from the archaeology and the work involved in bringing order to chaotic and disjointed datasets and transforming them into something beautiful.
 
-This was a great project, and I am extremely happy with the results. If you've gotten this far without checking out the map, I'm impressed with your restraint, but here's one more link for you to take a look: **[Explore the Map »](https://map.kmcd.dev)**
+This was a great project, and I am extremely happy with the results. You can explore the **[interactive submarine cable and internet infrastructure map](https://map.kmcd.dev)** directly, or dive deeper into how global routing works on **[bgp.kmcd.dev](https://bgp.kmcd.dev)**.

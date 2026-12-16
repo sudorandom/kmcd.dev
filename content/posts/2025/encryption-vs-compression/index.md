@@ -2,7 +2,7 @@
 categories: ["article"]
 tags: ["security", "compression", "encryption", "webdev", "devops", "tutorial"]
 date: "2025-12-22T10:00:00Z"
-description: "Is there a correct order when encrypting and compressing data?"
+description: "Should you compress before encrypting or encrypt before compressing? See why the order matters for entropy, output size, and security leaks."
 cover: "cover.svg"
 images: ["/posts/encryption-vs-compression/cover.svg"]
 featuredalt: ""

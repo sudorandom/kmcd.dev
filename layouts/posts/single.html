@@ -144,6 +144,38 @@
       {{- end -}}
       {{- end -}}
 
+      {{- $seriesIDs := dict -}}
+      {{- range (.GetTerms "series") -}}
+        {{- range .Pages -}}
+          {{- $seriesIDs = merge $seriesIDs (dict .File.UniqueID true) -}}
+        {{- end -}}
+      {{- end -}}
+      {{- $related := slice -}}
+      {{- range where (.Site.RegularPages.Related .) "Type" "posts" -}}
+        {{- if and (not (index $seriesIDs .File.UniqueID)) (lt (len $related) 4) -}}
+          {{- $related = $related | append . -}}
+        {{- end -}}
+      {{- end -}}
+      {{- if gt (len $related) 0 }}
+      <section class="main-box post-footer-box post-related-box" aria-label="Related Posts" data-pagefind-ignore>
+        <div class="related-box-header">
+          <span class="related-box-kicker">★ RELATED</span>
+          <p class="related-box-heading">Keep reading</p>
+        </div>
+        <ul class="related-post-list">
+          {{- range $related }}
+          <li class="related-post-item">
+            <a href="{{ .Permalink }}" class="related-post-link">
+              <span class="related-post-meta">{{ .Date.Format "Jan 2006" }}</span>
+              <span class="related-post-title">{{ .Title }}</span>
+              <span class="related-post-arrow" aria-hidden="true">&rarr;</span>
+            </a>
+          </li>
+          {{- end }}
+        </ul>
+      </section>
+      {{- end }}
+
       <div data-pagefind-ignore>
         {{ partial "webmentions.html" . }}
       </div>

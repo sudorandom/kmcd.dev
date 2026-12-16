@@ -1,0 +1,17 @@
+{{ printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safeHTML }}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+  xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  {{- range .Data.Pages -}}
+    {{- $isIndividualPrompt := and .IsPage (eq .Type "prompts") -}}
+    {{- $isLowValueTax := or (eq .Type "tags") (eq .Type "categories") -}}
+    {{- $isUtilityPage := or (eq .RelPermalink "/search/") (eq .RelPermalink "/banners/") -}}
+    {{- if and .Permalink (not .Params.noindex) (not $isIndividualPrompt) (not $isLowValueTax) (not $isUtilityPage) (ne .Sitemap.Disable true) }}
+  <url>
+    <loc>{{ .Permalink }}</loc>
+    {{- if not .Lastmod.IsZero }}
+    <lastmod>{{ safeHTML ( .Lastmod.Format "2006-01-02T15:04:05-07:00" ) }}</lastmod>
+    {{- end }}
+  </url>
+    {{- end -}}
+  {{- end }}
+</urlset>

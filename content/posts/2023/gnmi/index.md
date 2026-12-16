@@ -3,7 +3,7 @@ categories: ["opinion"]
 tags: ["networking", "gnmi", "snmp", "monitoring", "network-management", "open-source", "grpc"]
 keywords: ["gnmi vs grpc"]
 date: "2023-11-04"
-description: "gNMI is better than SNMP and more people need to know about it."
+description: "gNMI vs SNMP for modern network management: how gRPC streaming telemetry, OpenConfig, and Protobuf replace clunky polling at scale."
 cover: "cover.svg"
 images: ["/posts/gnmi/cover.svg"]
 featuredalt: ""
