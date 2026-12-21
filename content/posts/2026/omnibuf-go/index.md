@@ -12,6 +12,7 @@ slug: "omnibuf-go"
 type: "posts"
 devtoSkip: true
 canonical_url: https://kmcd.dev/posts/omnibuf-go/
+draft: true
 ---
 
 When I introduced [OmniBuf](https://omnibuf.com) in [my first post](/posts/omnibuf/), the Go benchmarks compared it against [google.golang.org/protobuf](https://github.com/protocolbuffers/protobuf-go) (`protobuf-go`). OmniBuf beat it by a wide margin, which isn't all that surprising if you've worked with Protobuf in Go. The official library leans heavily on reflection and table-driven machinery, so anyone chasing serialization throughput in Go will eventually end up using [vtprotobuf](https://github.com/planetscale/vtprotobuf). It's the spiratural successor to `gogo/protobuf` (rest in peace) that generates dedicated marshal and unmarshal Go code for Protobuf.
