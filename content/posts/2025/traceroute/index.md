@@ -15,19 +15,15 @@ devtoSkip: true
 canonical_url: https://kmcd.dev/posts/traceroute/
 ---
 
-Traceroute is a network diagnostic utility that maps the path that packets take across an IP network. It provides a list of the intermediate routers a packet traverses on its way to a final destination, along with the time taken for each "hop." This information is crucial for diagnosing network latency and identifying points of failure. Personally, I think it is super cool that there's a way to figure out the route that your packets are taking.
+Personally, I think it is super cool that there's a way to see the actual routers your packets pass through on the way across the internet. `traceroute` prints each hop along the path to a host and tells you how long the round trip took. I wanted to see what it actually takes to build a minimal one from scratch in Go.
 
-In this article, I'll dig into how traceroute works and show you how to build a simple version from scratch using Go.
+## ICMP
 
-## ICMP: The Internet's Control Protocol
+Traceroute relies on **ICMP (Internet Control Message Protocol)**, a network-layer protocol that routers and hosts use for diagnostics and error reports. It isn't meant for normal application data. In fact, a lot of routers rate-limit ICMP pretty hard because generating error packets takes more CPU than just forwarding regular traffic.
 
-Before diving into traceroute, we need to understand the protocol that powers it: **ICMP (Internet Control Message Protocol)**. ICMP is a network-layer protocol used by network devices to send error messages and operational information. It's *not* for exchanging data, but for diagnostics, control, and error reporting. In fact, many routers and devices will heavily throttle ICMP traffic to protect their CPU usage, since generating these error messages is computationally expensive compared to simply forwarding packets.
+### Starting with `ping`
 
-### The Classic Use Case: `ping`
-
-The most common and well-known use of ICMP is the `ping` utility. `ping` is used to test the reachability of a host on an IP network. It works by sending an **`ICMP Echo Request`** to the target host. If the host is reachable, it responds with an **`ICMP Echo Reply`**.
-
-Here is what a typical `ping` to `google.com` looks like:
+The ICMP tool most people already know is `ping`. It sends an **`ICMP Echo Request`** to a host and waits for an **`ICMP Echo Reply`** back. Here is a quick run against `google.com`:
 
 ```shell
 $ ping google.com
@@ -41,65 +37,42 @@ PING google.com (192.0.0.88): 56 data bytes
 4 packets transmitted, 4 packets received, 0.0% packet loss
 round-trip min/avg/max/stddev = 88.471/88.573/88.708/0.087 ms
 ```
-This tells us that `google.com` is reachable and provides the round-trip time for each packet.
 
-### From `ping` to `traceroute`
+That tells you `google.com` is reachable and how long each round trip took. `traceroute` uses the same general mechanism, except it intentionally triggers **`ICMP Time Exceeded`** errors from intermediate routers by setting a low Time-To-Live (TTL) value in the IP header.
 
-While `ping` tells you *if* you can reach a destination, `traceroute` tells you *how* you get there. It builds on the same ICMP foundation but uses a different ICMP message in a clever way. Instead of just checking for the final "Echo Reply," it intentionally triggers **`ICMP Time Exceeded`** messages from intermediate routers to map out the path. This is all done by manipulating the Time-To-Live (TTL) field in the IP packet header.
+### IPv4 and ICMP Packet Layouts
 
-### IP and ICMP Packet Formats
-
-To fully understand how `traceroute` works, we should understand the basic structure of IP and ICMP packets.
-
-#### IPv4 Packet Format
-
-All network traffic on the internet is encapsulated within IP packets. The IP header contains crucial information for routing, including source and destination IP addresses, and, most importantly for `traceroute`, the Time-To-Live (TTL) field.
+Here is the IPv4 header layout. Most of it is standard routing metadata, and the main field we care about here is Time-To-Live (TTL):
 
 {{< image src="ipv4-packet.svg" width="820px" class="center" inline="true" >}}
 
-Mostly, I want you to note the Time-To-Live (TTL) field, which is central to how traceroute operates. We'll touch more on TTLs a little bit later. But first, let's look at the structure of ICMP packets.
-
-#### ICMP Packet Format
-
-ICMP messages, including the Echo Request/Reply used by `ping` and the Time Exceeded messages used by `traceroute`, are themselves encapsulated within an IP packet's payload. The ICMP header specifies the message type (e.g., Echo Request, Echo Reply, Time Exceeded) and a code, along with a checksum for integrity. For Echo messages, it also includes an identifier and sequence number.
+ICMP packets (like Echo Request, Echo Reply, and Time Exceeded) ride inside the payload of a normal IP packet. The ICMP header itself has a type, code, checksum, and (for Echo messages) an ID and sequence number:
 
 {{< image src="icmp-packet.svg" width="820px" class="center" inline="true" >}}
 
-Crucially, since ICMP messages are encapsulated within IP packets, it is the *enclosing IP packet* that carries the TTL field and other IP header information, not the ICMP message itself. The ICMP header defines the specific control message, while the IP header handles its transport.
+One important detail: the TTL field belongs to the outer IPv4 header, not the ICMP payload. Routers look at the IP header to forward the packet and decrement the TTL, while ICMP is what carries the error reply back to us.
 
-## How does traceroute work?
+## How traceroute works
 
-Unlike a direct message, data sent over the Internet hops through a chain of routers to reach its destination. Traceroute reveals this path by exploiting a fail-safe mechanism called **Time-To-Live (TTL)**.
+TTL sounds like it should be measured in seconds, though it is actually a hop counter. It is kind-of like a self-destruct counter so packets don't bounce around in routing loops forever. Every router along the way subtracts 1 from the TTL. When it hits 0, the router drops the packet and sends back an `ICMP Time Exceeded` message with its own IP address as the source.
 
-Unlike what the name suggests, TTL does not represent actual time. It represents the number of hops before routers are instructed to give up on the packet. It is kind-of like a self-destruct counter. Every time a packet passes through a router (a "hop"), this counter decreases by 1. When it hits 0, the router discards the packet and sends an error message back to you.
+Traceroute uses that behavior to walk the path one hop at a time:
 
-Traceroute uses this mechanism to map the network:
+1. **TTL = 1**: The first router decrements TTL to 0, drops the packet, and sends back `Time Exceeded`. Now we have hop 1.
+2. **TTL = 2**: Hop 1 forwards it (TTL becomes 1), and hop 2 drops it at 0 and sends back `Time Exceeded`. Now we have hop 2.
+3. **Keep incrementing**: We add 1 to the TTL on each round until a packet actually reaches the destination and gets a normal response.
 
-1. **Hop 1**: It sends a packet with a TTL of 1. The very first router receives it, decreases the TTL to 0, drops the packet, and replies with "Time Exceeded." We have now identified the first router.
-2. **Hop 2**: It sends a new packet with a TTL of 2. The first router passes it along (TTL becomes 1). The second router receives it, decreases TTL to 0, drops it, and replies "Time Exceeded." We have identified the second router.
-3. **Repeat**: It continues increasing the TTL by 1 until the packet finally reaches the destination server and receives a standard reply.
+### ICMP, UDP, and TCP Probes
 
-### Probe Methods: ICMP, UDP, and TCP
+Because TTL is part of the IP header, the exact protocol inside the probe packet doesn't change how intermediate routers behave. Different `traceroute` tools pick different probes:
 
-While our examples use ICMP Echo Requests, it's important to understand that the TTL expiration mechanism is protocol-agnostic. The TTL field is in the IP header, which encapsulates TCP, UDP, and ICMP packets alike. Because of this, `traceroute` utilities can use different protocols for their "probes."
+- **UDP** (the default on Linux and macOS): sends UDP packets to a high, unused port. Intermediate routers send `ICMP Time Exceeded`. When the packet reaches the target, nothing is listening on that port, so the target replies with `ICMP Port Unreachable`, which tells traceroute we're done.
+- **TCP**: sends a TCP SYN packet. Intermediate routers still send `ICMP Time Exceeded`, and the target answers with either `SYN/ACK` (port open) or `RST` (port closed).
+- **ICMP** (the default on Windows `tracert` and in our Go code below): sends `ICMP Echo Requests` like `ping`. Routers reply with `ICMP Time Exceeded`, and the target replies with `ICMP Echo Reply`.
 
-*   **UDP Probes:** This is the traditional method used by Linux and macOS. `traceroute` sends UDP datagrams to an invalid, high-numbered port at the destination. For intermediate hops, the process is identical: routers send `ICMP Time Exceeded` messages when the TTL expires. When the UDP packet finally reaches the destination, the host's OS sees that no service is listening on that port and sends back an `ICMP Port Unreachable` error. This "unreachable" message ironically signals a successful arrival at the destination.
+## Where it sits in the OSI model
 
-*   **TCP Probes:** Some `traceroute` versions can send TCP SYN packets, similar to how a TCP connection is initiated. Intermediate routers still respond with `ICMP Time Exceeded`. If the packet reaches the destination, the host will respond with either a `TCP SYN/ACK` (if the port is open) or a `TCP RST` (if the port is closed). Either response confirms that the destination has been reached.
-
-*   **ICMP Probes:** This method leverages `ICMP Echo Requests`, similar to the ubiquitous `ping` command found on Linux (and other OSes). While Linux `traceroute` traditionally uses UDP, Windows' `tracert` utility uses ICMP Echo Requests by default, as does our Go example. It listens for `ICMP Time Exceeded` from routers and a final `ICMP Echo Reply` from the destination.
-
-Regardless of the protocol used for the probe, the fundamental mechanic remains the same: an `ICMP Time Exceeded` message is always generated by routers when the TTL reaches zero.
-
-## What layer does traceroute operate on?
-
-Traceroute operates at **Layer 3 (the Network Layer)** of the OSI model. This is because its core components are all Layer 3 protocols and mechanisms:
-
-*   **IP (Internet Protocol):** Traceroute is fundamentally about sending and routing IP packets.
-*   **ICMP (Internet Control Message Protocol):** The diagnostic messages, such as `Time Exceeded` and `Echo Reply`, are ICMP messages. ICMP is a network-layer protocol that operates alongside IP.
-*   **TTL (Time To Live):** The TTL field is part of the IP header itself. Routers, which are Layer 3 devices, are responsible for decrementing this value.
-
-Here's a diagram of the OSI model, showing where traceroute fits in:
+The core TTL and ICMP pieces all live at **Layer 3 (Network)**. If you use UDP or TCP probes, the outgoing packet starts at Layer 4 (Transport), though the actual hop discovery still happens at Layer 3 via IP TTL expiration and ICMP errors.
 
 | Layer.                   | Note             |
 | :----------------------- | :--------------- |
@@ -111,11 +84,9 @@ Here's a diagram of the OSI model, showing where traceroute fits in:
 | 2: Data Link             |                  |
 | 1: Physical              |                  |
 
-While the core TTL mechanism and ICMP `Time Exceeded` messages clearly place traceroute's fundamental operation at Layer 3, it's important to note that the probe packets themselves can originate from Layer 4 protocols. As discussed in the "Probe Methods" section, `traceroute` often utilizes UDP or TCP packets. In these cases, the probe *originates* at Layer 4 (Transport Layer) but relies on the Layer 3 IP header's TTL for its diagnostic function. This makes `traceroute` a tool that crosses over a couple OSI layer boundaries, sending probes with Layer 3 or Layer 4 and utilizing ICMP's time exceeded errors from Layer 3.
-
 #### TTL Exhaustion
 
-When a packet's TTL is set to 1, its journey is cut short at the first router. The router discards the packet and sends an `ICMP Time Exceeded` message back. This is the fundamental mechanism for discovering a hop.
+When TTL is 1, the packet stops at the first router and comes back as `ICMP Time Exceeded`:
 
 ```d2
 direction: right
@@ -133,9 +104,9 @@ R1 -> Client: "ICMP Time Exceeded" {
 }
 ```
 
-#### Symmetric Packet Flow to Destination
+#### Symmetric Path
 
-In an ideal scenario, a packet reaches the final server, and the `ICMP Echo Reply` travels back to the client along the exact same path.
+In the simple case, the reply comes back through the exact same routers:
 
 ```d2
 direction: right
@@ -156,9 +127,9 @@ R2 -> R1 {style: {stroke: "#4CAF50"; stroke-width: 2}}
 R1 -> Client {style: {stroke: "#4CAF50"; stroke-width: 2}}
 ```
 
-#### Asymmetric Routing (The Reality of the Internet)
+#### Asymmetric Routing
 
-It is important to note that the return path is **not guaranteed** to be the same as the request path. The Internet is a mesh of dynamic networks, and routing decisions are made independently in each direction. The diagram below shows a more realistic scenario where the return path uses a different set of routers.
+On the real internet, return packets do **not** have to follow the outbound path back. Routing decisions are made independently in each direction, so replies often take a completely different set of routers home:
 
 ```d2
 direction: right
@@ -180,15 +151,15 @@ R3 -> R1 {style: {stroke: "#4CAF50"; stroke-width: 2}}
 R1 -> Client {style: {stroke: "#4CAF50"; stroke-width: 2}}
 ```
 
-For dealing with the complexities of inconsistent and asymmetric routes, tools like [mtr](https://www.bitwizard.nl/mtr/) (My Traceroute) continuously repeat traceroutes, providing real-time statistics and a clearer picture of network performance over time.
+When a route keeps flapping or dropping packets, I usually switch to [mtr](https://www.bitwizard.nl/mtr/) (My Traceroute), since it keeps running probes in a loop and shows packet loss and latency over time.
 
-## Building a Traceroute in Go
+## Writing a Traceroute in Go
 
-We can build a functional traceroute tool in Go using the `golang.org/x/net/icmp` package, which provides access to the low-level networking primitives required. The process involves setting up a "listener" to receive ICMP messages, then looping to send probes with an incrementally higher TTL.
+Go's `golang.org/x/net/icmp` package handles the raw ICMP framing for us. The whole program is just three parts: send an echo request with a specific TTL, read and validate the reply, and loop TTL from 1 upward.
 
-### Step 1: Crafting and Sending the ICMP Probe
+### 1. Send the ICMP Probe
 
-First, we need to construct an `ICMP Echo Request`. The `ID` field should be unique to our process to distinguish replies intended for us from other network traffic, and we use the `Seq` (sequence) number to track which hop this probe corresponds to. After crafting the message, we set the TTL for this specific packet and send it on its way.
+First we build an `ICMP Echo Request`. I put `os.Getpid() & 0xffff` into the `ID` field so we can match incoming replies back to this process, and use the current `ttl` as the sequence number. Then we set the IPv4 TTL on the connection and send it out:
 
 ```go
 // Set the TTL for our outgoing packet
@@ -216,13 +187,11 @@ if _, err := c.WriteTo(b, dstAddr); err != nil {
 }
 ```
 
-### Step 2: Receiving and Validating the Reply
+### 2. Read and Validate the Reply
 
-After sending the probe, we must wait for a response. We set a read deadline on our connection to act as a timeout. If we receive a packet, we parse it to see what kind of ICMP message it is.
+After sending, we set a read deadline so silent routers don't block the program forever, then parse whatever packet arrives.
 
-A crucial step is to **validate** that the reply is for a packet *we* sent. Raw sockets receive all ICMP traffic on the machine, so we could accidentally process a reply meant for another program (like a `ping` running in another terminal). We do this by checking the ID in the ICMP message, which we set to our process ID (PID). For an `Echo Reply`, this is straightforward. For a `Time Exceeded` message, the original packet's ID is nested inside the message body, requiring a bit of parsing to extract.
-
-The following snippet shows the conceptual logic for reading the reply. The full validation is in the complete implementation below.
+One thing that trips people up with raw sockets is that your socket sees *all* ICMP traffic hitting the machine, including replies for a `ping` running in another terminal. You have to check that the reply matches your own process ID. For an `Echo Reply`, the ID is right on the body. For a `Time Exceeded` packet, the router embeds a copy of our original packet inside the error body, so we have to unpack that inner packet to read our ID back out. The full validation helper is in the complete file below.
 
 ```go
 // Wait for a reply
@@ -240,11 +209,9 @@ rm, err := icmp.ParseMessage(1, reply[:n]) // 1 for ICMPv4
 // ... handle parse error ...
 ```
 
-### Step 3: The Main Loop and Interpreting Results
+### 3. Loop Over TTLs
 
-Finally, we wrap the sending and receiving logic in a `for` loop that increments the TTL from 1 to a maximum value. Before sending a probe, we record the current time, and after receiving a reply, we calculate the duration. This gives us the **round-trip time (RTT)**, which is the total time it takes for the packet to travel to the intermediate router and for the ICMP error message to travel back.
-
-Inside the loop, after receiving and validating a reply, a `switch` statement checks the type of the ICMP message to determine if we've found an intermediate router (`Time Exceeded`) or reached the final destination (`Echo Reply`).
+Wrap both steps in a `for` loop from TTL 1 to 64. Recording `time.Now()` right before `WriteTo` gives us the round-trip time (RTT) when the reply comes back. Then we switch on `rm.Type`: `Time Exceeded` is an intermediate router, and `Echo Reply` means we reached the destination.
 
 ```go
 // Loop from TTL 1 up to a max number of hops (e.g., 64)
@@ -273,18 +240,16 @@ for ttl := 1; ttl <= 64; ttl++ {
 
 ### Full Go Implementation
 
-The following code combines all the steps into a complete, runnable traceroute program, including the crucial validation logic to ensure we only process replies to the probes we sent.
+Here is the complete file with the reply validation included:
 
 {{% render-code file="go/traceroute.go" language="go" %}}
 {{< aside >}}
 See the full source at Github: {{< github-link file="go/traceroute.go" >}}.
 {{</ aside >}}
 
-This script combines the previous steps into a fully functioning (although not fully featured) traceroute utility. Now it's time to use it.
+### Running It
 
-### Running the Code
-
-Save the code as `traceroute.go` and execute it with a destination as the argument. Since it requires a raw socket, it must be run with `sudo`.
+Save that as `traceroute.go` and pass a host to trace. Because it opens a raw ICMP socket, you need `sudo`:
 
 ```shell
 sudo go run traceroute.go google.com
@@ -310,7 +275,7 @@ Traceroute to 1.1.1.1 (1.1.1.1)
 1       10.5.0.1        109.916792ms
 2       5.104.76.1      109.879916ms
 3       78.152.53.114   110.688917ms
-4       207.162.204.138 110.696958ms
+4       207.162.204.138 109.696958ms
 5       1.1.1.1 109.922875ms
 Destination reached.
 ```
@@ -337,35 +302,24 @@ Traceroute to microsoft.com (13.107.246.35)
 ...
 ```
 
-You will often see rows of asterisks like this (`* * *`). This usually doesn't mean the router is down; it means the router is configured to drop ICMP packets with an expired TTL without sending a response. This is often done for security reasons or to de-prioritize ICMP traffic to protect the router's CPU.
+Those `* * *` rows are completely normal. Usually the router is fine; it's just configured to drop expired packets silently so it doesn't waste CPU on ICMP errors (or to avoid exposing internal hops).
 
-### A Note on `sudo` and Raw Sockets
+### Why `sudo`?
 
-You might ask if `sudo` is strictly necessary. This is a common point of confusion for developers new to network programming in Go, as tools like the standard `traceroute` on macOS and Linux can often run without `sudo` by sending UDP packets. While sending UDP packets is unprivileged, listening for the returning ICMP `Time Exceeded` errors is a privileged operation that often requires elevated permissions or specific system configurations (like modifying `net.ipv4.ping_group_range`).
+You might notice that the stock `traceroute` on macOS or Linux usually runs fine as a normal user. That's mostly because the system binary is either setuid root or leans on OS-specific socket options like `net.ipv4.ping_group_range`. Our Go version calls `icmp.ListenPacket("ip4:icmp", ...)` to open a raw ICMP socket directly. Yes, you have to type `sudo`, which is slightly annoying, though it keeps the program small and avoids a bunch of per-OS boilerplate.
 
-Our code simplifies this by using `icmp.ListenPacket("ip4:icmp", ...)`, which creates a powerful **raw ICMP socket**. This approach requires `sudo` because listening directly to the entire ICMP protocol is a privileged operation, but it saves us from writing more complex, OS-specific code. This feels more appropriate for this tutorial.
+## Things You Could Add
 
+If you wanted to expand this past a basic demo, there is plenty left to build:
 
-## Conclusion
+- Reverse DNS lookups so hops print hostnames next to IP addresses.
+- UDP and TCP probe options for networks that block ICMP.
+- ASN lookups so you can see which networks hand traffic off to each other (for example, `Comcast` → `Tata Communications` → `Google`), which is usually more useful than raw IPs.
+- Rough geo-location using router hostnames, WHOIS ranges, PeeringDB, or BGP tables.
+- Goroutines to send probes concurrently, since waiting on hops one by one is fairly slow.
+- Multiple probes per hop for average latency, packet loss, and spotting ECMP/multi-path routes.
 
-Traceroute is a powerful diagnostic tool that reveals the path our data takes across the internet. By cleverly using the Time-To-Live (TTL) field in IP packets, it turns an error-reporting mechanism into a tool for discovery. We've walked through how this works, from sending probes with an ever-increasing TTL to interpreting the `ICMP Time Exceeded` messages that let us map the network hop-by-hop.
-
-Using this knowledge, we built a functional traceroute tool from scratch in Go. Our implementation uses ICMP echo requests, just like the `ping` utility, and listens for replies from intermediate routers as well as the final destination. While we focused on ICMP, we also touched on alternative probing methods using UDP and TCP.
-
-Building a tool like this from the ground up really demystifies the magic behind everyday network diagnostics and gives a deeper appreciation for the protocols that run the internet. The journey of a single packet is a fascinating one, and with a little bit of Go, we've built a window to watch it.
-
-## Next Steps
-
-While this implementation demonstrates the core logic of traceroute, a production-grade tool would include several enhancements:
-
-- **Reverse DNS Lookup**: The tool currently only shows IP addresses. A reverse-DNS lookup could be added to resolve these IPs into more human-readable hostnames.
-- **Support for UDP and TCP Probes**: Extend the tool to allow different probe methods, such as UDP and TCP, for increased flexibility and compatibility with various network environments and firewalls.
-- **ASN Lookup**: By querying the Autonomous System Number (ASN) of each IP, the tool could identify the specific ISP or organization that owns a router. This enables the visualization of the AS-Path to show how traffic hands off between different entities, for example: `Comcast` → `Tata Communications` → `Google`. Visualizing these organizational jumps is often more insightful than viewing a raw list of IP addresses.
-- **Geo-location**: Beyond simple IP and ASN lookups, more advanced tools can be used to geo-locate routers. By examining router hostnames (which often contain location codes), querying WHOIS databases for IP ranges, and consulting resources like PeeringDB or Internet BGP tables, it's possible to infer the physical location and network ownership of each hop, providing richer diagnostic information.
-- **Concurrency**: To speed up the process, multiple probes could be sent concurrently using goroutines rather than sequentially.
-- **Multiple Probes**: Production tools often send multiple probes per hop and display statistics like average latency and packet loss. Multiple probes would reveal that there may be multiple paths that you are taking, as internet routing can be very dynamic.
-
-These features are excellent next steps for expanding this simple tool into a more powerful network diagnostic utility, but this is left as an exercise for the audience. And until then, just use [mtr](https://www.bitwizard.nl/mtr/), which has most of these features!
+I'll leave those as an exercise for the reader. And until then, just use [mtr](https://www.bitwizard.nl/mtr/), which already has most of these features!
 
 ## References
 

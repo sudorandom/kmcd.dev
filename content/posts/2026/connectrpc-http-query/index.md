@@ -11,49 +11,42 @@ type: "posts"
 devtoSkip: true
 ---
 
-HTTP QUERY is now standardized in [RFC 10008](https://datatracker.ietf.org/doc/html/rfc10008). For backend engineers working with schema-first APIs, this provides a clean solution for a problem we have been working around for years: cacheable requests that require complex, structured input.
+HTTP QUERY is officially a standard now in [RFC 10008](https://datatracker.ietf.org/doc/html/rfc10008). Finally! Anyone who has spent time designing schema-first APIs has bumped into this exact annoyance: you have a read-only request with a big, structured filter payload, and you want to cache it, so you end up doing weird hacks to squeeze it into an HTTP GET.
 
-That matters for a protocol like ConnectRPC. Connect already tries to map RPCs onto ordinary HTTP instead of fighting the grain of the web. It supports HTTP GET for side-effect-free unary RPCs, which is great for caching, but GET forces structured request payloads into query parameters.
+ConnectRPC is in a really good spot to actually use this. Connect already tries to behave like normal HTTP and not fight against the web. It supports HTTP GET for side-effect-free unary RPCs so CDNs and proxies can cache responses, which is awesome in theory. In practice, GET forces all that structured request data into query parameters.
 
-ConnectRPC should support QUERY as the body-carrying counterpart to GET for those same side-effect-free unary calls. Caching support across the broader web can mature over time, but the protocol shape is already useful today: structured request data belongs in the request body, not squeezed into a URL.
+I think ConnectRPC should add QUERY as the body-carrying sibling to GET for those same side-effect-free unary calls. Sure, CDN and proxy caching for QUERY is going to take a while to mature across the wider web. Even before that happens, the wire format is just cleaner right now: structured data belongs in a request body, not crammed into a URL.
 
 ### Why Connect Got It Right
 
-One of the best design decisions in the Connect protocol is that it leans into standard HTTP semantics. Unlike traditional gRPC, which demands HTTP/2 and relies heavily on trailing headers, Connect maps naturally onto the HTTP infrastructure most teams already run.
+One of the smartest calls the Connect protocol made was leaning into standard HTTP semantics. Traditional gRPC insists on HTTP/2 and leans heavily on trailing headers, which makes a lot of normal web infrastructure unhappy. Connect skips all that extra stuff and maps onto the HTTP stack most teams already run.
 
-That pays off operationally:
+That pays off in day-to-day operations in a bunch of boring, super practical ways. Errors map to real HTTP status codes, so your regular metrics and dashboards work with zero special gRPC proxy magic. Compression uses plain `Content-Encoding` headers like gzip or brotli that your stack already understands. There are no HTTP trailers, so traffic sails right through regular load balancers and HTTP/1.1 proxies. On the Go side, it plugs straight into `net/http`, which means all your normal middleware and observability hooks just work.
 
-* **Meaningful HTTP Status Codes:** Errors map directly to standard HTTP statuses, allowing metrics to work without a specialized gRPC proxy.
-* **Standard Compression:** Traffic relies on standard `Content-Encoding` headers (like gzip or brotli) already built into your infrastructure.
-* **No Trailers Required:** Requests pass cleanly through standard load balancers, firewalls, and HTTP/1.1 proxies without requiring end-to-end HTTP/2.
-* **Native Ecosystem Integration:** The protocol plugs directly into Go's standard `net/http` stack, allowing you to reuse standard middleware, multiplexers, and observability tools.
-
-Building on this foundation, Connect allows any unary RPC marked as side-effect free (`NO_SIDE_EFFECTS` in Protobuf) to be invoked via HTTP GET, unlocking caching at the CDN or proxy layer.
+Connect already takes this HTTP alignment a step further: any unary RPC marked with `NO_SIDE_EFFECTS` in Protobuf can be called over HTTP GET. That lets a CDN or reverse proxy cache the response. Pretty neat!
 
 ### The Problem with GET and Query Parameters
 
-To make GET work with complex schema definitions, the protocol has to perform significant gymnastics. Because GET request bodies have no defined semantics and are routinely ignored or rejected by intermediate proxies, Connect is forced to cram structured payloads into the URL.
+Here's the catch. To make GET work with arbitrary Protobuf messages, Connect has to jump through some pretty awkward hoops. GET request bodies have no defined semantics in HTTP, and intermediate proxies either ignore them or drop them outright. So Connect has no choice but to shove the entire structured payload into the query string.
 
-For a simple JSON request, the client must serialize the payload, URL-encode it, and append it as a query parameter:
+For a tiny JSON request, the client serializes the message, URL-encodes the whole thing, and sticks it on the end of the URL:
 
 ```http
 GET /connectrpc.greet.v1.GreetService/Greet?connect=v1&encoding=json&message=%7B%22name%22%3A%22Buf%22%7D HTTP/1.1
 Host: demo.connectrpc.com
 ```
 
-If you use binary Protobuf or compression, the overhead increases further, requiring base64 encoding along with additional control parameters. Shoving these complex payloads into URLs creates immediate practical problems for production systems:
+Turn on binary Protobuf or compression and it gets even uglier, because now you need base64 encoding and extra query flags just to tell the server what it's looking at. Once you start putting real payloads into URLs, a few production headaches show up immediately.
 
-* **Bloated URLs:** Complex requests easily hit maximum URL length limits enforced by load balancers, reverse proxies, and older browsers.
-* **Leaky Logs:** Query parameters show up in plain text in standard [Nginx](https://nginx.org/) or [Apache](https://httpd.apache.org/) access logs, WAF dashboards, and observability tools. If a request contains sensitive filter criteria, teams are forced to write custom masking rules to scrub their logs.
-* **Encoding Friction:** Maintaining a separate serialization path just for GET requests introduces branching logic into the codebase. Clients and servers must implement special handling to treat this specific verb entirely differently than the rest of the API surface.
+First, URLs blow up fast. A non-trivial search filter or batch lookup can easily slam into the max URL length limits on load balancers, reverse proxies, and older browsers. Second, query strings leak everywhere. Standard [Nginx](https://nginx.org/) and [Apache](https://httpd.apache.org/) access logs, WAF dashboards, and observability tools record the full URL in plain text by default. Put anything even slightly sensitive inside a filter object, and suddenly your team is writing fragile regex rules to scrub access logs. Which is annoying. And on top of all that, clients and servers now have to carry a whole separate serialization code path exclusively for GET requests. Every other unary RPC works one way, and GET gets its own special-case branch.
 
-### Enter HTTP QUERY
+### HTTP QUERY to the Rescue
 
-QUERY gives HTTP the method shape this use case has been missing. Semantically, it is defined as a safe, idempotent method. Mechanically, it operates like a POST, allowing a standard request body.
+HTTP QUERY finally gives us the method shape the web has been missing. Semantically, it's safe and idempotent, just like GET. Mechanically, it looks like POST and carries a normal request body.
 
-If ConnectRPC adopts QUERY, the entire query parameter encoding scheme can be dropped. A QUERY request looks exactly like a POST request on the wire, keeping the payload in the HTTP body natively encoded as `application/json` or `application/proto`.
+Wait... so for ConnectRPC, that means we can just throw out the entire query-parameter encoding dance? Yep. A QUERY request looks identical to a unary POST request on the wire, with the payload sitting right in the body as `application/json` or `application/proto`.
 
-Here is how a proposed JSON-based QUERY wire request looks:
+Here's what a JSON-based QUERY request would look like:
 
 ```http
 QUERY /connectrpc.greet.v1.GreetService/Greet HTTP/1.1
@@ -64,7 +57,7 @@ Connect-Protocol-Version: 1
 {"name":"Buf"}
 ```
 
-And for binary Protobuf:
+And the binary Protobuf version:
 
 ```http
 QUERY /connectrpc.greet.v1.GreetService/Greet HTTP/1.1
@@ -75,50 +68,48 @@ Connect-Protocol-Version: 1
 <binary protobuf>
 ```
 
-This is the core protocol win: **QUERY lets Connect reuse the normal unary POST body format instead of maintaining a specialized GET query-encoding path.**
+That's the whole win right there. Connect gets to reuse the exact same unary POST body encoding it already has, and nobody has to maintain a weird query-string serializer just to make a safe read call.
 
 ### Caching Demands QUERY-Aware Infrastructure
 
-From a network caching perspective, QUERY is not simply "GET with a body." RFC 10008 specifies that for a QUERY response to be cached, the cache key must incorporate the request body content alongside related metadata.
+Okay, before anyone gets too excited about instant CDN caching, there's a catch. From a caching perspective, QUERY isn't just "GET with a body." Under RFC 10008, a cache has to factor the request body (plus the usual metadata) into the cache key.
 
-Most existing HTTP caching infrastructure is built strictly around request metadata such as the method, scheme, host, path, query string, and selected headers. Supporting QUERY requires intermediate proxies, gateways, and CDNs to inspect and hash request bodies. Until major CDNs document first-class support for body-aware cache keys, QUERY caching should be treated as experimental outside infrastructure you control directly.
+Most HTTP caches today only look at request metadata: the method, scheme, host, path, query string, and maybe a few headers. To actually cache QUERY responses, proxies, gateways, and CDNs have to read and hash the request body too. Until the major CDNs roll out documented, first-class support for body-aware cache keys, you should treat QUERY caching as experimental anywhere outside infrastructure you control yourself.
 
 ### The Browser Story
 
-Browser support is not a reason to avoid QUERY; it is a reason to implement it deliberately.
+Browsers will take a little care, mostly because of CORS. QUERY isn't a CORS-safelisted method, so cross-origin browser calls will trigger a preflight check, and your server or gateway has to explicitly allow it. Honestly, that's barely a hurdle for Connect-Web apps. Most Connect-Web deployments already have custom CORS rules for protocol headers, content types, and credentials anyway.
 
-Because `QUERY` is not a CORS-safelisted method, cross-origin browser clients require the server or gateway to allow it in preflight responses. This is a standard deployment requirement for modern APIs. Many Connect-Web deployments already require custom CORS configuration for protocol headers, content types, and credentials.
-
-Adopting QUERY gives web clients a clean way to express search forms, filtered list views, reporting queries, and batch reads without resorting to URL hacks.
+Once that preflight header is in place, web clients get a super clean way to handle search forms, filtered tables, reporting queries, and batch reads. No more URL-encoding JSON blobs into query strings and hoping they stay under an 8 KB limit.
 
 ### A Pragmatic Rollout Strategy
 
-We cannot flip a switch and expect a new HTTP verb to work across the public internet immediately. The web is built on middleboxes, load balancers, strict firewalls, and managed WAFs that are inherently suspicious of unfamiliar traffic and will likely reject QUERY requests as malformed for some time.
+Obviously, we can't flip a switch tomorrow and expect a brand-new HTTP verb to cruise through every corner of the public internet. The web is full of cranky middleboxes, corporate firewalls, load balancers, and managed WAFs that see an unfamiliar method name and immediately reject it as malformed. That's just reality for a while.
 
-However, many modern backend servers accept arbitrary verbs without complaint. You can verify how your current stack handles unfamiliar methods right now using [httpbin.io](https://httpbin.io):
+On the server side, though, things are a lot friendlier than you might guess. Plenty of modern HTTP servers accept arbitrary method strings with zero complaints. You can test this right now against [httpbin.io](https://httpbin.io):
 
 ```bash
-$ curl -X QUERY [https://httpbin.io/status/200](https://httpbin.io/status/200) -w "%{http_code}"
+$ curl -X QUERY https://httpbin.io/status/200 -w "%{http_code}"
 200
 ```
 
-To prove the server simply accepts the string token, you can test an arbitrary string:
+Just to prove the server isn't doing anything special for QUERY, you can throw literally any made-up verb at it:
 
 ```bash
-$ curl -X YEET [https://httpbin.io/status/200](https://httpbin.io/status/200) -w "%{http_code}"
+$ curl -X YEET https://httpbin.io/status/200 -w "%{http_code}"
 200
 ```
 
-While this does not prove full RFC 10008 compliance, it confirms that the initial deployment barrier at the server application layer is low. The harder problem is teaching intermediaries, caches, and client libraries what QUERY actually means.
+Obviously, a 200 response for YEET doesn't mean the internet is RFC 10008 compliant. It does show that the server application layer isn't the bottleneck. The real slog is getting proxies, caches, and client libraries to actually understand what QUERY means.
 
-The most effective early deployments will target paths where engineering teams control the entire network hop: internal service-to-service traffic and browser-facing APIs behind configurable API gateways. Protocols like Connect are the ideal starting point because they can expose QUERY as an opt-in transport mechanism while the broader networking ecosystem catches up.
+So the best early places to use QUERY are paths where you control every hop: internal service-to-service calls, or browser APIs sitting behind an API gateway you configure yourself. Connect is a great testing ground here because it can offer QUERY as an opt-in transport option while the rest of the networking world catches up.
 
 ### What QUERY Should Not Replace Yet
 
-While QUERY is the cleaner protocol shape, a practical rollout requires clear boundaries:
+Even though QUERY is a much nicer fit for structured reads, we shouldn't get carried away and rip out everything else.
 
-* **GET remains useful for small, URL-friendly requests:** For simple payloads that fit naturally in a URI, GET continues to offer mature browser integration, native CDN caching, and effortless manual debugging.
-* **POST remains the compatibility fallback:** When requests have side effects, or when traffic must route through uncooperative legacy intermediaries, POST remains the universal standard.
-* **QUERY starts as opt-in:** Support should initially be opt-in for unary RPCs explicitly marked `NO_SIDE_EFFECTS`. This option should be exposed to both server-side and web clients, backed by clear deployment guidance for CORS, gateways, and cache behavior.
+* GET still makes total sense for tiny, URL-friendly requests. Simple payloads that fit cleanly in a query string already get mature browser behavior, out-of-the-box CDN caching, and easy copy-paste debugging.
+* POST is still the universal fallback. Anything with side effects belongs on POST, and any traffic that has to survive grumpy legacy proxies is safer on POST too.
+* QUERY should start out strictly opt-in for unary RPCs marked `NO_SIDE_EFFECTS`. Both server and web clients should be able to turn it on explicitly, with clear docs covering CORS setup, gateway config, and cache behavior.
 
-The QUERY method solves a real, persistent networking problem. It is time to put it to work.
+RFC 10008 finally gave HTTP a proper way to send a safe request with a body. ConnectRPC is already built around embracing HTTP as it actually evolves, so adding QUERY support feels like the obvious next step.

@@ -14,74 +14,51 @@ devtoSkip: true
 canonical_url: https://kmcd.dev/posts/introducing-protodocs/
 ---
 
-**Protocol Buffers are fantastic for defining API contracts.** You get a mature tooling ecosystem, strong compatibility habits, and schemas that are precise enough to build around. The documentation story is not nearly as good. If you have ever tried to hand generated protobuf docs to an API consumer, you have probably seen the gap.
+Protocol Buffers are great for defining API contracts. The tooling is mature, the compatibility story is solid, and the schemas are super precise. Documentation, though... that part has always been rough. Ever tried handing generated Protobuf docs to an API consumer? Yeah, you know the gap I'm talking about.
 
-Most tools force an awkward compromise. Some produce complete output that is hard to read. Others look polished only after custom templates, glue code, and project-specific maintenance. The fallback is to share the `.proto` files directly, which works for people already deep in protobuf but is rough for everyone else.
+Most existing doc generators put you in a weird spot. Some dump out complete reference pages that nobody actually wants to read. Others only start looking decent after you spend a week writing custom templates and glue scripts that you now have to maintain forever. So people give up and just link straight to the `.proto` files in GitHub. That works fine if you already live and breathe Protobuf, and it's pretty unfriendly for everyone else.
 
-That frustration is why I originally built [protoc-gen-connect-openapi](https://github.com/connectrpc/protoc-gen-connect-openapi). The OpenAPI ecosystem has tools like Redocly and Swagger UI, and they make good-looking, browsable API sites easy to publish. Translating [Connect APIs](https://connectrpc.com) into OpenAPI made sense at the time, and it still works well. But it also means starting with protobuf, converting to another schema format, and then documenting that result.
+That exact annoyance is why I built [protoc-gen-connect-openapi](https://github.com/connectrpc/protoc-gen-connect-openapi) a while back. OpenAPI has great site generators like Redocly and Swagger UI, so converting [Connect APIs](https://connectrpc.com) into OpenAPI was a practical shortcut, and honestly it still works well. Still, it always felt slightly roundabout to start with Protobuf, translate everything into a completely different schema format, and then generate docs from the translation.
 
-I wanted the shorter path: start from protobuf, keep the schema visible, and still end up with something polished enough to publish.
-
-So I made **[ProtoDocs](https://protodocs.dev/)**.
+I wanted to skip the middleman: start from Protobuf, keep the actual schema front and center, and still end up with a doc site I wouldn't be embarrassed to share. So I built **[ProtoDocs](https://protodocs.dev/)**.
 
 {{< figure src="eliza-sshot.png" caption="A screenshot of the ProtoDocs interface showing protobuf files, services, messages, and RPC calls.">}}
 
 ## Protobuf-first documentation
 
-ProtoDocs is a web-based documentation browser for Protocol Buffer definitions. Its model follows protobuf directly: files, packages, services, RPCs, messages, enums, fields, oneofs, options, and comments.
+ProtoDocs is a web-based documentation browser built directly around Protocol Buffers. It follows the actual Protobuf data model: files, packages, services, RPCs, messages, enums, fields, oneofs, options, and comments.
 
-What does "protobuf-first" actually mean? It means the tool treats the source as the primary interface. I think protobuf schemas are clean, expressive, and readable, especially compared with the nested JSON or YAML you often end up reading in OpenAPI. ProtoDocs renders the actual protobuf syntax, adds highlighting, and layers interactive tooltips over keywords, field names, type references, and custom options. You can read the source and explore it at the same time.
+What do I mean by "protobuf-first"? Mainly that the schema itself is the interface. I genuinely think `.proto` syntax is cleaner and easier to read than a giant pile of nested OpenAPI JSON or YAML. ProtoDocs renders the highlighted Protobuf source directly, then layers interactive tooltips right on top of keywords, field names, type references, and custom options. You get to read the real schema and click around inside it at the same time.
 
-ProtoDocs also defines its own configuration as a Protocol Buffer schema, so the project can document its own config format. You can browse the official configuration options directly on [protodocs.dev](https://protodocs.dev/#/files/protodocs/v1/config.proto).
-
-The goal is simple: make protobuf documentation readable, navigable, and useful without first turning it into a different API description format.
+Just for fun (and to dogfood it), ProtoDocs defines its own configuration as a Protobuf schema, which means it generates its own config docs. You can poke around the config options live on [protodocs.dev](https://protodocs.dev/#/files/protodocs/v1/config.proto). The whole idea is to make Protobuf docs readable and navigable directly, so you don't have to convert your API into OpenAPI first just to get a nice browser.
 
 ## What it does
 
-The UI lets you explore an API from a few different angles:
+You can explore a schema from a few different angles depending on what you're looking for.
 
-*   **Browse files and packages** in a directory hierarchy that merges common path prefixes, which makes larger proto trees easier to scan.
-*   **Inspect services and RPC methods**, including unary and streaming signatures, alongside custom method options.
-*   **Drill into messages**, enums, custom options, oneof declarations, nested types, comments, and linked type references.
-*   **Jump to definitions** and find references across the loaded files. Pinned type tooltips let you move from a field to its type declaration, or see where a type is used, without losing your place.
-*   **Send live requests** from an interactive "Try it out" panel using Connect, [gRPC-Web](https://github.com/grpc/grpc-web), or proxied [gRPC](https://grpc.io), including streaming calls.
-*   **Tunnel browser traffic** through a WebSocket-based proxy to avoid CORS restrictions and connect directly to services.
-*   **Read highlighted protobuf source** with keyword tooltips that explain the underlying syntax.
-*   **Load schemas several ways**, including pre-built descriptor sets from `buf` or `protoc`, live server reflection, or an in-memory Go registry for embedded usage.
+On the browsing side, there's a directory tree for files and packages that collapses shared path prefixes, which makes large proto repos way less painful to scan. You can click into services and RPC methods to check unary and streaming signatures along with custom method options, or drill down into messages, enums, oneofs, nested types, comments, and custom options. The source view highlights the Protobuf syntax and attaches keyword tooltips in case someone needs a refresher on what a piece of syntax means. And you get real IDE-style navigation too: jump to definitions, find references across all loaded files, and pin type tooltips so you can inspect a field's type or see where it's used and not lose your place.
 
-As you edit request parameters in the client panel, ProtoDocs generates command snippets for Connect, `grpcurl`, and `buf curl`. The browser interaction becomes a reproducible terminal command instead of a one-off experiment.
+Then there's the interactive side. A "Try it out" panel lets you fire live requests right from the browser over Connect, [gRPC-Web](https://github.com/grpc/grpc-web), or proxied [gRPC](https://grpc.io), including streaming calls. If CORS gets in your way, ProtoDocs can tunnel browser traffic over a WebSocket proxy straight to your backend. As you tweak request fields in the panel, it also builds matching CLI snippets for Connect, grpcurl, and `buf curl`, which is handy when you want to copy a working request into your terminal and share it with a teammate.
+
+You can load schemas in a few ways: pre-built descriptor sets from buf or protoc, live server reflection, or an in-memory Go registry in embedded mode.
 
 ## Built for Connect, but not only Connect
 
-ProtoDocs is designed with ConnectRPC servers in mind.
+I designed ProtoDocs with ConnectRPC servers at the top of my mind. A single Connect server speaks Connect, gRPC, and gRPC-Web on the same surface, which makes browser exploration way simpler and keeps the interactive client faithful to the real RPC contract.
 
-A Connect server can expose Connect, gRPC, and gRPC-Web from the same API surface, which makes it a natural fit for browser-based exploration. ProtoDocs uses that shape to keep the interactive client close to the real RPC contract.
-
-The interactive client supports:
-
-*   Connect
-*   gRPC-Web
-*   gRPC through proxy mode
-
-The documentation side only needs protobuf descriptors, so schema browsing works beyond Connect. The richer interactive path is where ConnectRPC servers shine.
+Right now, the request panel handles Connect, gRPC-Web, and gRPC (via proxy mode). That said, the documentation browser itself only cares about Protobuf descriptors, so you can browse any Protobuf schema you want even if you never touch Connect. The interactive request side is just where ConnectRPC servers feel the nicest.
 
 {{< figure src="eliza-tryitout-sshot.png" caption="A screenshot of the ProtoDocs request panel for trying RPC calls from the browser.">}}
 
 ## Three ways to run it
 
-There are three primary deployment modes:
-
-- Static website
-- Website with a backend
-- Embedded Go application
-
-Each one has a different tradeoff.
+There are three main ways to deploy ProtoDocs, depending on how you host things: as a plain static website, as a site backed by a small proxy, or embedded straight inside a Go server.
 
 ### Static website
 
-For the static path, put the built frontend on Nginx, S3, Netlify, GitHub Pages, or any other static host, then point it at one or more descriptor files. That is enough for browsable protobuf documentation.
+The simplest option is dropping the built frontend onto Nginx, S3, Netlify, GitHub Pages, or whatever static host you like, and pointing it at one or more descriptor files. That's all you need for browsable docs.
 
-This is the simplest deployment. For interactive requests, the browser talks directly to the target API server, so that server needs CORS configured if you want the "Try it out!" panel to work.
+Because there's no backend in this mode, the "Try it out!" panel sends requests directly from the browser to your API server. Just make sure that server has CORS enabled for live requests.
 
 {{< d2 width="100%" max-height="70vh" >}}
 direction: down
@@ -95,9 +72,7 @@ ui -> service: Direct RPC, requires CORS
 
 ### Website with a small backend
 
-ProtoDocs can also run behind a small backend proxy.
-
-Here, browser requests and streaming calls tunnel through the proxy. That avoids CORS problems and lets the backend forward requests to gRPC, gRPC-Web, or Connect services.
+You can also run ProtoDocs behind a small backend proxy. Browser requests and streaming calls tunnel through that proxy over WebSockets, and the backend translates and forwards them to gRPC, gRPC-Web, or Connect services. That sidesteps CORS headaches completely.
 
 {{< d2 width="100%" max-height="70vh" >}}
 direction: down
@@ -112,15 +87,13 @@ ui -> proxy: Proxy RPC and streams, WebSockets
 proxy -> service: Translate and forward, HTTP/2
 {{< /d2 >}}
 
-I expect this mode to be the best fit for internal tools and developer portals where "open the docs and call the API" needs to work out of the box.
+This is probably the sweet spot for internal developer portals where "open the docs and hit the API" just needs to work out of the box.
 
 ### Embedded Go handler
 
-The Go package can also embed ProtoDocs directly into an HTTP server.
+There's also a Go package so you can mount ProtoDocs right inside an existing HTTP server. You get the docs UI, automatic descriptor loading from the Go protobuf registry, and the proxy path all in one binary. Got a Go service already serving Connect or gRPC? Mount the handler alongside it and your service documents itself, with no separate docs site to deploy or keep in sync.
 
-That gives you the documentation UI, descriptor loading from the Go registry, and the proxy path from the same application. If you already have a Go service exposing Connect or gRPC handlers, mounting ProtoDocs alongside it makes the service self-documenting without a separate docs deployment.
-
-At a high level, it looks like this:
+It only takes a few lines to wire up:
 
 ```go
 handler, err := protodocs.NewHandler(protodocs.Config{
@@ -138,20 +111,14 @@ http.Handle("/docs/", handler)
 
 ## Themes, source, and sharp edges
 
-ProtoDocs includes light, dark, and cyberpunk themes. They can follow system preferences or be toggled manually.
+ProtoDocs ships with light, dark, and cyberpunk themes (yes, cyberpunk) that can follow your system setting or be toggled manually. Between source views, markdown comments, structured options, package trees, service lists, search, and linked types, the goal is pretty simple: someone should be able to understand an API and never have to clone a repo, hunt down the right proto folder, or trace imports in their head.
 
-It renders source views, markdown comments, structured options, package trees, service lists, search results, and linked type details. The point is to make the schema readable without asking people to clone a repo, find the right proto directory, and mentally resolve every import by hand.
-
-It is still early.
-
-There are bugs, and parts of the UI and runtime behavior will change as the project gets more real-world use.
-
-But it is far enough along that I want people to try it, point out what is confusing, and show me the protobuf schemas that break it. If you run into sharp edges, have feedback on the layout, or want to contribute a fix, please open an issue or send a PR on GitHub.
+Fair warning, it's still early days for the project. There are definitely bugs lurking around, and bits of the UI and runtime behavior will change once more people put weird real-world schemas through it. Still, it's far enough along that I'd love for people to kick the tires, tell me what's confusing, and throw whatever cursed `.proto` files they have at it to see what breaks. Hit a sharp edge, have layout feedback, or want to send a fix? Open an issue or a PR on GitHub.
 
 ## Try it
 
-You can try the live demo at **[protodocs.dev](https://protodocs.dev/)**.
+There's a live demo up at **[protodocs.dev](https://protodocs.dev/)**.
 
 {{< github-repo repo="sudorandom/protodocs" description="A protobuf-first documentation browser for APIs that need clearer generated docs." >}}
 
-If you have a ConnectRPC, gRPC-Web, or descriptor-heavy protobuf project, point ProtoDocs at it and see where it falls over.
+Give it a spin on your ConnectRPC, gRPC-Web, or descriptor-heavy Protobuf project and let me know where it falls over.

@@ -16,11 +16,7 @@ type: "posts"
 canonical_url: https://kmcd.dev/posts/internet-map-2025/
 ---
 
-For the past couple of years, I've been creating visualizations of the internet's physical infrastructure. This project pieces together data from a few sources, and for me, seeing this data visualized together is compelling. These maps show the undersea fiber optic cables that form the backbone of global connectivity and the Internet Exchange Points (IXPs) where networks meet. This year, I'm thrilled to announce a major evolution of the project. Instead of static images and pre-rendered videos, the Internet Map is now a fully interactive, animated map that you can see online.
-
-You can explore the new map live at [**map.kmcd.dev**](https://map.kmcd.dev).
-
-The new version lets you take control. You can pan, zoom, and step through time from the earliest days of the subsea cable network to the latest deployments in 2025. A new statistics panel provides a detailed snapshot for any given year, offering a richer understanding of how our connected world has grown.
+It has been a yearly tradition of mine to scrape public data to make maps of the Internet's physical infrastructure. The focus is generally on fiber optic cables and Internet Exchange Points (IXPs), where networks plug into each other. In previous years, the map was in the form of static images and, last year, a video. This year, though, I've created a live interactive map at [**map.kmcd.dev**](https://map.kmcd.dev). You can pan around the world and look back in time to see what the state of the infrastructure was in the past.
 
 {{< diagram >}}
 <a href="https://map.kmcd.dev" target="_blank">
@@ -28,59 +24,41 @@ The new version lets you take control. You can pan, zoom, and step through time 
 </a>
 {{< /diagram >}}
 
-## What You're Looking At
+## What The Map Shows
 
-The map visualizes two critical components of the internet's physical layer.
+### What's Missing From the Picture
 
-### A Note on What You're Seeing (and Not Seeing)
-It's important to note that this map visualizes publicly available data, which doesn't capture the full picture of global connectivity. The city peering information, for instance, is sourced from [PeeringDB](https://www.peeringdb.com/), which tracks publicly advertised connections at IXPs. A vast amount of internet traffic also flows through private peering arrangements and paid transit links that are not publicly documented and therefore do not appear here.
+Everything here comes from public datasets, which means that the map doesn't include neat data like realtime bandwidth stats or anything similar to that. The city peering numbers come from [PeeringDB](https://www.peeringdb.com/), and that only covers publicly advertised connections at IXPs. There's an incentive to keep this data up-to-date but, still, this data might be more dated and inaccurate than we'd like. We're also completely missing paid transit links.
 
-Similarly, the map focuses on the *intercontinental* backbone of submarine cables. It does not show the incredibly dense web of terrestrial fiber optic cables that run under our streets and alongside major roads. While that data would be fascinating, visualizing it would be overwhelming, and acquiring a complete dataset is nearly impossible as network providers rarely share this proprietary information.
+Terrestrial fiber is completely missing from this map. There's actually a few reasons for this. It's very hard data to get, since it's very proprietary and the permits needed to build these links (if they exist) are extremely local, so there'd be a lot of extremely time consuming data gathering. Another reason is that it's... boring? This fiber travels alongside major highways and rail lines. I think the full view of this data looks remarkably like the road system. And third, it's a lot of data for no real use.
 
 ### Submarine Cables
-The lines snaking across the ocean floors are [submarine communications cables](https://en.wikipedia.org/wiki/Submarine_communications_cable). These bundles of fiber optic strands are the high-speed data arteries that connect continents. Laying and maintaining them is a modern marvel of engineering, involving everything from specialized cable-laying ships to underwater robots for repairs. As you explore the map, you can see how the web of these cables has become denser over time, enabling the global, real-time communication we now take for granted. By the start of 2025, the network has grown to **599** cables, spanning a staggering **1,602,092 kilometers**.
+
+The lines across the oceans are [submarine communications cables](https://en.wikipedia.org/wiki/Submarine_communications_cable). These are bundles of fiber optic cables laid across the ocean floor by specialized cable ships, and repaired by underwater robots when they get damaged. As of the start of 2025, there are **599** cables in the dataset totaling **1,602,092 kilometers**.
 
 {{< diagram >}}
 {{< image src="alwayshasbeen.png" alt="Map of the Internet" >}}
 {{< /diagram >}}
 
-#### A Physical Target: Vulnerabilities and Sabotage
+#### Vulnerabilities and Sabotage
 
-While these cables are heavily armored, especially in shallower coastal waters where most damage occurs, their isolation on the seabed makes them vulnerable. For decades, the most common threat has been accidental damage from fishing trawlers and dragged anchors. However, in recent years, a more alarming trend has emerged: intentional sabotage. The increasing frequency of suspicious cable cuts suggests that these vital arteries of communication are becoming targets in geopolitical conflicts, a reality that may have brought many new visitors to this map.
+Undersea cables have armor near the coast, though fishing boats and dragged anchors still break them pretty regularly. Over the last couple of years there have been a lot more suspicious cuts in the news, which is probably why more people have been checking out this map. Here are a few of the recent ones:
 
-Here are just a few of the many recent incidents:
-
-- **[The Balticconnector Pipeline and Cable Damage (October 2023)](https://jamestown.org/program/strangers-on-a-seabed-sino-russian-collaboration-on-undersea-cable-sabotage-operations/)**: The Balticconnector gas pipeline and two telecom cables between Finland and Estonia were damaged by a dragged anchor from the Hong Kong-flagged ship *Newnew Polar Bear*. China later admitted its vessel was responsible but claimed it was an accident.
-
-- **[The C-Lion1 and BCS East-West Interlink Cuts (November 2024)](https://www.cbsnews.com/news/undersea-cables-cut-europe-finland-germany-hint-russia-sabotage/)**: Two key telecom cables in the Baltic Sea, C-Lion1 (Finland-Germany) and BCS East-West Interlink (Lithuania-Sweden), were severed. The Chinese-owned cargo ship *Yi Peng 3* was the primary suspect after it was observed making anomalous movements in the area.
-
-- **[The Christmas Day Baltic Cable Cuts (December 2024)](https://apnews.com/article/nato-france-russia-baltic-cables-ships-damage-764964a275530915c2cc5af1125ec125)**: On Christmas Day 2024, the Estlink 2 power cable and other telecom cables between Finland and Estonia were damaged by a dragged anchor. Finnish authorities seized the suspected vessel, the oil tanker *Eagle S*, which was identified as part of Russia's "shadow fleet".
-
-- **[The Matsu Islands Blackout (February 2023)](https://www.vice.com/en/article/taiwan-internet-cables-matsu-china/)**: Two undersea cables connecting Taiwan to its outlying Matsu Islands were severed by Chinese vessels, leaving the 14,000 residents with severely disrupted internet for over 50 days. The incident highlighted the societal impact of such disruptions and was seen as part of a broader pressure campaign by China.
-
-- **[The Trans-Pacific Express Cable Cut (January 2025)](https://www.twz.com/news-features/taiwan-coast-guard-blames-chinese-owned-ship-for-cutting-undersea-communications-cable)**: The major Trans-Pacific Express international cable was cut near Taiwan, with suspicion falling on the Chinese-owned cargo ship *Shunxin 39*. The vessel had a history of using multiple identities to evade tracking and sailed erratically over the cable's location before the incident.
-
-- **[The Red Sea Cable Disruption (February 2024)](https://www.csis.org/analysis/red-sea-cable-damage-reveals-soft-underbelly-global-economy)**: Three critical cables in the Red Sea were severed by the anchor of the sinking cargo ship *Rubymar*, which had been struck by a Houthi missile. The incident disrupted a significant portion of Europe-Asia data traffic and highlighted the vulnerability of infrastructure in contested maritime chokepoints.
-
-- **[The Gulf of St. Lawrence Sabotage (December 2023 & 2024)](https://www.cbc.ca/news/canada/nova-scotia/bell-subsea-fibre-optic-cable-newfoundland-1.7461963)**: A subsea cable connecting Nova Scotia and Newfoundland was deliberately cut in December 2023 and again in December 2024. Evidence showed an "angle grinder cut" through the steel-wrapped cable, confirming sabotage, though the perpetrator and motive remain unknown.
-
-These examples represent only a fraction of such incidents, which have escalated in frequency and impact in recent years.
+| Date | Incident | Region |
+| :--- | :--- | :--- |
+| Feb 2023 | [Matsu Islands blackout](https://www.vice.com/en/article/taiwan-internet-cables-matsu-china/) | Taiwan Strait |
+| Oct 2023 | [Balticconnector & telecom cables (*Newnew Polar Bear*)](https://jamestown.org/program/strangers-on-a-seabed-sino-russian-collaboration-on-undersea-cable-sabotage-operations/) | Baltic Sea |
+| Dec 2023 & Dec 2024 | [Gulf of St. Lawrence cable cuts](https://www.cbc.ca/news/canada/nova-scotia/bell-subsea-fibre-optic-cable-newfoundland-1.7461963) | Nova Scotia / Newfoundland |
+| Feb 2024 | [Red Sea cuts (*Rubymar* anchor)](https://www.csis.org/analysis/red-sea-cable-damage-reveals-soft-underbelly-global-economy) | Red Sea |
+| Nov 2024 | [C-Lion1 & BCS East-West Interlink (*Yi Peng 3*)](https://www.cbsnews.com/news/undersea-cables-cut-europe-finland-germany-hint-russia-sabotage/) | Baltic Sea |
+| Dec 2024 | [Estlink 2 & Baltic telecom cables (*Eagle S*)](https://apnews.com/article/nato-france-russia-baltic-cables-ships-damage-764964a275530915c2cc5af1125ec125) | Baltic Sea |
+| Jan 2025 | [Trans-Pacific Express cut (*Shunxin 39*)](https://www.twz.com/news-features/taiwan-coast-guard-blames-chinese-owned-ship-for-cutting-undersea-communications-cable) | Near Taiwan |
 
 ### Internet Exchange Points (IXPs)
-The circles on the map represent cities with [Internet Exchange Points](https://www.cloudflare.com/learning/cdn/glossary/internet-exchange-point-ixp/). If submarine cables are the interstate highways of the internet, then IXPs are the bustling, hyper-connected metropolitan areas where all the traffic is headed.
 
-An IXP is a physical data center, or a set of connected data centers, where many different networks can physically plug into each other to exchange traffic directly. This process is called "peering."
+The map shows [Internet Exchange Points](https://www.cloudflare.com/learning/cdn/glossary/internet-exchange-point-ixp/) (IXPs) as circles. An IXP is just a special datacenter that other datacenters run fiber lines to. From there, networks interconnect and exchange traffic with each other.
 
-So why do hundreds of networks choose to gather in the same buildings in cities like Frankfurt or Amsterdam? The answer is a powerful network effect that you could call digital gravity. The value of an IXP is determined by the networks present there. Once a major network joins, it becomes exponentially more attractive for others to join as well.
-
-The most powerful sources of this gravity are large content providers like Google, Meta, Apple, and Netflix. These companies have an "open peering policy." In essence, they are saying to any Internet Service Provider (ISP): "Connect with us directly here at the IXP, and we will give your customers a faster, better path to our services."
-
-This creates a powerful win-win scenario:
-
-- The ISP wins because their customers get lightning-fast, low-latency access to YouTube, Google Drive, or Apple's App Store. This makes the ISP's own service more valuable and competitive.
-- Google and Apple win because they get to deliver their content without paying high fees to third-party backbone carriers. Every byte of data they serve over a direct peering connection is money saved.
-
-This economic incentive is the engine that drives the growth you see on the map. ISPs flock to the IXPs where the big content providers are, which in turn attracts more content providers, creating a feedback loop of ever-increasing capacity and value. This is why a handful of cities have become global hubs with staggering traffic volumes, while others remain smaller, regional nodes.
+Large network hubs like Frankfurt or Amsterdam evolve over time. They form because large content companies like Google or Meta have a presence there and peer openly with others. This makes it appealing for local ISPs to connect to the exchange so that their customers can experience lower latency while also paying less to private transit providers. This sometimes begins a virtuous cycle where more ISPs and providers peering at a location makes it more appealing for others to join as well.
 
 {{< d2 >}}
 direction: down
@@ -122,20 +100,21 @@ transit -> consumers {
 }
 {{< /d2 >}}
 
-## The World in 2025: A Snapshot
-The animation and data now extend to 2025, revealing significant ongoing investment. In this year alone, **31 new cables** were added (or are promised very soon), stretching over **144,320 kilometers**, enough to circle the earth *three and a half times*.
+## The World in 2025
 
-Some of the longest and most impactful new cables of 2025 include:
+In 2025, we have **31 new cables** totaling over 144 thousand kilometers of new fiber optic cables. That's roughly 3 and a half times the circumference of the Earth, which is actually insane for one year of buildout. Here are the five longest cables:
 
-* **[Bifrost](https://www.submarinenetworks.com/en/systems/trans-pacific/bifrost) (19,888 km):** A monumental project directly connecting Singapore to North America via Indonesia, the Philippines, and Guam. It's a joint effort by Meta, Keppel, and Telin to bolster connectivity across the Asia-Pacific region.
-* **[Echo](https://www.submarinenetworks.com/en/systems/trans-pacific/echo/echo-cable-system-overview) (17,184 km):** Another critical trans-Pacific cable, built by Google and Meta, that forges a new, resilient path from the U.S. to Singapore, also landing in Guam and Indonesia. This cable deliberately avoids the crowded northern routes to increase network diversity.
-* **[Firmina](https://www.submarinenetworks.com/en/systems/brazil-us/firmina) (14,517 km):** A Google-led cable enhancing the North-South America connection. It runs from the U.S. East Coast to Argentina, with landings in Brazil and Uruguay, dramatically improving access to Google services in South America.
-* **[TPU](https://www.submarinenetworks.com/en/systems/trans-pacific/tpu) (13,470 km):** A Google-owned cable system connecting the U.S. with Taiwan and the Philippines, bolstering trans-Pacific capacity.
-* **[JUNO](https://www.submarinenetworks.com/en/systems/trans-pacific/juno) (11,710 km):** A cable system by Seren Juno Network connecting Japan to the U.S., utilizing advanced technology to offer a high number of fiber pairs and enhance communication resiliency.
+| Cable | Length | Route | Operators |
+| :--- | :--- | :--- | :--- |
+| [Bifrost](https://www.submarinenetworks.com/en/systems/trans-pacific/bifrost) | 19,888 km | Singapore, Indonesia, Philippines, Guam, North America | Meta, Keppel, Telin |
+| [Echo](https://www.submarinenetworks.com/en/systems/trans-pacific/echo/echo-cable-system-overview) | 17,184 km | U.S., Guam, Indonesia, Singapore | Google, Meta |
+| [Firmina](https://www.submarinenetworks.com/en/systems/brazil-us/firmina) | 14,517 km | U.S. East Coast, Brazil, Uruguay, Argentina | Google |
+| [TPU](https://www.submarinenetworks.com/en/systems/trans-pacific/tpu) | 13,470 km | U.S., Taiwan, Philippines | Google |
+| [JUNO](https://www.submarinenetworks.com/en/systems/trans-pacific/juno) | 11,710 km | Japan, U.S. | Seren Juno Network |
 
-## Regional Peering Powerhouses
+## Regional Peering Numbers
 
-Looking at the total peering capacity reveals a clear global hierarchy. Europe remains the undisputed leader, with an incredible **1.5 Pbit/s** of capacity. Asia and North America follow with robust networks of their own, while South America shows impressive growth.
+Europe is the leader in public peering with a collective capacity of **1.5 Pbit/s**. Asia and North America are in the second tier of regions with 400 Tbit/s of peering bandwidth each. We then have South America at 313 Tbit/s.
 
 ```mermaid
 pie title Peering Capacity by Region (2025)
@@ -145,9 +124,9 @@ pie title Peering Capacity by Region (2025)
     "South America": 313
     "Africa": 67.9
     "Oceania": 67.2
-````
+```
 
-This massive regional capacity is concentrated in a few key metropolitan hubs. The list of top peering cities shows just how vital they are to the global network:
+Here are the top five peering cities in the 2025 data:
 
 - **Amsterdam, NL**: 200 Tbit (+12.7 Tbit)
 - **Frankfurt, DE**: 166 Tbit (+8.19 Tbit)
@@ -155,31 +134,14 @@ This massive regional capacity is concentrated in a few key metropolitan hubs. T
 - **London, GB**: 113 Tbit (+3.21 Tbit)
 - **Tokyo, JP**: 90.2 Tbit (+2.18 Tbit)
 
-The growth in a city like São Paulo is remarkable and shows the increasing investment in internet infrastructure in South America, directly supported by new cables like Firmina.
+I was a little surprised to see São Paulo right behind Frankfurt and ahead of London, though it lines up with how much new cable capacity (like Firmina) has been landing in South America.
 
-## How It's Made: The New Tech Stack
+## How the Interactive Version Works
 
-The transition to an interactive map required a complete overhaul of the technology stack. The previous versions, which relied on generating static SVG images, faced several challenges. It was difficult to dynamically size the lines representing cables and find the right balance of detail for country borders; too much detail slowed the map down, while too little looked simplistic when zoomed in.
-
-The solution was to adopt a tile-based methodology, where map tiles at different levels of detail are fetched dynamically as a user zooms—the same concept used by Google Maps. I was faced with a choice: implement this highly complex tiling logic myself or use a well-supported library. Since the project's focus was on data visualization, I opted for the more direct path by using [Leaflet](https://leafletjs.com/), a powerful library for creating dynamic and interactive maps.
-
-The back-end Go scripts that gather and process the data from sources like [TeleGeography](https://telegeography.com/) and [PeeringDB](https://www.peeringdb.com/) were largely unchanged, only needing a few new fields in the JSON output to power the new front end.
+All of my previous versions of the map were static SVGs. But my ambitions for the map hit head-first into limitations with SVGs. I wanted smooth panning and zooming. I wanted dynamic cable and city scaling. And I just generally wanted more interactivity, which eventually became way too much to do in an SVG. The new map uses [Leaflet](https://leafletjs.com/) for rendering a tile-based map. My Go scripts that pull data from [TeleGeography](https://telegeography.com/) and [PeeringDB](https://www.peeringdb.com/) didn't actually change much.
 
 {{< diagram >}}
 {{< image src="expand.png" alt="Map of the Internet" >}}
 {{< /diagram >}}
 
-Beyond the core technology, I also wanted to incorporate a few small details to improve the user experience and make the map feel more intuitive and personal:
-
-- **Personalized View**: The map automatically geolocates your region and centers the initial view there. My hope is that the map feels familiar and relevant the moment you open it, no matter where you are in the world.
-- **Persistent 'About' Section**: The 'About this map' panel remembers its state. If you close it, it stays closed on subsequent visits and refreshes until you decide to open it again.
-- **Relative City Sizing**: The size of each city circle is relative to its total peering bandwidth, giving an immediate visual sense of where the major hubs of connectivity are concentrated.
-- **Interactive Highlighting**: Hovering over or clicking on any cable or city highlights it and brings it to the forefront. This small detail makes it much easier to focus on and explore individual parts of the network.
-
-## Closing Thoughts
-
-This project continues to be a fascinating exploration of the physical reality of our digital world. By making the map interactive, I hope to provide a more powerful tool for anyone curious about the immense and intricate infrastructure that underpins our daily lives. As global data demand soars, the growth of these subsea cables and peering exchanges will only become more critical. Explore the map, watch the internet grow, and see for yourself how the world gets connected.
-
-This project was a significant undertaking, and I've been thrilled to see it shared in various places online. If you choose to share it, I only ask that you please provide attribution by linking back to the project, just as I give credit to my own data sources, [TeleGeography](https://telegeography.com/) and [PeeringDB](https://www.peeringdb.com/).
-
-Thank you for reading, and please feel free to explore and share the map with others! [map.kmcd.dev](https://map.kmcd.dev)
+If you share screenshots or link the map somewhere, please credit [map.kmcd.dev](https://map.kmcd.dev), the same way I credit [TeleGeography](https://telegeography.com/) and [PeeringDB](https://www.peeringdb.com/).

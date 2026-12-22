@@ -14,8 +14,9 @@
 {{- $lightboxURL := printf "%s%s" .Page.Permalink $src -}}
 {{- $isSVG := hasSuffix $src ".svg" -}}
 {{- $animate := .Get "animate" -}}
+{{- $raw := .Get "raw" -}}
 {{- if $original -}}
-    {{- if or (eq $original.MediaType.SubType "svg") $animate (eq $original.MediaType.SubType "gif") -}}
+    {{- if or (eq $original.MediaType.SubType "svg") $animate $raw (eq $original.MediaType.SubType "gif") -}}
         {{- $image = $original -}}
         {{- if eq $original.MediaType.SubType "svg" -}}
             {{- $isSVG = true -}}

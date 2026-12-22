@@ -23,43 +23,27 @@ mastodonID: "112277337082054030"
 This article was originally published in March 2024. It was republished in April 2026 after some significant editing and modernization.
 {{< /disclaimer >}}
 
-[Protobuf](https://protobuf.dev/programming-guides/proto3/) includes a feature known as [**unknown fields**](https://protobuf.dev/programming-guides/proto3/#unknowns). They act as a safety net when systems encounter data they weren't explicitly built to handle. Here is a breakdown of what they are and why they matter.
+[Protobuf](https://protobuf.dev/programming-guides/proto3/) has a neat feature called [**unknown fields**](https://protobuf.dev/programming-guides/proto3/#unknowns) that quietly keeps distributed systems from falling apart mid-deploy. Most people don't think about them until a proxy mysteriously preserves a field it has never heard of, or a JSON gateway mysteriously wipes one out.
 
-## What are Protobuf Unknown Fields?
+## What are Protobuf unknown fields?
 
-Your `.proto` file defines the expected structure, fields, and data types. But what happens when you parse a message and it contains fields that aren't in your current `.proto` definition?
+Your `.proto` file tells your code which fields to expect and what types they are. Eventually, some newer service starts sending a field that isn't in your copy of the `.proto` file yet.
 
-These extra pieces of data are called **unknown fields**.
+On the wire, that shows up as a **field number and wire type that exist in the binary payload, even though your local schema doesn't define them**. Protobuf calls those **unknown fields**. The parser doesn't blow up or drop the bytes on the floor; it just tucks them aside. That gives you **forward compatibility**: an older binary can decode a message from a newer schema, read what it understands, and pass the rest along intact.
 
-At a lower level, unknown fields are **field numbers and wire types that exist in the serialized message but are not defined in the current schema**.
+## Preserving unknown data
 
-This mechanism is what enables **forward compatibility**: an older version of your software can safely read, process, and forward data produced by a newer version of the schema without crashing or losing the new data.
+Here is the part that actually makes this useful in production. Take a message with unknown fields, pass it through an older service, and serialize it again. By default, Protobuf writes the unknown fields right back onto the wire next to the known ones. An out-of-date hop in the middle of your request path won't accidentally erase data set by a newer service.
 
-> **Key idea:** Unknown fields enable forward compatibility by default.
+The exact same thing works if you persist the raw binary Protobuf bytes somewhere and load them back later. As long as the payload stays in binary Protobuf format, those unknown fields come along for the ride.
 
----
-
-## Preserving Unknown Data
-
-A key aspect of unknown fields is how they behave during message manipulation.
-
-If you receive a message with unknown fields and forward it to another system, Protobuf defaults to **forwarding the unknown fields alongside the known ones**. This ensures the receiving system gets the complete payload.
-
-If this didn't happen, you could accidentally clear field values set by another part of the system.
-
-This forwarding capability also applies when **persisting messages**, as long as they remain in **binary Protobuf format**. If you store and later reload the binary payload, the unknown fields are preserved.
-
-> **Key idea:** Binary Protobuf preserves unknown fields end-to-end.
-
-> **Historical Note:** Protobuf v3 initially tried to simplify the specification by removing several proto2 features, but real-world usage forced them to walk the biggest ones back. Early versions of proto3 dropped unknown fields entirely, but this was reversed in v3.5. Similarly, proto3 initially removed the `optional` keyword, but brought it back in v3.15 after developers struggled to distinguish between a field being unset and a field just having a zero value, which is [a classic programming mistake](https://en.wikipedia.org/wiki/Null_Island).
-
----
+> **Historical Note:** Proto3 actually broke this at first! Early versions of proto3 tried to simplify the spec by stripping out several proto2 features, and dropping unknown fields was one of them. Real-world production systems hated that, so Google walked it back in v3.5. Same story with the `optional` keyword: proto3 removed it, developers immediately hit the pain of not knowing whether a field was unset or literally zero (which leads straight to [a classic programming mistake](https://en.wikipedia.org/wiki/Null_Island)), and proto3 quietly brought `optional` back in v3.15.
 
 ## Comparison to JSON
 
-Consider a scenario where a new field, `email`, is added to a user object. The backend is updated, but the frontend is not.
+Picture a pretty common rollout: the backend adds a new `email` field to a user object, and the frontend hasn't deployed the update yet.
 
-The issue in JSON systems is not JSON itself, it's **typed deserialization**.
+The trouble in JSON systems isn't JSON itself. It's **typed deserialization**. Say the backend sends this payload:
 
 ```json
 {
@@ -71,7 +55,7 @@ The issue in JSON systems is not JSON itself, it's **typed deserialization**.
 }
 ```
 
-If the frontend maps this into a typed structure:
+Now the older frontend decodes it into a typed class:
 
 ```typescript
 class User {
@@ -80,7 +64,7 @@ class User {
 }
 ```
 
-The unknown field (`email`) is dropped during deserialization. When the object is sent back:
+The moment that payload gets mapped into `User`, `email` gets dropped on the floor. Send the object back to the server later and you get:
 
 ```json
 {
@@ -91,17 +75,11 @@ The unknown field (`email`) is dropped during deserialization. When the object i
 }
 ```
 
-The `email` field is lost.
+Just like that, Bob's email is gone, purely because the frontend was one version behind.
 
-> **Key idea:** Typed JSON pipelines often drop unknown fields during reserialization.
+## Protobuf behavior
 
----
-
-## Protobuf Behavior
-
-With Protobuf, the same scenario behaves differently.
-
-Even if the frontend does not know about the `email` field, it is preserved internally:
+Run that exact same scenario with Protobuf and you get a much happier result. Even though the frontend schema has no idea what `email` is, the library keeps the raw bytes stashed internally:
 
 ```typescript
 Symbol(@bufbuild/protobuf/unknown-fields): [
@@ -109,13 +87,11 @@ Symbol(@bufbuild/protobuf/unknown-fields): [
 ]
 ```
 
-*(Note: This specific `Symbol` representation is how the `@bufbuild/protobuf` implementation manages it under the hood. Other JS/TS generators might expose this data slightly differently, but the underlying concept remains the same.)*
+*(Note: That `Symbol` layout is specific to how `@bufbuild/protobuf` stores unknown fields under the hood. Other JS/TS generators expose them a bit differently, though the idea is the same.)*
 
-- `no: 3` → field number (email)
-- `wire_type: 2` → length-delimited (used for strings)
-- `data` → raw encoded value
+All the runtime needs are three tiny facts: `no: 3` is the field number (`email`), `wire_type: 2` says it is length-delimited (which covers strings), and `data` holds the raw encoded bytes.
 
-When the message is re-encoded:
+Re-encode that message and send it back out, and you get:
 
 ```text
 1:LEN {"0edc0903-9e31-47be-adad-1dfc434ca2d3"}
@@ -123,15 +99,11 @@ When the message is re-encoded:
 3:LEN {"bob@example.com"}
 ```
 
-The unknown field survives the round trip.
+The frontend didn't know the field's name or even what it meant, and it still survived the round trip untouched.
 
-> **Key idea:** Unknown fields are preserved even when not understood.
+## Why we can't "guess" the type
 
----
-
-## Why We Can't "Guess" the Type
-
-You might wonder why we can't just look at the raw data in an unknown field and "guess" what it is. The reason is that Protobuf uses a very limited set of **wire types** that are shared across many different high-level data types.
+You might wonder why a Protobuf library can't just peek at those raw bytes and figure out what type the unknown field is. The catch is that Protobuf only has a tiny handful of **wire types**, and each one gets shared across a bunch of different high-level types:
 
 | Wire Type | Meaning | Used for... |
 | :--- | :--- | :--- |
@@ -140,71 +112,36 @@ You might wonder why we can't just look at the raw data in an unknown field and 
 | `2` | Length-delimited | `string`, `bytes`, embedded messages, packed repeated fields |
 | `5` | 32-bit | `fixed32`, `sfixed32`, `float` |
 
-If you see an unknown field with **Wire Type 0**, you don't know if it represents the number `150`, the boolean `true`, or an enum value.
+Spot an unknown field with **Wire Type 0**, and you have no clue whether those bits mean the number `150`, the boolean `true`, or some enum value.
 
-More critically, if you see **Wire Type 2**, you have no way of knowing if the data is a `string`, a `bytes` buffer, or a complex nested message. If you try to "guess" and parse a string as a sub-message, you will likely get gibberish or a parsing error. This is why the schema is strictly required to *understand* the data, while the binary format is sufficient to *preserve* it.
+**Wire Type 2** is even trickier. Those bytes could be a `string`, a raw `bytes` buffer, or a nested sub-message. Try parsing a plain string as an embedded message and you'll either get gibberish or a parse error. So the binary wire format gives you just enough framing to *preserve* unknown data safely, while the `.proto` schema is still required to actually *understand* it.
 
----
+## The middleware advantage
 
-## The Middleware Advantage
+Where unknown fields really earn their keep is in internal, middleware-heavy architectures. Say an API gateway only cares about `id` for routing, a logging service only reads `trace_id`, and some downstream service understands the full schema with all the latest fields.
 
-Unknown fields shine in internal, middleware-heavy architectures.
+Those middle services can unmarshal the message with an older schema, grab the one field they care about, and forward the whole thing on unchanged. Nobody has to coordinate lockstep deploys across five proxies every time an upstream team adds a new field.
 
-Example:
+## Observability: a signal for upgrades
 
-- API Gateway reads `id` for routing
-- Logging service reads `trace_id`
-- Downstream service understands full schema including new fields
+There is a nice bonus here, too. Whenever an API gateway or downstream service sees unknown fields show up in incoming traffic, that is a dead giveaway that a client or upstream service is talking with a newer schema than it is.
 
-Intermediate services can safely:
-1. Unmarshal using an older schema
-2. Read known fields
-3. Forward the message unchanged
+Log a counter whenever that happens and you get free upgrade telemetry. You can watch new features roll out across your fleet, fire an alert if something looks off, or finally track down that one dusty legacy service nobody remembered to upgrade six months ago.
 
-No coordination is required when new fields are added upstream.
+## A note on JSON serialization and object re-use
 
-> **Key idea:** Internal middleware can stay stable while schemas evolve.
+There are two easy ways to accidentally lose unknown fields, and both of them bite people in real codebases.
 
----
+First, unknown field preservation only works in **binary Protobuf**. Convert a message to JSON (with `protojson` in Go or `toJson` in TypeScript) and all unknown fields vanish on the spot. The reverse direction is even stricter in many libraries: Go's `protojson.Unmarshal` will flat-out error on unknown JSON fields unless you explicitly pass `DiscardUnknown: true`. JSON doesn't have field numbers or wire types, so there is nowhere safe to park data the schema doesn't know about.
 
-## Observability: A Signal for Upgrades
+Second, you have to re-serialize the *exact same* message object. If your code decodes an incoming message, pulls out the known fields, and copies them into a freshly constructed object to send downstream, the unknown fields stay stuck on the original object and never leave the function. Pretty easy mistake to make if you have a mapping layer in the middle.
 
-Beyond just forwarding data safely, unknown fields provide a highly valuable observability metric.
+## Databases and security
 
-When an API gateway or a downstream service detects unknown fields in incoming payloads, it is a clear telemetry signal: a client or upstream service is sending extra information because it is using a newer schema.
+Unknown fields sound super clean on paper, right up until they run into databases and public security boundaries.
 
-Instead of crashing or silently dropping the data, the service can log the presence of these unknown fields. You can use this data to trigger alerts, track the rollout progress of new features across your architecture, and pinpoint exactly which legacy services are lagging behind and due for an upgrade.
+Start with databases. If a service decodes a Protobuf message and writes its fields into normal relational database columns, any unknown fields are gone immediately. Postgres doesn't have a magic column for data your table schema has never heard of. The only way to round-trip unknown fields through a database is to store the entire serialized binary Protobuf message as a BLOB. Some teams do that, and honestly, blindly saving bytes you haven't validated and can't even read should make you at least a little nervous.
 
----
+That leads straight into the security problem. Unknown fields are awesome inside trusted internal pipelines, where you control both ends. Take them from the open internet, though, and it is a completely different game. An attacker can stuff unvalidated data into unknown field numbers and slip right past validation logic that only inspects known fields. Older internal services will then happily unmarshal, store, and forward that junk downstream like nothing happened.
 
-## A Note on JSON Serialization and Object Re-use
-
-There are a couple of important exceptions where unknown fields get lost.
-
-First, unknown field preservation applies **only to binary Protobuf serialization**. If you convert from binary to JSON (e.g., using `protojson` in Go or `toJson` in TypeScript), unknown fields are **dropped** during the encoding process. When unmarshaling JSON back into Protobuf, many libraries are strictly configured by default. For example, Go's `protojson.Unmarshal` will throw a hard error if it encounters unknown fields in the JSON payload unless you explicitly bypass it by passing `DiscardUnknown: true`. JSON simply isn't designed to carry this extra payload without a strict schema map.
-
-Second, preserving these fields during binary serialization requires that you re-use the exact same object for re-serialization. If you read a message, pull out the known fields, and map them into a freshly created object to send downstream, the unknown fields tied to the original object will be left behind.
-
-> **Key idea:** Binary preserves and JSON drops. Always re-use the original object if you want to keep unknown fields intact.
-
----
-
-## Databases and Security
-
-The theoretical elegance of unknown fields often collides with the messy reality of databases and security perimeters. In practice, relying on unknown fields breaks down entirely in a few critical scenarios.
-
-First, let us consider database persistence. If clients are trying to store extra data, and a backend service parses a Protobuf message to map it to standard relational database columns, those unknown fields are absolutely gone. There is no magic column for data your database schema does not know about.
-
-The only way to achieve true end-to-end preservation is to store the entire serialized Protobuf message directly in the database as a BLOB. Some teams do this, but blindly storing data you haven't validated and don't even recognize is highly dangerous.
-
-Allowing unknown fields to propagate unchecked from external sources is a significant security risk. While they are a powerful tool inside clearly defined, trusted internal pipelines, accepting them from the open web opens your system up to data smuggling. It allows malicious actors to sneak unvalidated payloads into unknown fields to bypass validation layers that only inspect known schema structures. If your systems blindly unmarshal, store, and forward this data, older services act as unwitting mules for malicious input.
-
-Because of these exact risks, the standard security posture is to aggressively filter at the edge. API Gateways and ingress proxies should explicitly discard unknown fields before the data ever reaches internal microservices.
-
----
-
-## Conclusion
-
-Unknown fields provide a powerful mechanism for **forward compatibility** in distributed systems. They allow internal systems to evolve independently, act as a clear signal for required upgrades, reduce coordination overhead, and simplify middleware design.
-
-However, they are not a substitute for validation, schema discipline, or proper security boundaries. Use them intentionally in trusted internal pipelines, but never trust them at the edge.
+That data smuggling risk is why you want to strip unknown fields at the edge. API gateways and ingress proxies should explicitly discard unknown fields before traffic ever touches your internal microservices. Keep unknown fields for trusted internal plumbing where they save you from coordinated deploys, and throw them out at the front door.

@@ -13,15 +13,15 @@ type: "posts"
 devtoSkip: true
 ---
 
-Migrating legacy JSON APIs to gRPC frequently stumbles over a common anti-pattern: unstructured, dynamic JSON fields (such as `metadata` or `extra_properties`) mapped directly into Protobuf using [`google.protobuf.Value`](https://protobuf.dev/reference/protobuf/google.protobuf/#value) or [`google.protobuf.Struct`](https://protobuf.dev/reference/protobuf/google.protobuf/#struct).
+When teams move a legacy JSON API over to gRPC, they almost always run into the same awkward spot: a blob of unstructured JSON (usually named `metadata` or `extra_properties`, because of course it is) that nobody wants to type out into a real schema. So they reach for [`google.protobuf.Value`](https://protobuf.dev/reference/protobuf/google.protobuf/#value) or [`google.protobuf.Struct`](https://protobuf.dev/reference/protobuf/google.protobuf/#struct) and call it a day.
 
-These belong to Protobuf's **Well-Known Types (WKTs)**, a library of standardized, common message schemas defined by Google (such as `Timestamp`, `Duration`, and `Any`) that ship out-of-the-box with the Protobuf compiler to provide consistent representation for reusable data structures across different languages.
+Both of these live in Protobuf's Well-Known Types, the bundle of standard Google-defined schemas (alongside `Timestamp`, `Duration`, and `Any`) that ship with the compiler so every language agrees on how to represent common stuff.
 
-But what actually are these specific dynamic types under the hood, and how are they used?
+Sounds convenient. Before we see how fast (or... not fast) they run, let's look at what these types actually look like under the hood.
 
 ### The `Value` Message
 
-At the core of dynamic Protobuf is [`google.protobuf.Value`](https://protobuf.dev/reference/protobuf/google.protobuf/#value). If we look at its official definition, it is defined as a `oneof` containing the possible JSON-compatible data types:
+The core building block here is [`google.protobuf.Value`](https://protobuf.dev/reference/protobuf/google.protobuf/#value). Its official definition is basically a `oneof` covering every valid JSON type:
 
 ```protobuf
 message Value {
@@ -36,17 +36,13 @@ message Value {
 }
 ```
 
-`google.protobuf.Value` represents a dynamically typed wrapper that can hold any single JSON-compatible value: null, a number (encoded as a double-precision float), a string, a boolean, a nested `Struct` (representing a JSON object), or a list of values (`ListValue`, representing a JSON array).
+So a single `google.protobuf.Value` can hold null, a number (always stored as a 64-bit float, which will matter in a minute), a string, a boolean, a nested `Struct`, or a `ListValue` array.
 
-#### How `Value` is Used
-
-`Value` is used to represent a single dynamic field whose specific type is not known at compile-time. Instead of declaring a rigid type like `string` or `int32`, defining a field as `Value` allows it to wrap any scalar, nested object, or list at runtime. In languages like Go, this compiles to a struct where the type of the value is inspected or retrieved via type assertions or helper getters on the underlying `oneof` interface.
-
----
+You reach for `Value` when a field's type isn't fixed at compile time. Maybe it's a string today and a nested object tomorrow. In Go, that compiles down to a struct holding an unexported `oneof` interface, so you end up doing type assertions or calling helper getters just to figure out what's inside.
 
 ### The `Struct` Message
 
-To represent a dynamic object structure (a collection of key-value pairs), Protobuf provides [`google.protobuf.Struct`](https://protobuf.dev/reference/protobuf/google.protobuf/#struct). Under the hood, it maps string keys to `Value` messages:
+For a whole JSON object (arbitrary string keys mapped to arbitrary values), Protobuf gives you [`google.protobuf.Struct`](https://protobuf.dev/reference/protobuf/google.protobuf/#struct). Under the hood, it's just a map of strings to `Value`:
 
 ```protobuf
 message Struct {
@@ -54,25 +50,19 @@ message Struct {
 }
 ```
 
-In practice, `Struct` behaves like a JSON object. In Go, this translates directly to a key-value map (`map[string]any`) or a raw JavaScript object where the keys are strings and the values are dynamically typed.
+In Go, `Struct` ends up feeling like a clunkier `map[string]any`. You can drop one directly onto a message as a top-level field (`google.protobuf.Struct metadata = 1;`), or nest them recursively because `Struct` is itself one of the branches inside `Value`. That recursion is what lets `Struct` and `Value` mimic arbitrary, deeply nested JSON trees with lists and primitives inside.
 
-#### How `Struct` is Used
+On paper, this looks like a nice escape hatch. You get to pass around free-form JSON-like blobs and skip writing a rigid schema up front. And since Protobuf is famous for being tiny and fast, it's pretty natural to assume dynamic Protobuf still beats plain old JSON.
 
-`Struct` is used to carry arbitrary structured dictionaries, and can be utilized in two primary ways:
+I decided to test that assumption. Turns out I had it completely backwards.
 
-1. **Directly**: As a top-level field in your message to represent unstructured configuration or metadata (e.g., `google.protobuf.Struct metadata = 1;`).
-2. **Via `Value`**: Since `Struct` is one of the options inside `Value`'s `oneof kind` (`Struct struct_value = 5;`), a `Struct` contains a map of keys to `Value`s, which can themselves be `Struct`s. This recursive relationship allows `Struct` and `Value` to together represent complex, deeply nested JSON objects containing nested lists and primitive values.
-
-
-Together, they allow Protobuf messages to carry arbitrary, unstructured JSON-like payloads without declaring a strict schema beforehand. This is a common architectural pattern, and it successfully solves a real developer pain point: handling highly dynamic data. Since Protobuf is famous for being fast and compact, one would intuitively think that wrapping dynamic payloads in these well-known types would still be more efficient than standard JSON.
-
-I decided to test that assumption, and the results were **the complete opposite** of what I expected. Most of Protobuf's performance advantage comes from ahead-of-time schema knowledge. Statically compiled schemas are the primary optimization lever that allows Protocol Buffers to achieve speed and compactness. The moment you remove schema information and adopt unstructured types like `google.protobuf.Value` or `google.protobuf.Struct`, you give up many of the optimizations that make Protobuf fast and compact.
+Protobuf is fast because the compiler knows the exact shape of your data ahead of time. Throw away the schema and stuff everything into `google.protobuf.Value` or `google.protobuf.Struct`, and you throw away almost every trick that made Protobuf fast in the first place.
 
 ## The Structural Cost of Dynamic Data
 
-Before looking at the benchmark numbers, it helps to understand why `google.protobuf.Value` is structurally expensive on the wire compared to compact JSON. When representing arbitrary object structures, `google.protobuf.Struct` is defined under the hood as `map<string, Value> fields = 1;`.
+Okay, let's see why `google.protobuf.Value` gets so bloated on the wire compared to compact JSON. Remember how `google.protobuf.Struct` is defined as `map<string, Value> fields = 1;`?
 
-In the Protobuf wire format, maps are not native primitives. Instead, they are represented as a repeated list of auto-generated key-value message entries. The map field is equivalent to:
+Maps in Protobuf aren't actually a real wire primitive. On the wire, a map is secretly just a repeated list of generated key-value sub-messages. That `fields` map encodes identically to this:
 
 ```protobuf
 message MapEntry {
@@ -84,29 +74,25 @@ message MapEntry {
 repeated MapEntry fields = 1;
 ```
 
-This explains why every key-value entry is serialized as a nested sub-message (`MapEntry`) containing two inner fields (`key` and `value`), each with its own tag and length overhead.
+Every single key-value pair becomes a nested `MapEntry` sub-message with two inner fields, and every layer brings its own tag and length bytes along for the ride.
 
-For tiny dynamic payloads, the structural metadata overhead of `Struct` can exceed the payload itself. While in practice payloads are enclosed in full objects and messages, comparing the raw serialization layout of a single dynamic key-value entry like `"age": 30` illustrates this overhead:
+On small payloads, all that framing can easily outweigh the actual data. Take one tiny key-value pair, `"age": 30`, and line up the bytes side by side.
 
 ### Wire Format Layout Comparison
 
 #### 1. Compact JSON (10 bytes)
 
-For this conceptual representation of JSON, containing a single key/value pair for age wrapped in enclosing object braces, we have:
+Here's the plain JSON version:
 
 ```json
 {"age":30}
 ```
 
-This payload is exactly **10 bytes** in size:
-- 2 bytes for the enclosing object braces `{}`
-- 5 bytes for the key `"age"` (including quotes)
-- 1 byte for the colon separator `:`
-- 2 bytes for the numeric characters `"30"`
+That's 10 bytes total: 2 for the braces, 5 for `"age"` with quotes, 1 for the colon, and 2 for `"30"`. Simple enough.
 
 #### 2. Dynamic Protobuf (Protoscope Representation)
 
-If we describe the dynamic Protobuf binary payload using [Protoscope](https://github.com/protocolbuffers/protoscope) (the language for representing raw Protobuf wire formats) to visualize the structure and tags:
+Now let's look at the exact same data encoded as a `google.protobuf.Struct`, written out in [Protoscope](https://github.com/protocolbuffers/protoscope) so we can actually read the raw wire format:
 
 ```protoscope
 1: {           # Struct.fields map entry header        -> 2 Bytes
@@ -117,19 +103,13 @@ If we describe the dynamic Protobuf binary payload using [Protoscope](https://gi
 }
 ```
 
-- Each set of braces `{}` represents a length-delimited sub-message, which compiles to a field tag followed by a length prefix byte on the wire.
-- The prefix tags `1:` and `2:` represent the field numbers.
-- `30.0` compiles to field tag 2 (wire type 1, 64-bit) followed by its fixed 8-byte float value.
+Each pair of `{}` braces is a length-delimited sub-message (a field tag plus a length byte), the `1:` and `2:` prefixes are field numbers, and `30.0` compiles to field tag 2 followed by a fixed 8-byte float. Add it all up (2 + 5 + 2 + 9) and you get 18 bytes. Almost double the JSON size for one field.
 
-Summing these up (2B + 5B + 2B + 9B) results in a total payload size of exactly 18 bytes for this specific encoding.
+Right away, the double nesting burns 7 bytes purely on tags and length prefixes before you even get to the key or the number. That header overhead alone is almost as big as the entire JSON string.
 
-So with this context, we can now say *why* `google.protobuf.Value` is inefficient:
+You also lose field name compression. Half the reason static Protobuf stays small is that `"age"` disappears from the wire and turns into a 1-byte field tag. With no schema to look up, `google.protobuf.Struct` has to ship the literal string `"age"` every single time.
 
-1. **Double Nesting and Header Overhead:** In compact JSON, the valid payload `{"age":30}` consumes 10 bytes total. In dynamic Protobuf, the nested schema-less structure requires 18 bytes. The nested header metadata alone (the field tags and length prefixes for each layer) consumes **7 bytes**, which is nearly as large as the entire JSON payload before any key or value content is even written.
-
-2. **No Field Name Compression**: One of Protobuf's largest size advantages usually comes from discarding human-readable field names (like `"age"`) and replacing them with compact, 1-byte numeric tags. However, because `google.protobuf.Struct` is unstructured, it must serialize the actual field name string `"age"` on the wire. This completely forfeits the field-name compression benefit that makes static Protobuf so compact.
-
-3. **No Varint Compression for Numbers**: Instead of benefiting from Protobuf's specialized integer encodings, all numeric values are represented through a double-precision float field. Small integers suffer most because Protobuf normally compresses them using varints. Large values may see less dramatic differences because JSON must serialize every digit as text. To visualize the wire layout comparison for representing the small number `30`:
+And then there are numbers. Every single one gets encoded as a 64-bit IEEE float. Static Protobuf would cram `30` into a single varint byte, and JSON only needs two ASCII characters. Dynamic Protobuf shoves it into 8 bytes no matter how small the integer is (huge numbers fare a little better here since JSON prints every digit as text, though small ints get wrecked). Look at `30` in all three formats:
 
 ```text
 Compact JSON ("30"):
@@ -143,31 +123,30 @@ Dynamic Protobuf (30.0 double-precision float):
 00000000 00000000 00111110 01000000 -> 8 bytes (little-endian)
 ```
 
-As a result of this deeply nested structure and fixed-size floats, dynamic Protobuf payloads often end up larger on the wire than compact JSON. However, this result is heavily workload-dependent. The biggest penalties come from having many fields, many keys, small numeric values, and deeply nested structures. A payload consisting mostly of a single massive string will not exhibit the same structural overhead.
+Put all that together and dynamic Protobuf regularly ends up bigger on the wire than compact JSON. Of course, your payload shape matters a lot here. Lots of keys, small integers, and nested objects get hit hardest. A payload that's mostly one giant 50 KB string won't notice a few extra framing bytes.
 
 ### Wire Inefficiency vs. Runtime Inefficiency
 
-Dynamic Protobuf hurts in two completely different ways that affect different engineering decisions:
+The wire bloat is actually only part of the annoyance. Dynamic Protobuf hits you in two separate places, and depending on what you're building, one might bother you way more than the other.
 
-1. **Wire Inefficiency:** The serialized payload becomes larger than many developers expect. This is caused by human-readable field names being serialized repeatedly, nested map entry encoding, double-precision float storage for all numbers, and the loss of varint integer compression. Bandwidth-sensitive systems, databases, or event brokers care heavily about this.
-2. **Runtime Inefficiency:** The runtime representation in Go becomes allocation-heavy and expensive to parse. This is caused by Go's allocation behavior, interface-heavy and pointer-heavy structures in the standard `structpb` package, Go's reflection model, and tree-shaped decoding. CPU-bound services that deserialize payloads frequently care heavily about this.
+On the wire, repeated field names, nested map entries, and 8-byte floats inflate payload size. That shows up in bandwidth bills, database storage, and Kafka or event broker throughput. In memory, Go's `structpb` package builds a pointer-heavy, interface-boxed tree that makes the garbage collector and CPU work overtime. Even if you don't care about a few extra bytes over the network, a busy Go service deserializing these trees all day will feel it.
 
-To see exactly how these wire and runtime inefficiencies compound, I built a benchmark suite to measure the real-world performance differences.
+I wanted real numbers for both, so I put together a benchmark suite.
 
 ## The Benchmark Setup
 
-I built a Go benchmark comparing standard JSON against various Protobuf strategies across three payload sizes. The complete benchmark suite and Go test code are available in the [sudorandom/kmcd.dev](https://github.com/sudorandom/kmcd.dev/tree/main/content/posts/2026/google-protobuf-value-considered-harmful/benchmarks) repository on GitHub.
+I wrote a set of Go benchmarks comparing standard JSON against a handful of Protobuf setups across three payload sizes. All the code lives in the [sudorandom/kmcd.dev](https://github.com/sudorandom/kmcd.dev/tree/main/content/posts/2026/google-protobuf-value-considered-harmful/benchmarks) repo if you want to poke at it or run it yourself.
 
-The payload configurations are:
-* **Small:** A flat object with 4 fields (string ID, status boolean, age integer, score float).
-* **Medium:** A nested user signup event containing an actor object, string tags, and a metadata map.
-* **Large:** An array repeating the Medium object 100 times.
+Here are the three test payloads:
+* **Small:** A flat object with 4 fields (a string ID, a boolean, an integer age, and a float score).
+* **Medium:** A nested user signup event with an actor sub-object, string tags, and a metadata map.
+* **Large:** An array repeating that Medium event 100 times.
 
-This benchmark focuses specifically on the tradeoff between schema-less Protobuf WKTs and common Go JSON implementations rather than surveying all binary serialization formats (like MessagePack, CBOR, BSON, Avro, or FlatBuffers).
+I kept this focused on Go's JSON packages vs. Protobuf and its Well-Known Types. I didn't drag in MessagePack, CBOR, BSON, Avro, or FlatBuffers (that's a whole other rabbit hole).
 
 ### Benchmark Variants
 
-To evaluate performance across different serialization models, I compared the following variants:
+Here's everything in the lineup:
 
 | Variant | Format | Description |
 | :--- | :---: | :--- |
@@ -184,18 +163,16 @@ To evaluate performance across different serialization models, I compared the fo
 | **google.protobuf.Value (JSONProto)** | JSON | Serializes dynamic [`google.protobuf.Value`](https://protobuf.dev/reference/protobuf/google.protobuf/#value) payloads into JSON format using Go's official [`protojson`](https://pkg.go.dev/google.golang.org/protobuf/encoding/protojson) encoder. |
 | **google.protobuf.Any (JSONProto)** | JSON | Serializes polymorphic [`google.protobuf.Any`](https://protobuf.dev/reference/protobuf/google.protobuf/#any) wrappers into JSON format using Go's official [`protojson`](https://pkg.go.dev/google.golang.org/protobuf/encoding/protojson) encoder. |
 
-**A Note on `Any` vs `Value`:**
-`Any` and `Value` solve fundamentally different problems. `Any` is not a schema-less alternative; it is a schema-dispatch mechanism. `Any` assumes a schema exists and the consumer knows it, while `Value` assumes no schema exists at all. The comparison is useful because teams often reach for `Value` when their actual requirement is polymorphism rather than truly schema-less data.
+Quick aside on `Any` vs. `Value`: they don't solve the same problem. `Any` isn't schema-less at all; it's a schema-dispatch wrapper where a real schema exists and the receiver knows about it. `Value` assumes there is no schema. I still included `Any` here because teams constantly grab `Value` when what they actually needed was polymorphism.
 
-**A Note on Payload Decoding in Benchmarks:**
-To ensure a fair, apples-to-apples performance comparison, the unmarshaling benchmarks for all variants fully deserialize both the outer envelope and the inner dynamic/polymorphic payloads:
-* In the **`google.protobuf.Any`** benchmark, the payload is not left as raw bytes; it is fully unpacked into a concrete statically-compiled Go struct using `anypb.UnmarshalTo()`.
-* In the **`Protobuf + JSON`** benchmark, the inner JSON string is not left unparsed; it is fully deserialized into a concrete Go struct using standard `json.Unmarshal()`.
-* In the **`google.protobuf.Value`** benchmark, the payload is fully parsed into a tree of Go objects representing the JSON-like data.
+Also, to keep the unmarshaling numbers fair, every benchmark fully decodes both the outer envelope and whatever sits inside it:
+* **`google.protobuf.Any`** doesn't stop at raw bytes; it unpacks the inner message into a concrete Go struct via `anypb.UnmarshalTo()`.
+* **`Protobuf + JSON`** parses the inner JSON string all the way into a concrete Go struct with `json.Unmarshal()`.
+* **`google.protobuf.Value`** decodes the full tree of `structpb` objects.
 
-Importantly, in real-world applications, both `google.protobuf.Any` and opaque `Protobuf + JSON` packaging allow you to bypass this inner parsing entirely on intermediate routing nodes (deferred/lazy parsing). This is a significant architectural advantage if intermediate services only need to forward or store the payload without inspecting it. However, to maintain a level playing field and measure the actual parsing cost, these benchmarks force full decoding.
+In production, `Any` and `Protobuf + JSON` actually have a nice bonus that these benchmarks don't even credit them for: intermediate proxies or routers can forward or store the envelope and skip decoding the inner payload completely. Here, I forced full decoding so we're comparing the true end-to-end parsing cost.
 
-To handle arbitrary data, the dynamic Protobuf configurations rely on standard `structpb` definitions:
+For the dynamic Protobuf tests, the outer message uses the standard `structpb` setup:
 
 ```protobuf
 syntax = "proto3";
@@ -212,25 +189,23 @@ message EventEnvelope {
 
 ### Benchmark Disclaimer and Workload Caveats
 
-As with all performance testing, microbenchmarks should be taken with a grain of salt. Actual performance will vary depending on your specific hardware, operating system, compiler version, garbage collection settings, and payload structure. Workload shape and configuration matter enormously. Map-heavy workloads are particularly pathological for `google.protobuf.Struct` due to Go's map lookup and insertion overhead. Deeply nested objects increase allocation and traversal costs substantially, whereas flat structures suffer less. Furthermore, implementation details like hot-path struct reuse or memory pooling (such as a thread-local arena pool solution using dynamic parser bytecode) can dramatically change outcomes in production, shifting the bottleneck back toward wire serialization and parsing logic.
+Obligatory microbenchmark caveat: your mileage will vary. Hardware, Go version, GC tuning, and the exact shape of your payloads all shift the numbers around. Map-heavy payloads are extra brutal for `google.protobuf.Struct` because of Go's map overhead, and deeply nested objects rack up way more allocations than flat ones. Fancy pooling or struct reuse in a hot service can also change where the bottleneck lands. Always test with your own data before tearing up an architecture.
 
-Microbenchmarks represent synthetic workloads and may not perfectly translate to the performance profile of a complex, production system. You should always run benchmarks under your own representative workloads before making significant architectural decisions.
+One more thing: these runtime numbers are specific to Go and the `structpb` package. Other languages allocate and parse differently, even though the wire-format bloat applies everywhere.
 
-This article focuses specifically on Go's protobuf implementation and the `structpb` runtime model. Other languages may exhibit different allocation and parsing characteristics, though the wire-format overhead discussed here remains universal.
-
-Additionally, dynamic Protobuf is not always a poor choice. For admin panels, configuration APIs, low-volume integrations, or systems where schema flexibility matters more than throughput, `google.protobuf.Value` remains a perfectly reasonable choice. It is only when these structures sit directly on high-throughput hot paths that performance problems emerge.
+And to be clear, `google.protobuf.Value` isn't evil. For an admin panel, a low-volume config API, or an internal tool where flexibility beats raw throughput, it's totally fine. The pain only starts when you put it in the middle of a busy hot path.
 
 ---
 
 ## Benchmark Results
 
-The benchmarks were executed under Go 1.26 on an Apple M1 Pro.
+I ran everything on an Apple M1 Pro with Go 1.26.
 
 ### Wire Size
 
-First, I compared the serialized payload size of each configuration. Because Protobuf is famous for being compact, developers often assume even unstructured dynamic payloads using `google.protobuf.Value` will be smaller than standard JSON. Measuring serialized byte sizes is a straightforward test that yields definitive, objective results.
+First up: raw byte size. Since Protobuf has a reputation for tiny payloads, it's easy to assume `google.protobuf.Value` will at least come out smaller than JSON. Let's check.
 
-*Note: These measurements reflect raw serialized payload size before transport-level compression. Systems using gzip or zstd may observe different relative wire sizes. Repeated JSON keys compress extremely well, though Protobuf map entries and repeated keys also benefit heavily from transport compression.*
+*Note: These are raw serialized sizes before any gzip or zstd transport compression. Compression shrinks repeated JSON keys a lot, though it helps repeated keys inside Protobuf map entries too.*
 
 {{< tabs >}}
   {{< tab name="Small Payload" >}}
@@ -507,7 +482,7 @@ First, I compared the serialized payload size of each configuration. Because Pro
 
 ### Processing Throughput
 
-Wire size is only half the battle; parsing these dynamic structures introduces significant CPU and memory costs. Building and parsing schema-less Protobuf trees involves significant pointer-wrapping overhead, resulting in higher CPU usage and frequent heap allocations. Standard concrete Protobuf marshals almost instantly, and PlanetScale's reflection-free generator `Concrete (vtproto)` is the absolute fastest. Much of `vtproto`'s advantage comes from eliminating reflection and generating specialized straight-line serialization code ahead of time.
+Wire size is bad enough. Wait until you see the CPU and memory numbers. Every `Value` tree is wrapped in layers of pointers and interfaces, which means way more CPU work and a pile of heap allocations. Static Protobuf flies through marshaling, and PlanetScale's `vtproto` (which skips reflection and generates straight-line encoder code ahead of time) is absurdly fast.
 
 {{< tabs >}}
   {{< tab name="Small Payload" >}}
@@ -818,9 +793,9 @@ Wire size is only half the battle; parsing these dynamic structures introduces s
   {{< /tab >}}
 {{< /tabs >}}
 
-The most surprising finding here is not that `Value` is slower than static Protobuf. Everyone expects that. The headline-worthy result is this: in these benchmarks, dynamic Protobuf frequently loses to plain JSON as well.
+Nobody is shocked that `Value` loses to static Protobuf. Of course it does. What actually caught me off guard is how badly it loses to plain JSON.
 
-For a medium payload, standard static Protobuf is 13x faster than dynamic binary `Value` serialization, but standard JSON is over 7x faster than `Value`. When evaluating unmarshaling, the gap widens further:
+On the medium payload, static Protobuf marshals around 13x faster than `google.protobuf.Value`, and standard `encoding/json` still beats `Value` by over 7x. Now look at unmarshaling:
 
 {{< tabs >}}
   {{< tab name="Small Payload" >}}
@@ -1131,15 +1106,13 @@ For a medium payload, standard static Protobuf is 13x faster than dynamic binary
   {{< /tab >}}
 {{< /tabs >}}
 
-Dynamic binary parsing takes **5,772 ns** and requires **90 allocations**, compared to just **674 ns** and **15 allocations** for standard static Protobuf.
+On that medium payload, unmarshaling `google.protobuf.Value` takes around 5.7 microseconds and 90 allocations. Standard static Protobuf finishes in under 700 ns with 15 allocations. Even Go's plain `encoding/json` decoding straight into a `map[string]any` beats it.
 
 ### Appendix: The Hidden Cost of Construction
 
-To keep comparisons apples-to-apples, the main benchmarks above isolate the pure marshaling (serialization) and unmarshaling (deserialization) phases using pre-constructed message structures. 
+The benchmarks above only time raw marshal and unmarshal on messages that are already built. That's actually being pretty generous to `Value`.
 
-However, in real-world systems, using dynamic types introduces a secondary runtime overhead: translating native Go data structures (like `map[string]any`) into `structpb.Value` (construction) before serialization, and converting them back (using `.AsInterface()`) after deserialization.
-
-The table below shows the cost of these construction and conversion steps across our three payload sizes:
+In real Go code, you usually start with a `map[string]any` or regular structs, turn them into a `structpb.Value` via `NewValue` before sending, and then call `.AsInterface()` on the other side to get something usable back. Here's what just that translation tax costs:
 
 | Payload | Phase | Time (ns/op) | Memory (B/op) | Allocations/op |
 | :--- | :--- | :---: | :---: | :---: |
@@ -1150,33 +1123,33 @@ The table below shows the cost of these construction and conversion steps across
 | **Large** | Construction (`NewValue`) | 200,092 ns | 223,407 B | 4,305 |
 | | Conversion (`AsInterface`) | 129,140 ns | 125,818 B | 1,902 |
 
-For a medium payload, constructing the `structpb.Value` and converting it back adds an extra **3.2 microseconds** and **62 heap allocations** to the overall lifecycle. When combined with the marshaling and unmarshaling costs, these conversion steps represent a significant hidden performance penalty in high-throughput Go services.
+That conversion round-trip adds another 3.2 microseconds and 62 heap allocations on a medium payload. Stack that on top of marshaling and unmarshaling and the whole lifecycle gets pretty ugly on a busy Go service.
 
 ## The Root Cause: Allocations and Pointer Chasing
 
-With the wire and processing numbers in hand, we can look at the mechanical reasons behind the overhead.
+So why does Go's runtime hate `structpb.Value` this much?
 
-1. **Go Runtime Allocations:** Because Go is statically typed, representing a polymorphic JSON-like tree requires nesting interfaces and pointers. Deserializing a dynamic `Value` payload requires Go's runtime to allocate a unique `*structpb.Value` pointer for every single map key, list item, and value in the tree. Every node in the tree is represented as a separate Protobuf message (`Value`, `Struct`, or `ListValue`), requiring recursive traversal during serialization and deserialization. On a large payload, this creates over 9,000 individual heap allocations, putting immense pressure on Go's garbage collector and memory allocator. Furthermore, `structpb` relies heavily on interface boxing. Pushing values through these abstraction layers prevents the compiler from applying the aggressive optimizations it normally uses for generated static structs.
-2. **Cache Locality and Memory Layout:** At the systems level, statically generated Protobuf messages compile to flat, cache-friendly Go structs representing contiguous (or near-contiguous) memory blocks. In contrast, `structpb.Value` constructs a highly fragmented graph of heap-allocated objects connected by pointers. Traversing this tree-shaped structure causes frequent pointer chasing, which hurts cache locality, increases L1/L2 cache misses, and hinders branch prediction. Because the pointer graph fragments memory, the CPU prefetcher cannot effectively predict the next memory address, leading to those cache misses.
+Start with allocations. Go is statically typed, so modeling an arbitrary JSON tree means nesting pointers and interfaces everywhere. Every map entry, list element, and leaf value gets its own `*structpb.Value` heap allocation, and every node is a separate Protobuf message (`Value`, `Struct`, or `ListValue`) that has to be walked recursively on the way in and out. On the large payload, that blows up to over 9,000 heap allocations per call. The garbage collector does not appreciate that. On top of the allocation storm, `structpb` boxes values behind interfaces, which ties the Go compiler's hands and blocks the optimizations it normally applies to concrete structs.
+
+Memory layout makes it even worse. A generated static Protobuf message compiles to a flat Go struct sitting in a nice contiguous chunk of memory. A `structpb.Value` tree is a scattered graph of heap objects linked by pointers. Every traversal turns into nonstop pointer chasing, which wrecks cache locality, spikes L1/L2 cache misses, and leaves the CPU prefetcher guessing blind.
 
 ## Are You Actually Solving a Dynamic Data Problem?
 
-In practice, many `google.protobuf.Value` fields are not truly dynamic. They are often legacy JSON blobs carried forward during API migrations. Before reaching for `Value`, ask whether the payload has a finite, documented structure. If it does, a normal Protobuf message is usually the better long-term design. A dynamic field is often a temporary migration artifact rather than a genuine domain requirement. If the field's shape is stable enough to document, it is usually stable enough to model as a statically typed Protobuf message.
+Most of the `google.protobuf.Value` fields I've seen in the wild aren't actually dynamic. They're old JSON blobs somebody copy-pasted over during a gRPC migration and never went back to clean up. Worth pausing and asking: does this payload actually have a known, documented shape? If it's stable enough to write down in your API docs, it's stable enough to put in a `.proto` file.
 
 ## High-Performance Alternatives
 
-Importantly, this does not mean runtime Protobuf parsing itself is inherently slow. Rather, the real bottleneck is schema-less, JSON-style polymorphism layered onto Protobuf through `Struct` and `Value`.
-
-If your system requires runtime schema flexibility, avoid `google.protobuf.Struct` for high-throughput paths and leverage these specific optimizations depending on your runtime requirements:
+None of this means Protobuf is slow. The slowdown comes specifically from bolting schema-less, JSON-style trees onto Protobuf via `Struct` and `Value`.
 
 ### Polymorphism: Use `google.protobuf.Any`
-When data conforms to a known set of pre-compiled schemas, wrap the fields in an `Any` message. It records a clean `type_url` string alongside raw compiled binary bytes.
-* **Pros:** Highly compact (212 bytes for a medium payload) and fast. Marshaling is over 35x faster than using generic values.
-* **Cons:** Requires compile-time schema awareness for all incoming types. Crucially, the consuming service must have the exact generated Go types compiled and registered in its binary to cleanly unpack the message (e.g., via `anypb.UnmarshalTo()`). If the global protobuf registry lacks the specific type matching the incoming `type_url`, unmarshaling will fail. This strict coupling highlights why `Any` is a schema-dispatch mechanism, not a drop-in replacement for fully unstructured JSON. Additionally, `Any` carries the wire overhead of serializing the `type_url` string (e.g., `type.googleapis.com/package.Message`), which adds a few dozen bytes depending on your package name length. This explains the size increases for `Any` visible in the benchmark charts compared to native static Protobuf.
+
+Sometimes your payload really can be one of several different message types, as long as they all come from known schemas. That's what `google.protobuf.Any` is for: it packs a `type_url` string right next to the raw compiled binary bytes.
+
+On the medium payload, `Any` stays pretty compact (around 210 bytes) and marshals way faster than `Value`. The catch is that the receiver has to know every type it might unpack. Your consuming Go binary needs those generated message types compiled in and registered so `anypb.UnmarshalTo()` can find the matching `type_url` in the global registry, otherwise unmarshaling fails. So `Any` is really schema dispatch, not a drop-in for free-form JSON. It also ships the full `type_url` string (like `type.googleapis.com/package.Message`) on the wire, which adds a few dozen bytes depending on how wordy your package names are and explains why `Any` comes out a bit larger than static Protobuf in the charts.
 
 ## Recommendations
 
-To help choose the right design pattern for your dynamic payloads, you can follow this decision flow:
+Here's a quick flowchart for picking the right option:
 
 {{< d2 max-height="100%" >}}
 direction: down
@@ -1232,23 +1205,23 @@ Q_Perf -> Value: "No"
 
 ### Model your actual data in Protobuf
 
-Statically defining your schemas is always the ideal path. It yields the best performance, full compile-time type safety, and clear API contracts. Commit to first-class, statically typed fields whenever possible. It's worth it.
+Real, statically typed `.proto` fields win every time. You get the smallest payloads, the fastest parsing, compile-time type safety, and an API contract people can actually read. Do the schema work whenever you can. It's worth it.
 
 ### Use a native `map<string, string>` for flat attributes
 
-If your metadata is strictly flat key-value strings (like HTTP headers or tags), use a native `map<string, string>`. It converts cleanly to a native Go map without pointer wrapping or parsing overhead.
+For flat key-value strings like HTTP headers or tags, a plain `map<string, string>` is way cleaner. In Go it maps straight to a native `map[string]string` with none of the `Value` wrapper junk.
 
 ### Use `google.protobuf.Any` for middle-layer opacity
 
-If you have opaque data that you don't want intermediate routing nodes to parse, wrap the payload in a `google.protobuf.Any` message. This allows middle layers to forward or store packets without deserialization, while downstream consumers can decode the payload cleanly using pre-compiled schemas.
+When intermediate routers or proxies just need to pass a payload along, `google.protobuf.Any` lets them forward or store the message untouched. Downstream consumers with the compiled schemas can unpack it later.
 
 ### Pack raw JSON into strings (Opaque JSON Packaging)
 
-If you must support unstructured data on a high-throughput, latency-sensitive hot path, storing the dynamic data as raw JSON directly inside a standard `string` or `bytes` Protobuf field is often the best choice.
+What if the data is genuinely unstructured and sits on a latency-sensitive hot path? Honestly, the fastest move is to stuff the raw JSON string into a plain `string` or `bytes` field inside your Protobuf message.
 
-Let's be honest: this feels gross. Wrapping raw, stringified JSON inside a Protobuf binary envelope violates schema purity, makes API documentation messy, and is generally a dirty hack. Specifically, it breaks schema-first workflows: API tooling (like OpenAPI generators, Buf, or gRPC gateways) that relies on strict contracts cannot introspect the structure of the JSON payload. This forces downstream consumers to rely on out-of-band documentation rather than compile-time safety and automatic code generation, making it a last-resort optimization.
+Let's be honest: this feels gross. A raw, stringified JSON blob sitting inside a binary Protobuf envelope feels like a crime against schema design, wrecks your generated API docs, and is objectively a hack. Schema-first tooling like OpenAPI generators, Buf, or gRPC gateways can't see inside an opaque string, so downstream teams end up reading out-of-band docs instead of generated types. Definitely a last resort.
 
-But pragmatism sometimes has to beat purity in high-throughput systems. If you are on a high-throughput, latency-sensitive hot path, the numbers don't care about architectural aesthetics. Bypassing dynamic WKT parsing in favor of opaque JSON packaging saves a lot of CPU cycles and heap allocations. Among the approaches evaluated here, opaque JSON packaging provides the best performance/flexibility tradeoff for fully unstructured payloads. **You may not like it, but this might be what peak performance looks like**:
+Still, on a hot path, the CPU doesn't care about architectural purity. A raw JSON field lets Go's JSON parser do the work directly, which saves a ton of allocations and cycles. Out of every truly schema-less option in these benchmarks, it came out on top. **You may not like it, but this might be what peak performance looks like**:
 
 ```protobuf
 message EventEnvelope {
@@ -1259,8 +1232,8 @@ message EventEnvelope {
 
 ### Use `google.protobuf.Value` for low-throughput dynamic data
 
-If you just want a quick, standardized way to represent arbitrary JSON-like structures in Protobuf and your throughput/latency budgets aren't tight, using the built-in Well-Known Types is completely fine and requires the least custom logic.
+Sometimes you just want a standard way to pass around arbitrary JSON in Protobuf and latency isn't an issue. In low-volume services, the built-in Well-Known Types are completely fine and save you from writing custom glue code.
 
 ## Conclusion
 
-Static Protobuf delivers its benefits because the schema is known ahead of time. `google.protobuf.Value` intentionally gives up that information in exchange for flexibility. In Go, that tradeoff can be surprisingly expensive in both wire size and runtime cost. If your payload has a schema, model it. If it doesn't and performance matters, opaque JSON may outperform dynamic Protobuf despite being less elegant.
+The whole reason Protobuf is fast is that the schema gets locked in at compile time. Reach for `google.protobuf.Value` and you hand all of that back, and in Go you eat the overhead in both payload size and allocations. If you have a real schema, write the `.proto`. If you genuinely don't and you care about throughput, a plain JSON string inside a Protobuf field feels ugly, sure, and it will still run circles around `Value`.

@@ -15,17 +15,17 @@ devtoSkip: true
 canonical_url: https://kmcd.dev/posts/connectrpc-where-is-it-now/
 ---
 
-Two years ago, I wrote [Making gRPC more approachable with ConnectRPC](/posts/connectrpc/). At the time, ConnectRPC was the "new kid on the block", a library promising to fix the "gRPC tax" by supporting HTTP/1.1 and JSON without an extra proxy.
+Two years ago, I wrote [Making gRPC more approachable with ConnectRPC](/posts/connectrpc/). Back then, ConnectRPC felt like the scrappy newcomer trying to get rid of the "gRPC tax" by speaking regular HTTP/1.1 and JSON with no extra proxy in the way.
 
-Today, ConnectRPC isn't just a library. It is the core of a toolchain that makes traditional `protoc` workflows look completely dated. Companies like Anthropic are using it in production to power their SDKs, even maintaining [their own ConnectRPC library in Rust](https://github.com/anthropics/connect-rust). 
+A lot has happened since then. At this point, ConnectRPC sits at the middle of a whole toolchain that makes old-school `protoc` setups feel ancient. Even big shops like Anthropic run it in production for their SDKs, and they even maintain [their own ConnectRPC library in Rust](https://github.com/anthropics/connect-rust).
 
-Let's look at how far things have come and how tools like Buf Remote Plugins, Protobuf SDKs, FauxRPC, and native HTTP/3 are changing API development.
+So let's do a quick tour of where things stand now, from Buf Remote Plugins, Protobuf SDKs, and native HTTP/3 to FauxRPC and real IDE tooling.
 
 ## Code Generation
 
-One of my biggest complaints in [Working with Protobuf in 2024](/posts/working-with-protobuf-in-2024/) was the compatibility matrix from hell. Managing local installations of `protoc`, `protoc-gen-go`, and half a dozen other plugins was a miserable onboarding experience. If one person had a slightly different version of a plugin, the generated code drifted, and the CI build would fail for reasons that took twenty minutes to track down.
+One of my loudest complaints in [Working with Protobuf in 2024](/posts/working-with-protobuf-in-2024/) was the local plugin version matrix from hell. You had to get everyone on a team to install the exact same versions of `protoc`, `protoc-gen-go`, and five other plugins, which was a miserable onboarding ritual. One teammate would be two patch versions behind, the generated code would drift, and CI would blow up in some weird way that took twenty minutes to untangle.
 
-We can finally stop doing that. Buf Remote Plugins effectively killed the "it works on my machine" version of `protoc`. By pointing `buf.gen.yaml` to remote plugins on the [Buf Schema Registry (BSR)](https://buf.build), we get deterministic, zero-install code generation.
+Honestly, I'm so glad that era is mostly over. Buf Remote Plugins killed off the "works on my machine" `protoc` nightmare. You point `buf.gen.yaml` at remote plugins hosted on the [Buf Schema Registry (BSR)](https://buf.build), and you get deterministic code generation with zero local plugin installs.
 
 ```yaml
 # buf.gen.yaml in 2026
@@ -39,54 +39,54 @@ plugins:
     opt: paths=source_relative
 ```
 
-Your CI pipeline doesn't need a bloated custom Docker image packed with binaries anymore. You just need the `buf` CLI. New hires clone the repo, run one command, and they’re done. It’s the level of "it just works" that we should have had a decade ago.
+That also means your CI pipeline doesn't need some giant custom Docker image stuffed with compiled binaries anymore. You just install the `buf` CLI. A new hire clones the repo, runs one command, and they're off to the races. It's the kind of boring reliability we probably should have had ten years ago.
 
 ## First-Class IDE Support
 
-Writing Protobuf used to feel like coding in a glorified Notepad. We lacked the basic editor intelligence that almost every other major language enjoys. 
+For the longest time, `.proto` files felt like coding in a glorified Notepad. Every other language had real editor intelligence, and Protobuf folks were just out of luck.
 
-That changed in early 2026 when Buf released a production-grade Language Server Protocol (LSP) server for Protobuf. It’s bundled directly into the `buf` CLI, which means whether you use VSCode or Neovim, you finally get go-to-definition and reference finding that actually works.
+That finally changed in early 2026 when Buf shipped a real Language Server Protocol (LSP) server for Protobuf. It lives right inside the `buf` CLI, so whether you're in VSCode or Neovim, go-to-definition and find-references actually work now.
 
-The LSP is workspace-aware, too. You can cmd-click an imported message from a third-party library and jump straight to the definition on the BSR without manually syncing files. It also catches syntax errors and duplicate modifiers before you even try to compile, which saves you from that annoying "context switch to terminal, run build, see error, switch back" loop.
+It's workspace-aware too. You can cmd-click an imported message from a third-party dependency and jump right into the definition from the BSR, and you don't have to sync files by hand. It also flags syntax mistakes and duplicate modifiers right in the editor before you bother running a build. No more flipping to the terminal, running codegen, reading an error, and flipping back twenty times a day.
 
 ## Format, Lint, and Breaking Changes
 
-The Buf CLI also provides the kind of guardrails that keep a team from moving into "legacy debt" territory too quickly.
+The Buf CLI also brings guardrails that stop a codebase from turning into a pile of legacy debt overnight.
 
-If you’ve ever sat through a PR review where someone spent ten comments arguing about whether a field should be `camelCase` or `snake_case`, `buf fmt` and `buf lint` are for you. They end the debate. You run the command, the code is formatted, and the team moves on to actually solving problems.
+Anyone who has sat through a PR review where two people leave ten comments arguing about `camelCase` versus `snake_case` will appreciate `buf fmt` and `buf lint`. They end the bikeshedding on the spot. Run the tool, accept the formatting, move on to real work.
 
-The real winner is `buf breaking`. In a microservices setup, accidentally deleting a field or changing a data type in your schema is a great way to wake up the on-call engineer. By running `buf breaking` in CI, you verify the current schema against previous commits. It catches destructive changes before they hit the main branch, ensuring your contracts stay stable without requiring a human to manually audit every `.proto` change.
+The real MVP for me, though, is `buf breaking`. In a microservices setup, accidentally deleting a field or changing a field's type in a shared schema is a super fast way to ruin someone's weekend. Hook `buf breaking` into CI and it diffs your current schema against previous commits automatically. Destructive changes get caught before they ever touch main, and nobody has to play human compiler on every `.proto` diff.
 
 ## Data Validation
 
-Validation has historically been a tedious chore. Writing endless `if req.Age < 0` or `if req.Email == ""` checks in every single handler is a waste of time and a magnet for bugs.
+Request validation has always been one of those tedious chores everyone hates. Nobody wants to repeat `if req.Age < 0` or `if req.Email == ""` across every handler. It's boring, noisy, and super easy to mess up.
 
-[protovalidate](https://protovalidate.com/) (which recently hit v1.0) moves those rules directly into the Protobuf schema. Since it’s built on Google's Common Expression Language (CEL), you can do more than just check for nulls; you can write complex cross-field logic, like ensuring a "start date" is always before an "end date."
+[protovalidate](https://protovalidate.com/) (which hit v1.0 recently) puts those rules straight into your `.proto` files. Because it's powered by Google's Common Expression Language (CEL), you aren't limited to basic null checks either. You can write cross-field expressions right in the schema, like making sure a start date always comes before an end date.
 
-By dropping the `protovalidate` interceptor into your server, requests are automatically validated before they touch your business logic. But the real "aha!" moment is the frontend. Your TypeScript client can run these same rules in the browser before the request even leaves. No more maintaining a separate Zod or Yup schema that inevitably gets out of sync with the backend. One source of truth, enforced everywhere.
+Drop the `protovalidate` interceptor into your server, and bad requests get rejected before your handler logic ever sees them. The real "wait, that's awesome" part happens on the frontend, though. Your TypeScript client can evaluate those exact same rules in the browser before a request even hits the network. You don't have to maintain a second Zod or Yup schema that slowly drifts away from the backend anymore. One schema, enforced on both sides.
 
 ## Docs and Mocks
 
-Sharing a gRPC endpoint used to be a pain; you couldn't just hand someone a cURL command and expect it to work. ConnectRPC solved that fundamental issue by supporting standard HTTP/1.1 and JSON. But to truly treat these services like REST APIs, we needed the documentation tooling to match. That is why I spent part of 2024 working on [**protoc-gen-connect-openapi**](/posts/protoc-gen-connect-openapi/).
+Back in the day, it was awkward to hand someone a gRPC endpoint because you couldn't just paste a cURL command into Slack and expect them to try it. ConnectRPC fixed that core annoyance by supporting plain HTTP/1.1 and JSON. Still, if we wanted these services to feel as approachable as regular REST APIs, the documentation story needed to catch up. That's why I spent a good chunk of 2024 building [**protoc-gen-connect-openapi**](/posts/protoc-gen-connect-openapi/).
 
-Now, [Self-Documenting Connect Services](/posts/self-documenting-connect-services/) are essentially the default for me. Because ConnectRPC skips binary framing for unary calls and uses standard HTTP status codes, we can generate an OpenAPI spec directly from the Protobuf definitions. You can spin up a Swagger UI directly from your server, let external users test with JSON, and keep your strict internal contracts intact.
+At this point, [Self-Documenting Connect Services](/posts/self-documenting-connect-services/) are pretty much my default setup. Since ConnectRPC drops the binary framing on unary calls and returns real HTTP status codes, you can generate an OpenAPI spec directly from your Protobuf files. Stick a Swagger UI right onto your server, let external callers poke at it with JSON, and keep your strict internal schemas intact.
 
-We’ve also mostly solved the "waiting for the backend" bottleneck. [**FauxRPC**](/posts/fauxrpc/) uses your Protobuf descriptors to spin up a mock server in seconds. When you pair it with [**protovalidate**](/posts/fauxrpc-protovalidate/), the fake data is actually realistic enough to build a frontend against. Some teams are even running [FauxRPC in Testcontainers](/posts/fauxrpc-testcontainers/) for integration tests, which is much cleaner than trying to manage a "staging" backend for every test run.
+We've also made a huge dent in the classic "frontend is blocked waiting for the backend" problem. [**FauxRPC**](/posts/fauxrpc/) reads your Protobuf descriptors and boots up a mock server in seconds. Pair it with [**protovalidate**](/posts/fauxrpc-protovalidate/), and the generated fake responses are realistic enough to actually build a UI against. Some teams even run [FauxRPC in Testcontainers](/posts/fauxrpc-testcontainers/) for integration tests, which beats trying to keep a fragile staging backend alive for every CI run.
 
 ## Why gRPC-Web Failed
 
-To understand why ConnectRPC won the frontend, you have to look at the history of the protocol. Native gRPC relies on HTTP/2 trailers for status codes, but browsers do not expose those trailers to JavaScript. This originally made gRPC effectively unusable on the web.
+To see why ConnectRPC took over on the frontend, it helps to look back at how gRPC tried to reach browsers in the first place. Native gRPC depends on HTTP/2 trailers to send status codes, and browsers just don't expose trailers to JavaScript. So out of the box, gRPC simply didn't work in a browser.
 
-The official solution to this problem was gRPC-Web. Its intended goal was straightforward: allow developers to use gRPC directly from web applications. As far as that specific goal goes, it was a success. You could finally make gRPC calls from a browser.
+The official workaround was gRPC-Web. On paper, it did what it set out to do: you could finally invoke gRPC endpoints from frontend code. Mission accomplished, sort of.
 
-But there is a big difference between a technical success and a widely adopted standard. gRPC-Web never truly took off for a number of reasons. First, it was fundamentally unfriendly to modern infrastructure. It required a separate proxy (usually Envoy) just to translate the frontend requests into something the gRPC backend could understand. This added immediate operational overhead to every project.
+There's a huge gap between "technically works" and "people actually enjoy using it." gRPC-Web never really caught on, and honestly it isn't hard to see why. Start with the ops overhead: you had to stick a separate translating proxy (usually Envoy) in front of your backend just to turn browser requests into real gRPC. Every single project had to pay that extra infrastructure tax on day one.
 
-Worse, it preserved the most frustrating parts of gRPC. Every single request returned a **200 OK**, regardless of whether the server crashed or the resource was missing. It was a baffling design choice that broke the internet's existing contract for observability. You could not rely on standard load balancer metrics, standard browser dev tools, or your generic APM to see if your site was actually healthy. You were forced to use specialized, protocol-aware tooling just to perform basic debugging. If I have to open a dedicated "gRPC-aware" network tab just to see why a login failed, I feel like it hasn't actually earned the "web" part of gRPC-Web name.
+And on top of that, it kept the most maddening quirk of gRPC intact. Every single response came back as **200 OK**, even when the server blew up or the record didn't exist. What a bizarre choice! That immediately broke how observability works on the web. Regular load balancer metrics, standard browser dev tools, generic APMs... none of them could tell if your site was actually healthy. You needed specialized, protocol-aware extensions just to do basic debugging. If I have to install a dedicated "gRPC-aware" network inspector just to figure out why a login request failed, I don't think it earned the "Web" in gRPC-Web.
 
-ConnectRPC stepped in and completely erased the proxy requirement. It also fixed the integration issues with the traditional web. A unary JSON request in ConnectRPC acts exactly like a standard REST call. If a resource is missing, you get a real **404 Not Found**, and your existing monitoring stack just works. It gave frontend developers the familiar, straightforward debugging experience they actually wanted while keeping the strict schema safety that backend teams need.
+ConnectRPC threw out the proxy requirement completely and fixed the HTTP story at the same time. A unary JSON call in Connect looks and behaves like a normal REST request. Can't find a resource? You get a real **404 Not Found**, and your existing monitoring stack understands it immediately. Frontend engineers get the normal browser debugging workflow they expect, and backend teams still get strict, typed contracts.
 
 ## Why it's my default choice
 
-In 2024, ConnectRPC was about making gRPC more approachable. Now, the underlying protocol is almost an implementation detail. We get the benefits of typed schemas and code generation, but the friction of the "gRPC tax" is gone.
+Back in 2024, ConnectRPC was mostly a pitch for making gRPC less painful. Today, the wire protocol itself barely crosses my mind. I get typed schemas, deterministic codegen, validation, docs, and mocks, all with none of the old "gRPC tax."
 
-If you’re still hand-rolling JSON/REST APIs or wrestling with legacy gRPC-go stubs and Envoy proxies, it’s time to move on. The tools are ready, the workflow is better, and your on-call engineer will thank you.
+I know a lot of teams are still hand-rolling JSON REST APIs or fighting with old gRPC-go stubs and Envoy sidecars. Honestly, the tooling has come a long way since the last time you looked. It's worth giving it another shot.
