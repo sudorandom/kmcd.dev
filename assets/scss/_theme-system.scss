@@ -318,10 +318,6 @@ header.site-header[data-scrolled] .header-inner {
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32), 3px 3px 0px #2b2450;
 }
 
-body.is-home header.site-header[data-scrolled] .header-inner {
-  max-width: 920px;
-}
-
 [data-theme="light"] header.site-header[data-scrolled] .header-inner {
   background: color-mix(in srgb, var(--bg-secondary) 86%, transparent);
   box-shadow: 0 12px 28px rgba(20, 26, 46, 0.14), 3px 3px 0px var(--riso-coral);
