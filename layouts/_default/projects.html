@@ -239,10 +239,11 @@
 
           <!-- 1. Live Internet Map -->
           <article class="featured-bento-card" id="live-internet-map">
-            {{ $liveInternetMapImg := (resources.Get "images/screenshots/map-animation.webp") }}
+            {{ $liveInternetMapImg := (resources.Get "images/screenshots/livemap.jpg") }}
             {{ if $liveInternetMapImg }}
+            {{ $resizedLiveInternetMapImg := $liveInternetMapImg.Fit "900x540 webp" }}
             <a href="https://livemap.kmcd.dev" target="_blank" rel="noopener" class="featured-bento-media" tabindex="-1" aria-hidden="true">
-              <img src="{{ $liveInternetMapImg.RelPermalink }}" alt="Screenshot of Live Internet Map" loading="lazy" decoding="async" />
+              <img src="{{ $resizedLiveInternetMapImg.RelPermalink }}" alt="Screenshot of Live Internet Map" loading="lazy" decoding="async" />
               <span class="featured-series-badge">★ REAL-TIME BGP</span>
             </a>
             {{ end }}

@@ -1,13 +1,11 @@
 <footer class="site-footer">
   <div class="footer-inner">
     <div class="footer-copyright">
-      &copy; {{ now.Format "2006" }} {{ .Site.Params.author.name | default .Site.Title }} | {{ .Site.Copyright | default "All Rights Reserved" }}
+      &copy; {{ now.Format "2006" }} {{ .Site.Params.author.name | default .Site.Title }}
     </div>
     <div class="footer-links">
-      {{ range .Site.Params.social }}
-        <a href="{{ .url }}" target="_blank" rel="noopener">{{ .name | title }}</a>
-      {{ end }}
-      <a href="{{ "posts/index.xml" | absLangURL }}" target="_blank">RSS Feed</a>
+      <a href="https://github.com/sudorandom" target="_blank" rel="noopener">GitHub</a>
+      <a href="{{ "posts/index.xml" | absLangURL }}" target="_blank">RSS</a>
       <a href="#shortcuts" class="shortcuts-trigger" onclick="if(window.toggleShortcutsModal){window.toggleShortcutsModal();} return false;" title="Keyboard Shortcuts (?)">Shortcuts (?)</a>
       <a href="#top" class="back-to-top" onclick="window.scrollTo({top: 0, behavior: 'smooth'}); return false;">Top &uarr;</a>
     </div>

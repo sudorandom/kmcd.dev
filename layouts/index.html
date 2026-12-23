@@ -1,272 +1,794 @@
-
 {{ define "main" }}
-    <main role="main">
-        <div class="home-content-container">
-        <!-- Start Posts -->
-        {{ if .Site.Params.showPosts }}
-            {{ $isntDefault := not (or (eq (trim $.Site.Params.contentTypeName " ") "posts") (eq (trim $.Site.Params.contentTypeName " ") "")) }}
-            {{ $contentTypeName := cond $isntDefault (string $.Site.Params.contentTypeName) "posts" }}
-            {{ $PageContext := . }}
-            {{ if .IsHome }}
-                {{ $PageContext = .Site }}
-            {{ end }}
-            {{ $latestPosts := first 3 (where $PageContext.RegularPages "Type" $contentTypeName) }}
-            {{ $latestPermalinks := slice }}
-            {{ range $latestPosts }}
-                {{ $latestPermalinks = $latestPermalinks | append .Permalink }}
-            {{ end }}
+{{- $contentTypeName := or (trim .Site.Params.contentTypeName " ") "posts" -}}
+{{- $allPosts := where .Site.RegularPages "Type" $contentTypeName -}}
+{{- $totalWords := 0 -}}
+{{- range $allPosts -}}
+  {{- $totalWords = add $totalWords .WordCount -}}
+{{- end -}}
 
-            <div class="home-columns-container">
-                <!-- Left Column (2/3 width): Hero Banner, Latest & Featured Posts -->
-                <div class="home-posts-col">
-                    <section class="riso-hero-banner" aria-label="Introduction">
-                        <span class="riso-hero-sticker">★ HAND-CRAFTED PACKETS</span>
-                        <h1 class="riso-hero-title">Depth-first search into networking, programming &amp; random tech rabbit holes.</h1>
-                        <p class="riso-hero-lead">
-                            Field notes, protocol experiments, and questionable engineering side-quests by <a href="/me/">Kevin McDonald</a>.
-                        </p>
-                        {{ with .Content }}
-                            {{ . }}
-                        {{ end }}
-                    </section>
+{{- $latestRaw := first 5 $allPosts -}}
+{{- $latestPosts := slice -}}
+{{- range $latestRaw -}}
+  {{- $p := . -}}
+  {{- $coverURL := "" -}}
+  {{- with $p.Params.cover -}}
+    {{- with $p.Resources.GetMatch . -}}
+      {{- $coverURL = .RelPermalink -}}
+      {{- if ne .MediaType.SubType "svg" -}}
+        {{- with .Fit "1100x620 webp" -}}
+          {{- $coverURL = .RelPermalink -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $seriesName := "" -}}
+  {{- with ($p.GetTerms "series") -}}
+    {{- range first 1 . -}}{{- $seriesName = .LinkTitle -}}{{- end -}}
+  {{- end -}}
+  {{- $summary := $p.Summary | plainify | htmlUnescape | replaceRE "^Introduction\\s+" "" | chomp | truncate 185 "..." -}}
+  {{- $latestPosts = $latestPosts | append (dict
+    "title" $p.Title
+    "permalink" $p.Permalink
+    "date" ($p.Date.Format "Jan 2, 2006")
+    "readingTime" $p.ReadingTime
+    "tags" (first 3 ($p.Params.tags | default slice))
+    "description" ($p.Params.description | default "")
+    "summary" $summary
+    "coverURL" $coverURL
+    "seriesName" $seriesName
+    "draft" ($p.Draft | default false)
+  ) -}}
+{{- end -}}
 
-                    <div class="main-heading">
-                        <div class="posts-header section-title">
-                            <h2><i class="fa-solid fa-file-lines"></i> &nbsp; Latest Posts</h2>
-                        </div>
-                    </div>
+{{- /* Resolve project screenshots & GBA cartridges */ -}}
+{{- $imgs := dict -}}
+{{- $assetMap := dict
+  "livemap" "images/screenshots/livemap.jpg"
+  "map" "images/screenshots/internet-map.png"
+  "omnibuf" "images/screenshots/omnibuf.svg"
+  "bgp" "images/screenshots/bgp.png"
+  "colormesomething" "images/screenshots/colormesomething.png"
+  "fauxrpc" "images/screenshots/fauxrpc.png"
+  "protodocs" "images/screenshots/protodocs.png"
+  "protobuf" "images/screenshots/protobuf.png"
+  "bento" "images/cartridges/bento-block.png"
+  "slime" "images/cartridges/slime-lab.png"
+  "polar" "images/cartridges/polar-wing.png"
+  "wordseq" "images/screenshots/wordseq.png"
+-}}
+{{- range $k, $path := $assetMap -}}
+  {{- with resources.Get $path -}}
+    {{- if or (eq .MediaType.SubType "svg") (eq .MediaType.SubType "webp") -}}
+      {{- $imgs = merge $imgs (dict $k .RelPermalink) -}}
+    {{- else -}}
+      {{- with .Fit "960x560 webp" -}}{{- $imgs = merge $imgs (dict $k .RelPermalink) -}}{{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
 
-                    <div class="posts-list">
-                        {{ range $i, $p := $latestPosts }}
-                        {{- $isLead := eq $i 0 -}}
-                        {{- $coverURL := "" -}}
-                        {{- if $isLead -}}
-                            {{- with $p.Params.cover -}}
-                                {{- with $p.Resources.GetMatch . -}}
-                                    {{- $coverURL = .RelPermalink -}}
-                                    {{- if ne .MediaType.SubType "svg" -}}
-                                        {{- with .Fit "1200x630 webp" -}}
-                                            {{- $coverURL = .RelPermalink -}}
-                                        {{- end -}}
-                                    {{- end -}}
-                                {{- end -}}
-                            {{- end -}}
-                        {{- end -}}
-                        <div class="post-preview on-list{{ if $isLead }} is-lead-post{{ end }}">
-                            {{- if $isLead -}}
-                                <span class="riso-series-sticker riso-newest-sticker">★ NEWEST</span>
-                            {{- else -}}
-                                {{- with ($p.GetTerms "series") -}}
-                                    {{- range first 1 . -}}
-                                        <a href="{{ .Permalink }}" class="riso-series-sticker">★ {{ .LinkTitle }} series</a>
-                                    {{- end -}}
-                                {{- end -}}
-                            {{- end -}}
-                            {{- if and $isLead $coverURL -}}
-                            <a href="{{ $p.Permalink }}" class="post-lead-cover" tabindex="-1" aria-hidden="true">
-                                <img src="{{ $coverURL }}" alt="" loading="eager" decoding="async" />
-                            </a>
-                            {{- end -}}
-                            <div class="post-title">
-                                <span class="post-meta">
-                                    {{- with $p.Date -}}
-                                    {{ .Format ($.Site.Params.DateFormatList | default "2006-01-02") }}
-                                    {{- end }}
-                                    &nbsp;&bull;&nbsp; {{ $p.ReadingTime }} min read ({{ $p.WordCount }} words)
-                                    {{- with $p.Params.tags -}}
-                                        {{ range first 3 . }}
-                                        &nbsp;&bull;&nbsp; <a href="{{ (urlize (printf "tags/%s" . )) | absLangURL }}/">#{{ . }}</a>
-                                        {{ end }}
-                                    {{- end -}}
-                                </span>
-                                <h3>
-                                    <a href="{{ $p.Permalink }}">{{- with $p.Draft }}<span class="riso-draft-badge">DRAFT</span> {{ end -}}{{ $p.Title | markdownify }}</a>
-                                </h3>
-                                {{- if and $isLead $p.Params.description -}}
-                                <p class="lead-post-deck">{{ $p.Params.description }}</p>
-                                {{- end -}}
-                            </div>
-                            <div class="post-summary">
-                                <a href="{{ $p.Permalink }}" class="post-summary-link" tabindex="-1" aria-hidden="true">
-                                    <span class="post-summary-text">
-                                        {{- $truncLen := cond $isLead 360 240 -}}
-                                        {{- $summary := $p.Summary | plainify | htmlUnescape | replaceRE "^Introduction\\s+" "" | chomp | truncate $truncLen "..." -}}
-                                        {{- $summary = chomp $summary -}}
-                                        {{- if not (hasSuffix $summary "...") -}}
-                                            {{- $summary = printf "%s..." $summary -}}
-                                        {{- end -}}
-                                        {{ $summary }}
-                                    </span>
-                                    <span class="read-more-link">{{ if $isLead }}Read latest post &rarr;{{ else }}Read more &rarr;{{ end }}</span>
-                                </a>
-                            </div>
-                        </div>
-                        {{ end }}
-                    </div>
+{{- $projects := slice
+  (dict "title" "Live Internet Map" "meta" "livemap.kmcd.dev" "cat" "maps" "featured" true "url" "https://livemap.kmcd.dev" "code" "https://github.com/sudorandom/livemap.kmcd.dev" "post" "/posts/live-internet-map/" "img" (index $imgs "livemap") "desc" "Real-time 4K global BGP routing map streaming live updates, hijacks, route leaks, link flaps, and outages.")
+  (dict "title" "Internet Infrastructure Map" "meta" "map.kmcd.dev" "cat" "maps" "featured" true "url" "https://map.kmcd.dev" "code" "" "post" "/posts/internet-map-2025/" "img" (index $imgs "map") "desc" "Interactive 3D atlas of submarine fiber cables, terrestrial backbones, and IXPs from 1858 to today.")
+  (dict "title" "OmniBuf" "meta" "omnibuf.com" "cat" "wire" "featured" true "url" "https://omnibuf.com" "code" "https://github.com/omnibuf" "post" "/posts/omnibuf/" "img" (index $imgs "omnibuf") "desc" "Self-describing binary encoding evolving Protobuf across native structs and .proto schemas on one wire format.")
+  (dict "title" "Color Me Something" "meta" "colormesomething.com" "cat" "apps" "featured" true "url" "https://colormesomething.com" "code" "https://github.com/sudorandom/colormesomething" "post" "/posts/color-me-something/" "img" (index $imgs "colormesomething") "desc" "Ad-free drawing and coloring studio storing every stroke as a Protobuf log embedded inside exported PNGs.")
+  (dict "title" "Let's Learn About BGP" "meta" "bgp.kmcd.dev" "cat" "maps" "featured" false "url" "https://bgp.kmcd.dev" "code" "" "post" "/posts/bgp-kmcd-dev/" "img" (index $imgs "bgp") "desc" "Interactive diagrams, route propagation simulations, and a live RPKI security check for your ISP.")
+  (dict "title" "FauxRPC" "meta" "fauxrpc.com" "cat" "wire" "featured" false "url" "https://fauxrpc.com" "code" "https://github.com/sudorandom/fauxrpc" "post" "/posts/fauxrpc/" "img" (index $imgs "fauxrpc") "desc" "Instant fake gRPC, gRPC-Web, Connect, and REST servers generated straight from Protobuf schemas.")
+  (dict "title" "ProtoDocs" "meta" "protodocs.dev" "cat" "wire" "featured" false "url" "https://protodocs.dev" "code" "https://github.com/sudorandom/protodocs" "post" "/posts/introducing-protodocs/" "img" (index $imgs "protodocs") "desc" "Protobuf-first interactive API documentation browser with live request-reply clients and reflection.")
+  (dict "title" "protobuf.com" "meta" "protobuf.com" "cat" "wire" "featured" false "url" "https://protobuf.com" "code" "" "post" "/posts/interactive-protobuf/" "img" (index $imgs "protobuf") "desc" "Interactive playground and visual guide to Protocol Buffers powered by Go compiled to WebAssembly.")
+-}}
 
-                    <div class="main-heading">
-                        <div class="posts-header section-title">
-                            <h2><i class="fa-solid fa-explosion"></i> &nbsp;Featured Deep Dives &amp; Series</h2>
-                        </div>
-                    </div>
+{{- $games := slice
+  (dict "title" "Bento Block" "meta" "GBA · Rust" "url" "/games/bento-block/" "img" (index $imgs "bento") "cart" true "desc" "Block-fitting puzzle homebrew built in Rust for Game Boy Advance and browser play.")
+  (dict "title" "Slime Lab" "meta" "GBA · Rust" "url" "/games/slime-lab/" "img" (index $imgs "slime") "cart" true "desc" "Physics-driven puzzle action cartridge compiled to GBA ROM and playable inline.")
+  (dict "title" "Polar Wing" "meta" "GBA · Rust" "url" "/games/polar-wing/" "img" (index $imgs "polar") "cart" true "desc" "Arcade shooter crafted in Rust with custom pixel art and GBA hardware effects.")
+  (dict "title" "wordseq" "meta" "Web · Go + TS" "url" "https://wordseq.com" "img" (index $imgs "wordseq") "cart" false "desc" "Daily word sequence puzzle generated with graph traversal and dual dictionaries.")
+-}}
 
-                    <div class="featured-bento-grid">
-                        {{ $featuredCandidates := where $PageContext.RegularPages ".Params.featured" true }}
-                        {{ $featuredFiltered := where $featuredCandidates "Permalink" "not in" $latestPermalinks }}
-                        {{ $featuredPosts := slice }}
-                        {{ $seenSeries := slice }}
-                        {{ range $featuredFiltered }}
-                            {{ $sKey := "" }}
-                            {{ with .Params.series }}
-                                {{ range first 1 . }}
-                                    {{ $sKey = lower . }}
-                                {{ end }}
-                            {{ end }}
-                            {{ if or (eq $sKey "") (not (in $seenSeries $sKey)) }}
-                                {{ $featuredPosts = $featuredPosts | append . }}
-                                {{ if ne $sKey "" }}
-                                    {{ $seenSeries = $seenSeries | append $sKey }}
-                                {{ end }}
-                            {{ end }}
-                        {{ end }}
-                        {{ range $idx, $fp := first 3 $featuredPosts }}
-                        {{- $isHeroFeature := eq $idx 0 -}}
-                        {{- $fpCover := "" -}}
-                        {{- with $fp.Params.cover -}}
-                            {{- with $fp.Resources.GetMatch . -}}
-                                {{- $fpCover = .RelPermalink -}}
-                                {{- if ne .MediaType.SubType "svg" -}}
-                                    {{- with .Fit "900x540 webp" -}}
-                                        {{- $fpCover = .RelPermalink -}}
-                                    {{- end -}}
-                                {{- end -}}
-                            {{- end -}}
-                        {{- end -}}
-                        {{- $seriesTerms := $fp.GetTerms "series" -}}
-                        {{- $seriesCount := 0 -}}
-                        {{- $seriesName := "" -}}
-                        {{- $isFirstInSeries := false -}}
-                        {{- range first 1 $seriesTerms -}}
-                            {{- $seriesPages := .Pages.ByDate -}}
-                            {{- $seriesCount = len $seriesPages -}}
-                            {{- $seriesName = .Name -}}
-                            {{- range first 1 $seriesPages -}}
-                                {{- if eq .Permalink $fp.Permalink -}}
-                                    {{- $isFirstInSeries = true -}}
-                                {{- end -}}
-                            {{- end -}}
-                        {{- end -}}
-                        {{- $displayTitle := (or $fp.Params.featuredTitle $fp.Title) | replaceRE "^Series:\\s*" "" -}}
-                        <article class="featured-bento-card{{ if $isHeroFeature }} is-hero-feature{{ end }}">
-                            {{- if $fpCover -}}
-                            <a href="{{ $fp.Permalink }}" class="featured-bento-media" tabindex="-1" aria-hidden="true">
-                                <img src="{{ $fpCover }}" alt="" loading="lazy" decoding="async" />
-                                {{- if gt $seriesCount 1 -}}
-                                <span class="featured-series-badge">★ {{ $seriesCount }}-PART SERIES</span>
-                                {{- else -}}
-                                <span class="featured-series-badge">★ FEATURED</span>
-                                {{- end -}}
-                            </a>
-                            {{- end -}}
-                            <div class="featured-bento-body">
-                                <div class="featured-bento-meta">
-                                    <span>{{ $fp.Date.Format "Jan 2006" }}</span>
-                                    <span>&bull;</span>
-                                    <span>{{ $fp.ReadingTime }} min read</span>
-                                    {{- if and (gt $seriesCount 1) (not $fpCover) -}}
-                                    <span>&bull;</span>
-                                    <span>{{ $seriesCount }} parts</span>
-                                    {{- end -}}
-                                </div>
-                                <h3 class="featured-bento-title">
-                                    <a href="{{ $fp.Permalink }}">{{ $displayTitle | markdownify }}</a>
-                                </h3>
-                                {{- with $fp.Params.description -}}
-                                <p class="featured-bento-deck">{{ . }}</p>
-                                {{- end -}}
-                                <p class="featured-bento-excerpt">
-                                    {{- $fpTrunc := cond $isHeroFeature 210 155 -}}
-                                    {{- $fpSummary := $fp.Summary | plainify | htmlUnescape | replaceRE "^Introduction\\s+" "" | chomp | truncate $fpTrunc "..." -}}
-                                    {{ $fpSummary }}
-                                </p>
-                                <div class="featured-bento-footer">
-                                    <div class="featured-bento-tags">
-                                        {{- range first 2 $fp.Params.tags -}}
-                                        <a href="{{ (urlize (printf "tags/%s" . )) | absLangURL }}/">#{{ . }}</a>
-                                        {{- end -}}
-                                    </div>
-                                    <a href="{{ $fp.Permalink }}" class="featured-bento-cta">
-                                        {{- if and (gt $seriesCount 1) $isFirstInSeries -}}Start Part 1 &rarr;{{- else -}}Read post &rarr;{{- end -}}
-                                    </a>
-                                </div>
-                            </div>
-                        </article>
-                        {{ end }}
-                    </div>
-                </div>
+<style>
+/* ==========================================================================
+   Homepage Editorial Foreground (paired with full-screen Horizon backdrop)
+   ========================================================================== */
 
-                <!-- Major Projects (2x2 Grid) -->
-                <section class="home-projects-col" aria-label="Major Projects">
-                    <div class="main-heading">
-                        <div class="posts-header section-title">
-                            <h2><i class="fa-solid fa-code"></i> &nbsp; Major Projects</h2>
-                        </div>
-                    </div>
-                    <div class="projects-wrapper">
-                        {{ $projects := slice
-                            (dict "title" "Games" "tag" "GBA + WEB" "tagClass" "tag-teal" "url" ("games/" | relLangURL) "desc" "Game Boy Advance homebrew written in Rust and web games you can play right in your browser: <a href=\"/games/bento-block/\">Bento Block</a>, <a href=\"/games/slime-lab/\">Slime Lab</a>, <a href=\"/games/polar-wing/\">Polar Wing</a>, and <a href=\"https://wordseq.com\" target=\"_blank\" rel=\"noopener\">wordseq</a>.")
-                            (dict "title" "Data Viz" "tag" "INTERNET MAPS" "tagClass" "tag-sunflower" "url" "https://map.kmcd.dev" "desc" "A collection of projects visualizing and explaining the global routing and physical infrastructure of the Internet: <a href=\"https://map.kmcd.dev\" target=\"_blank\" rel=\"noopener\">map.kmcd.dev</a> (cables &amp; peering map), <a href=\"https://livemap.kmcd.dev\" target=\"_blank\" rel=\"noopener\">livemap.kmcd.dev</a> (real-time routing updates stream), and <a href=\"https://bgp.kmcd.dev\" target=\"_blank\" rel=\"noopener\">bgp.kmcd.dev</a> (interactive BGP explainer).")
-                            (dict "title" "OmniBuf" "tag" "BINARY ENCODING" "tagClass" "tag-coral" "url" "https://omnibuf.com" "desc" "A binary encoding built as an evolution of Protobuf. Faster and parsable without a schema, supporting both annotated native structs/classes and .proto files for Connect and gRPC on the same wire format.")
-                            (dict "title" "Protobuf" "tag" "API TOOLING" "tagClass" "tag-teal" "url" "https://protobuf.com" "desc" "Open-source Protobuf tooling and guides: <a href=\"https://github.com/connectrpc/protoc-gen-connect-openapi\" target=\"_blank\" rel=\"noopener\">protoc-gen-connect-openapi</a> (OpenAPI 3 specs), <a href=\"https://fauxrpc.com\" target=\"_blank\" rel=\"noopener\">fauxrpc</a> (fake gRPC &amp; Connect servers), <a href=\"https://protodocs.dev/\" target=\"_blank\" rel=\"noopener\">protodocs</a> (API docs browser), and <a href=\"https://protobuf.com\" target=\"_blank\" rel=\"noopener\">protobuf.com</a> (interactive playground).")
-                        }}
+.hp-stage {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto 72px;
+  display: flex;
+  flex-direction: column;
+  gap: 64px;
+}
 
-                        {{ range $projects }}
-                            {{ $proj := . }}
-                            {{ $isExternal := hasPrefix .url "http" }}
-                            <div class="projects-box{{ if .wide }} wide{{ end }}">
-                                <div class="projects-box-content">
-                                    <div class="project-info-wrapper">
-                                        {{ with .tag }}<span class="project-tag-pill {{ $proj.tagClass }}">{{ . }}</span>{{ end }}
-                                        {{ if .title }}<h3><a href="{{ .url }}" class="project-main-link"{{ if $isExternal }} target="_blank" rel="noopener"{{ end }}>{{ .title }}</a></h3>{{ end }}
-                                        {{ if .desc }}<p>{{ .desc | safeHTML }}</p>{{ end }}
-                                    </div>
-                                </div>
-                            </div>
-                        {{ end }}
-                    </div>
-                    <a href="{{ "projects/" | relLangURL }}" class="projects-footer-archive">
-                        Check out all projects on /projects/ &rarr;
-                    </a>
-                </section>
+.hp-stage a {
+  text-decoration: none !important;
+}
 
-                {{- $allPosts := where $PageContext.RegularPages "Type" $contentTypeName -}}
-                {{- $totalWords := 0 -}}
-                {{- range $allPosts -}}
-                    {{- $totalWords = add $totalWords .WordCount -}}
-                {{- end -}}
-                <div class="archive-cta-card">
-                    <div class="archive-cta-mascot">
-                        {{ partial "toc-mascot.html" . }}
-                    </div>
-                    <div class="archive-cta-body">
-                        <span class="archive-cta-kicker">★ THE ARCHIVE</span>
-                        <h3 class="archive-cta-title">Want to read more?</h3>
-                        <p class="archive-cta-desc">
-                            Browse all <strong>{{ len $allPosts }} posts</strong> ({{ lang.FormatNumberCustom 0 $totalWords }} words) in the archive, or let Nibble pick a random one.
-                        </p>
-                        <div class="archive-cta-actions">
-                            <a href="{{ "posts/" | relLangURL }}" class="posts-footer-archive">
-                                <i class="fa-solid fa-box-archive"></i> Browse all {{ len $allPosts }} posts &rarr;
-                            </a>
-                            <button type="button" data-random-post class="posts-footer-random" style="cursor:pointer;">
-                                <i class="fa-solid fa-dice"></i> Let Nibble pick one
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        {{ end }}
-        <!-- End Posts -->
+.hp-stage h1,
+.hp-stage h2,
+.hp-stage h3,
+.hp-stage h4,
+.hp-stage article h2,
+.hp-stage article h3 {
+  border-bottom: none !important;
+  padding-bottom: 0 !important;
+  text-decoration: none !important;
+}
+
+/* Open hero breathing over the full-screen Horizon */
+.hp-hero {
+  padding: clamp(28px, 6.5vh, 68px) 0 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  max-width: 780px;
+}
+
+.hp-hero h1 {
+  margin: 0 !important;
+  font-family: var(--font-display);
+  font-size: clamp(1.85rem, 4.6vw, 3.6rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  color: var(--text-contrast);
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  text-shadow: 0 2px 28px rgba(5, 8, 18, 0.65);
+}
+
+[data-theme="light"] .hp-hero h1 {
+  text-shadow: 0 2px 22px rgba(251, 246, 236, 0.85);
+}
+
+.hp-hero-lead {
+  margin: 0 !important;
+  max-width: 58ch;
+  font-size: clamp(1.05rem, 1.45vw, 1.2rem);
+  line-height: 1.62;
+  color: var(--text-primary);
+  text-shadow: 0 1px 18px rgba(5, 8, 18, 0.55);
+}
+
+[data-theme="light"] .hp-hero-lead {
+  text-shadow: 0 1px 14px rgba(251, 246, 236, 0.9);
+}
+
+.hp-hero-lead a {
+  color: var(--accent-primary) !important;
+  font-weight: 700;
+  border-bottom: 1.5px solid color-mix(in srgb, var(--accent-primary) 50%, transparent);
+}
+
+.hp-hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+.hp-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 20px;
+  border-radius: 12px;
+  font-family: var(--font-mono) !important;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  border: 1.5px solid color-mix(in srgb, var(--ink-border) 88%, transparent) !important;
+  background: color-mix(in srgb, var(--bg-secondary) 94%, transparent) !important;
+  color: var(--text-contrast) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24) !important;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.hp-btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent-primary) !important;
+}
+
+.hp-btn-primary {
+  background: var(--riso-teal) !important;
+  color: #071019 !important;
+  border-color: transparent !important;
+}
+
+.hp-btn-primary:hover {
+  background: #5eead4 !important;
+  color: #071019 !important;
+}
+
+[data-theme="light"] .hp-btn-primary {
+  background: #141a2e !important;
+  color: #fffdf9 !important;
+}
+
+[data-theme="light"] .hp-btn-primary:hover {
+  background: var(--accent-primary) !important;
+  color: #fffdf9 !important;
+}
+
+/* Clean Editorial Surfaces (no backdrop-filter over live WebGL canvas) */
+.hp-surface {
+  background: color-mix(in srgb, var(--bg-secondary) 94%, transparent);
+  border: 1.5px solid color-mix(in srgb, var(--ink-border) 78%, transparent);
+  border-radius: 20px;
+  box-shadow: 0 18px 46px rgba(4, 7, 16, 0.38);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.24s ease;
+}
+
+[data-theme="light"] .hp-surface {
+  background: color-mix(in srgb, var(--bg-secondary) 96%, transparent);
+  border-color: color-mix(in srgb, var(--ink-border) 28%, transparent);
+  box-shadow: 0 14px 36px rgba(20, 26, 46, 0.08);
+}
+
+.hp-surface:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--accent-primary) 75%, var(--ink-border));
+}
+
+/* Lead Post Feature */
+.hp-lead-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  overflow: hidden;
+}
+
+.hp-lead-media {
+  position: relative;
+  display: block;
+  min-height: 290px;
+  background: var(--bg-tertiary);
+  overflow: hidden;
+}
+
+.hp-lead-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hp-lead-card:hover .hp-lead-media img,
+.hp-card:hover .hp-card-media img {
+  transform: scale(1.03);
+}
+
+.hp-lead-body {
+  padding: 30px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  justify-content: center;
+}
+
+.hp-meta {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.hp-pill-latest {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--riso-teal) 18%, transparent);
+  color: var(--riso-teal);
+  font-weight: 700;
+}
+
+[data-theme="light"] .hp-pill-latest {
+  background: color-mix(in srgb, var(--accent-primary) 12%, transparent);
+  color: var(--accent-primary);
+}
+
+.hp-lead-title {
+  margin: 0 !important;
+  font-family: var(--font-display) !important;
+  font-size: clamp(1.5rem, 2.4vw, 1.95rem) !important;
+  font-weight: 800 !important;
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+  color: var(--text-contrast);
+}
+
+.hp-lead-title a,
+.hp-card-title a {
+  color: inherit !important;
+  text-decoration: none !important;
+}
+
+.hp-lead-title a:hover,
+.hp-card-title a:hover {
+  color: var(--accent-primary) !important;
+}
+
+.hp-lead-desc {
+  margin: 0 !important;
+  font-size: 15.5px;
+  line-height: 1.62;
+  color: var(--text-primary);
+  max-width: 52ch;
+}
+
+.hp-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.hp-tag {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--text-secondary) !important;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg-tertiary) 80%, transparent);
+  border: 1px solid color-mix(in srgb, var(--border-primary) 55%, transparent);
+}
+
+.hp-tag:hover {
+  color: var(--accent-primary) !important;
+  border-color: var(--accent-primary);
+}
+
+.hp-read-link {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent-primary) !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Section Headers */
+.hp-sec-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+
+.hp-sec-head h2 {
+  margin: 0 !important;
+  font-family: var(--font-display);
+  font-size: clamp(1.45rem, 2.2vw, 1.8rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--text-contrast);
+  text-shadow: 0 2px 16px rgba(5, 8, 18, 0.5);
+}
+
+[data-theme="light"] .hp-sec-head h2 {
+  text-shadow: 0 1px 12px rgba(251, 246, 236, 0.85);
+}
+
+.hp-sec-all {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--accent-primary) !important;
+}
+
+/* Editorial Recent Writing List & Visual Project Grid */
+.hp-posts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.hp-post-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 240px;
+  gap: 24px;
+  align-items: center;
+  padding: 22px 26px;
+}
+
+.hp-post-row.no-cover {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.hp-post-row-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hp-post-row-thumb {
+  display: block;
+  aspect-ratio: 16 / 10;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--border-secondary) 75%, transparent);
+  background: var(--bg-tertiary);
+}
+
+.hp-post-row-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hp-post-row:hover .hp-post-row-thumb img {
+  transform: scale(1.04);
+}
+
+.hp-proj-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.hp-games-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.hp-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.hp-card[hidden] {
+  display: none !important;
+}
+
+.hp-card-media {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  background: var(--bg-tertiary);
+  overflow: hidden;
+  border-bottom: 1px solid color-mix(in srgb, var(--border-secondary) 70%, transparent);
+}
+
+.hp-card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hp-card-media.is-cart {
+  background: color-mix(in srgb, var(--bg-primary) 75%, transparent);
+  padding: 14px;
+}
+
+.hp-card-media.is-cart img {
+  object-fit: contain;
+}
+
+.hp-card-body {
+  padding: 20px 22px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+
+.hp-card-title {
+  margin: 0 !important;
+  font-family: var(--font-display) !important;
+  font-size: 1.24rem !important;
+  font-weight: 800 !important;
+  line-height: 1.26;
+  letter-spacing: -0.02em;
+  color: var(--text-contrast);
+}
+
+.hp-card-desc {
+  margin: 0 !important;
+  font-size: 14.5px;
+  line-height: 1.58;
+  color: var(--text-primary);
+}
+
+.hp-card-foot {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid color-mix(in srgb, var(--border-secondary) 65%, transparent);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* Understated Filter Tabs */
+.hp-tabs {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  max-width: 100%;
+  box-sizing: border-box;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--bg-secondary) 94%, transparent);
+  border: 1.5px solid color-mix(in srgb, var(--ink-border) 65%, transparent);
+}
+
+.hp-tab {
+  appearance: none;
+  border: none !important;
+  background: transparent !important;
+  color: var(--text-secondary) !important;
+  padding: 6px 13px;
+  border-radius: 8px;
+  font-family: var(--font-mono) !important;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: none !important;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.hp-tab:hover {
+  color: var(--text-contrast) !important;
+}
+
+.hp-tab.is-active {
+  background: var(--bg-tertiary) !important;
+  color: var(--text-contrast) !important;
+}
+
+[data-theme="light"] .hp-tab.is-active {
+  background: #141a2e !important;
+  color: #fffdf9 !important;
+}
+
+.hp-proj-links {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.hp-proj-links a {
+  color: var(--text-secondary) !important;
+}
+
+.hp-proj-links a:hover,
+.hp-proj-links a.is-primary {
+  color: var(--accent-primary) !important;
+}
+
+/* Quiet Archive Bar */
+.hp-archive-bar {
+  padding: 24px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.hp-archive-bar p {
+  margin: 0 !important;
+  font-size: 15.5px;
+  color: var(--text-primary);
+}
+
+@media (max-width: 980px) {
+  .hp-lead-card { grid-template-columns: 1fr; }
+  .hp-lead-media { min-height: 220px; }
+  .hp-games-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 720px) {
+  .hp-stage { gap: 44px; max-width: 100%; overflow-x: clip; }
+  .hp-post-row { grid-template-columns: 1fr; gap: 16px; padding: 20px; }
+  .hp-post-row-thumb { order: -1; }
+  .hp-proj-grid,
+  .hp-games-grid { grid-template-columns: 1fr; }
+  .hp-lead-body { padding: 20px; }
+  .hp-archive-bar { padding: 20px; }
+  .hp-tab { padding: 5px 10px; font-size: 11.5px; }
+}
+</style>
+
+{{ partial "horizon-bg.html" . }}
+
+<main class="hp-stage" role="main">
+  <!-- HERO -->
+  <section class="hp-hero" aria-label="Introduction">
+    <h1>Depth-first search into networking, protocols &amp; random tech rabbit holes.</h1>
+    <p class="hp-hero-lead">
+      Field notes on internet infrastructure, binary wire formats, and weekend engineering experiments by <a href="/me/">Kevin McDonald</a>.
+    </p>
+    {{ with .Content }}{{ . }}{{ end }}
+    <div class="hp-hero-actions">
+      {{- with (index $latestPosts 0) -}}
+      <a href="{{ .permalink }}" class="hp-btn hp-btn-primary">Read latest post &rarr;</a>
+      {{- end -}}
+      <a href="#projects" class="hp-btn">Explore projects</a>
+    </div>
+  </section>
+
+  {{- if .Site.Params.showPosts -}}
+  <!-- LEAD POST SPOTLIGHT -->
+  {{- with (index $latestPosts 0) -}}
+  <article class="hp-surface hp-lead-card" aria-label="Latest post">
+    {{- if .coverURL -}}
+    <a href="{{ .permalink }}" class="hp-lead-media" tabindex="-1" aria-hidden="true">
+      <img src="{{ .coverURL }}" alt="" loading="eager" decoding="async" />
+    </a>
+    {{- end -}}
+    <div class="hp-lead-body">
+      <div class="hp-meta">
+        <span class="hp-pill-latest">Latest</span>
+        <span>{{ .date }}</span>
+        <span>&bull;</span>
+        <span>{{ .readingTime }} min read</span>
+      </div>
+      <h2 class="hp-lead-title">
+        <a href="{{ .permalink }}">{{ if .draft }}<span class="riso-draft-badge">DRAFT</span> {{ end }}{{ .title | markdownify }}</a>
+      </h2>
+      <p class="hp-lead-desc">{{ or .description .summary }}</p>
+      <div class="hp-card-foot" style="border-top:none;padding-top:4px;">
+        <div class="hp-tags">
+          {{- range first 3 .tags -}}
+          <a href="{{ (urlize (printf "tags/%s" .)) | absLangURL }}/" class="hp-tag">#{{ . }}</a>
+          {{- end -}}
         </div>
-    </main>
+        <a href="{{ .permalink }}" class="hp-read-link">Read article &rarr;</a>
+      </div>
+    </div>
+  </article>
+  {{- end -}}
+
+  <!-- RECENT WRITING -->
+  <section aria-label="Recent Writing">
+    <div class="hp-sec-head">
+      <h2>Recent Writing</h2>
+      <a href="{{ "posts/" | relLangURL }}" class="hp-sec-all">All {{ $totalWords | lang.FormatNumberCustom 0 }} words across {{ len $allPosts }} posts &rarr;</a>
+    </div>
+    <div class="hp-posts-list">
+      {{- range after 1 $latestPosts -}}
+      <article class="hp-surface hp-post-row{{ if not .coverURL }} no-cover{{ end }}">
+        <div class="hp-post-row-body">
+          <div class="hp-meta">
+            <span>{{ .date }}</span>
+            <span>&bull;</span>
+            <span>{{ .readingTime }} min read</span>
+            {{- if .seriesName -}}<span>&bull;</span><span style="color:var(--accent-primary);">{{ .seriesName }}</span>{{- end -}}
+          </div>
+          <h3 class="hp-card-title">
+            <a href="{{ .permalink }}">{{ if .draft }}<span class="riso-draft-badge">DRAFT</span> {{ end }}{{ .title | markdownify }}</a>
+          </h3>
+          <p class="hp-card-desc" style="max-width:68ch;">{{ or .description .summary }}</p>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:4px;">
+            <div class="hp-tags">
+              {{- range first 3 .tags -}}
+              <a href="{{ (urlize (printf "tags/%s" .)) | absLangURL }}/" class="hp-tag">#{{ . }}</a>
+              {{- end -}}
+            </div>
+            <a href="{{ .permalink }}" class="hp-read-link">Read &rarr;</a>
+          </div>
+        </div>
+        {{- if .coverURL -}}
+        <a href="{{ .permalink }}" class="hp-post-row-thumb" tabindex="-1" aria-hidden="true">
+          <img src="{{ .coverURL }}" alt="" loading="lazy" decoding="async" />
+        </a>
+        {{- end -}}
+      </article>
+      {{- end -}}
+    </div>
+  </section>
+  {{- end -}}
+
+  <!-- SELECTED PROJECTS -->
+  <section id="projects" aria-label="Selected Projects">
+    <div class="hp-sec-head">
+      <h2>Selected Projects</h2>
+      <div class="hp-tabs" role="tablist" aria-label="Filter projects">
+        <button type="button" class="hp-tab is-active" data-hp-filter="featured" role="tab" aria-selected="true">Featured</button>
+        <button type="button" class="hp-tab" data-hp-filter="maps" role="tab" aria-selected="false">Maps &amp; BGP</button>
+        <button type="button" class="hp-tab" data-hp-filter="wire" role="tab" aria-selected="false">Protobuf &amp; Wire</button>
+        <button type="button" class="hp-tab" data-hp-filter="all" role="tab" aria-selected="false">All</button>
+      </div>
+    </div>
+
+    <div class="hp-proj-grid" id="hp-proj-grid">
+      {{- range $projects -}}
+      <article class="hp-surface hp-card" data-cat="{{ .cat }}" data-featured="{{ if .featured }}1{{ else }}0{{ end }}"{{ if not .featured }} hidden{{ end }}>
+        {{- if .img -}}
+        <a href="{{ .url }}" target="_blank" rel="noopener" class="hp-card-media" tabindex="-1" aria-hidden="true">
+          <img src="{{ .img }}" alt="Screenshot of {{ .title }}" loading="lazy" decoding="async" />
+        </a>
+        {{- end -}}
+        <div class="hp-card-body">
+          <div class="hp-meta"><span>{{ .meta }}</span></div>
+          <h3 class="hp-card-title"><a href="{{ .url }}" target="_blank" rel="noopener">{{ .title }}</a></h3>
+          <p class="hp-card-desc">{{ .desc }}</p>
+          <div class="hp-card-foot">
+            <div class="hp-proj-links">
+              <a href="{{ .url }}" target="_blank" rel="noopener" class="is-primary">Visit &rarr;</a>
+              {{- if .code -}}<a href="{{ .code }}" target="_blank" rel="noopener">GitHub</a>{{- end -}}
+              {{- if .post -}}<a href="{{ .post }}">Write-up</a>{{- end -}}
+            </div>
+          </div>
+        </div>
+      </article>
+      {{- end -}}
+    </div>
+  </section>
+
+  <!-- PLAYABLE GAMES -->
+  <section aria-label="Playable Games">
+    <div class="hp-sec-head">
+      <h2>Playable Games &amp; Homebrew</h2>
+      <a href="{{ "games/" | relLangURL }}" class="hp-sec-all">Games library &rarr;</a>
+    </div>
+    <div class="hp-games-grid">
+      {{- range $games -}}
+      <article class="hp-surface hp-card">
+        {{- if .img -}}
+        <a href="{{ .url }}" class="hp-card-media{{ if .cart }} is-cart{{ end }}" tabindex="-1" aria-hidden="true">
+          <img src="{{ .img }}" alt="{{ .title }}" loading="lazy" decoding="async" />
+        </a>
+        {{- end -}}
+        <div class="hp-card-body">
+          <div class="hp-meta"><span>{{ .meta }}</span></div>
+          <h3 class="hp-card-title" style="font-size:1.1rem !important;"><a href="{{ .url }}">{{ .title }}</a></h3>
+          <p class="hp-card-desc" style="font-size:13.5px;">{{ .desc }}</p>
+          <div class="hp-card-foot">
+            <a href="{{ .url }}" class="hp-read-link">Play &rarr;</a>
+          </div>
+        </div>
+      </article>
+      {{- end -}}
+    </div>
+  </section>
+
+  <!-- ARCHIVE FOOTER -->
+  <section class="hp-surface hp-archive-bar" aria-label="Explore archive">
+    <p>Looking for something older? Browse all <strong>{{ len $allPosts }} posts</strong> or jump into a random article.</p>
+    <div class="hp-hero-actions" style="margin:0;">
+      <a href="{{ "posts/" | relLangURL }}" class="hp-btn hp-btn-primary">Browse Archive</a>
+      <button type="button" data-random-post class="hp-btn">Random Post</button>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  document.querySelectorAll('[data-hp-filter]').forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      var mode = tab.getAttribute('data-hp-filter');
+      document.querySelectorAll('[data-hp-filter]').forEach(function (t) {
+        var on = t === tab;
+        t.classList.toggle('is-active', on);
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      document.querySelectorAll('#hp-proj-grid .hp-card').forEach(function (card) {
+        if (mode === 'all') card.hidden = false;
+        else if (mode === 'featured') card.hidden = card.getAttribute('data-featured') !== '1';
+        else card.hidden = card.getAttribute('data-cat') !== mode;
+      });
+    });
+  });
+})();
+</script>
 {{ end }}
