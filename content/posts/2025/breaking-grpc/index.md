@@ -2,7 +2,7 @@
 categories: ["article"]
 tags: ["protobuf", "grpc", "api"]
 date: "2025-08-05T10:00:00Z"
-description: "How to avoid breaking gRPC clients."
+description: "Why safe binary Protobuf changes can still break JSON-transcoded gRPC clients: field renames, wire numbers, enums, and schema evolution rules compared."
 cover: "cover.webp"
 images: ["/posts/breaking-grpc/cover.webp"]
 featuredalt: ""

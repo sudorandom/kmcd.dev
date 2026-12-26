@@ -2,7 +2,7 @@
 categories: ["article"]
 tags: ["protobuf", "grpc", "testing", "json"]
 date: "2025-09-02T10:00:00Z"
-description: "A Tool to Ease Your Schema Journey"
+description: "Convert sample JSON payloads into .proto schemas with json-to-proto.kmcd.dev, showing how strings, numbers, arrays, and nested objects map to Protobuf."
 cover: "cover.png"
 images: ["/posts/from-json-to-protobuf/cover.png"]
 featuredalt: ""

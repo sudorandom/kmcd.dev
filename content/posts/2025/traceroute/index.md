@@ -2,7 +2,7 @@
 categories: ["article"]
 tags: ["networking", "icmp", "udp"]
 date: "2025-12-09T10:00:00Z"
-description: "Map your route through the Internet"
+description: "Build a minimal traceroute tool from scratch in Go using raw sockets, IP TTL manipulation, and ICMP Time Exceeded packets to trace network hops."
 cover: "cover.svg"
 images: ["/posts/traceroute/cover.svg"]
 featuredalt: ""

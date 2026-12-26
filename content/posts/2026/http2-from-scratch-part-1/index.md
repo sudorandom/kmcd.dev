@@ -2,7 +2,7 @@
 categories: ["article"]
 tags: ["golang", "http2", "protocols", "networking"]
 date: "2026-02-11T10:00:00Z"
-description: "Re-building the web in Go to learn more about it"
+description: "Start building an HTTP/2 client from scratch in Go: why plain-text HTTP/1.1 hit its limits and how binary frames, ALPN, and multiplexing work on the wire."
 cover: "cover.svg"
 images: ["/posts/http2-from-scratch-part-1/cover.svg"]
 featuredalt: ""

@@ -3,7 +3,7 @@ categories: ["article"]
 tags: ["grpc", "protobuf", "api", "rpc", "webdev", "humor", "http2"]
 series: ["gRPC: the good and the bad"]
 date: "2024-09-03"
-description: "The seedy underbelly of gRPC."
+description: "The rough edges of gRPC and Protobuf: verbose generated code, grpc-go ServeHTTP overhead, C++ enum prefix rules leaking into .proto style guides, and more."
 cover: "cover.jpg"
 images: ["/posts/grpc-the-ugly-parts/cover.jpg"]
 featuredalt: ""

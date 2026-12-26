@@ -3,7 +3,7 @@ categories: ["article"]
 tags: ["grpc", "protobuf", "api", "rpc", "webdev", "humor", "http2"]
 series: ["gRPC: the good and the bad"]
 date: "2024-06-18"
-description: "gRPC isn't perfect but who is?"
+description: "Honest drawbacks of gRPC after a decade in production: unary framing complexity, codegen overhead, browser and HTTP/2 trailer limits, and JSON quirks."
 cover: "cover.jpg"
 images: ["/posts/grpc-the-bad-parts/cover.jpg"]
 featuredalt: ""

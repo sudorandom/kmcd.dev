@@ -3,7 +3,7 @@ categories: ["article"]
 series: ["grpc-over-http3"]
 tags: ["grpc", "connectrpc", "rpc", "http3", "golang", "quic-go", "buf"]
 date: "2024-09-17T10:00:00Z"
-description: "Let's cover some recent updates!"
+description: "HTTP trailers landed in quic-go v0.47 and buf curl added --http3, enabling native Go gRPC, gRPC-Web, and ConnectRPC over HTTP/3 with zero fork hacks."
 cover: "cover.jpg"
 images: ["/posts/grpc-over-http3-followup/cover.jpg"]
 featuredalt: ""

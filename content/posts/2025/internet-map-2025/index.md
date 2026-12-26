@@ -4,7 +4,7 @@ tags: ["dataviz", "internet-map", "internet", "networking", "fiber-optics", "map
 keywords: ["interactive internet map", "live internet map", "internet infrastructure map", "internet visualized", "global internet map", "internet exchange map", "internet exchange point map", "internet map of the world", "ixp map", "internet node map", "internet hub locations", "submarine cable map"]
 series: ["Internet Map"]
 date: "2025-06-16"
-description: "An all-new interactive map of the Internet, showing the evolution of undersea cables and internet exchanges with year-by-year animation and detailed statistics."
+description: "Interactive map of the Internet showing the evolution of 599 undersea fiber cables and global Internet Exchange Points (IXPs) with yearly animation."
 cover: "cover.png"
 images: ["posts/internet-map-2025/cover.png"]
 featuredalt: "A screenshot of the new interactive internet map, showing undersea cables and peering cities across Europe."
@@ -15,6 +15,10 @@ slug: "internet-map-2025"
 type: "posts"
 canonical_url: https://kmcd.dev/posts/internet-map-2025/
 ---
+
+{{< tip-box >}}
+**2026 update:** The interactive map at [map.kmcd.dev](https://map.kmcd.dev/) now layers BGP routing tables and IPv4 address ownership on top of cables and IXPs. Read the full breakdown in [Visualizing the Internet (2026)](/posts/internet-map-2026/).
+{{< /tip-box >}}
 
 It has been a yearly tradition of mine to scrape public data to make maps of the Internet's physical infrastructure. The focus is generally on fiber optic cables and Internet Exchange Points (IXPs), where networks plug into each other. In previous years, the map was in the form of static images and, last year, a video. This year, though, I've created a live interactive map at [**map.kmcd.dev**](https://map.kmcd.dev). You can pan around the world and look back in time to see what the state of the infrastructure was in the past.
 

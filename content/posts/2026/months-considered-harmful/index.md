@@ -2,7 +2,7 @@
 categories: ["article"]
 tags: ["thoughts", "calendar", "standards", "time"]
 date: "2026-01-01T10:00:00Z"
-description: "Can months be fixed?"
+description: "Why Gregorian months break budgets and planning, why a 13-month calendar still fails, and the case for dropping months in favor of numbered ISO weeks."
 cover: "cover.svg"
 images: ["/posts/months-considered-harmful/cover.svg"]
 featuredalt: ""

@@ -2,7 +2,7 @@
 categories: ["article"]
 tags: ["golang", "http2", "protocols", "networking"]
 date: "2026-03-04T10:00:00Z"
-description: "Decoding HPACK and the evolution of the HTTP header"
+description: "Decode HTTP/2 HPACK headers from scratch in Go: how RFC 7541 replaces text headers with pseudo-headers, the 61-entry static table, and indexed bytes."
 cover: "cover.svg"
 images: ["/posts/http2-from-scratch-part-3/cover.svg"]
 featuredalt: ""

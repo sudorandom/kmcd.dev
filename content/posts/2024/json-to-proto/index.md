@@ -16,6 +16,10 @@ canonical_url: https://kmcd.dev/posts/json-to-proto/
 mastodonID: "113112700400869306"
 ---
 
+{{< tip-box >}}
+**Update:** I later built my own interactive JSON-to-Protobuf converter at [json-to-proto.kmcd.dev](https://json-to-proto.kmcd.dev/). Read the walkthrough in [From JSON to Protobuf](/posts/from-json-to-protobuf/).
+{{< /tip-box >}}
+
 Doing a big JSON-to-Protobuf migration by hand takes a lot of tedious typing. Most people are already used to JSON. Protobuf syntax takes a bit of practice, and manually rewriting dozens of big request and response objects gets old fast.
 
 [JSON-to-Proto](https://json-to-proto.github.io/) is a small web tool that tries to help. Paste in a sample JSON payload and it outputs a `.proto` file. It works okay as a rough first draft when you are staring at a huge legacy JSON blob, or if you just want to see how JSON maps to Protobuf. The problem is that JSON doesn't have enough type info for any converter to produce a good schema on its own.

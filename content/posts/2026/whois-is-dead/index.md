@@ -2,7 +2,7 @@
 categories: ["article"]
 tags: ["golang", "networking", "whois", "rdap", "protocol"]
 date: "2026-01-06T10:00:00Z"
-description: "WHOIS is dead. To memorialize this piece of internet history, let's build a tiny implementation from scratch."
+description: "ICANN sunset WHOIS for gTLDs in favor of RDAP. Build a WHOIS server and WHOIS-to-RDAP proxy in Go, and see why .dev domains fail traditional lookups."
 cover: "cover.svg"
 images: ["/posts/whois-from-scratch/cover.svg"]
 featuredalt: ""

@@ -3,7 +3,7 @@ categories: ["article", "project"]
 tags: ["protobuf", "grpc", "connectrpc", "openapi", "http"]
 keywords: ["protoc-gen-connect-go"]
 date: "2024-02-20"
-description: ""
+description: "Generate OpenAPI specs directly from Protobuf and ConnectRPC service definitions with protoc-gen-connect-openapi, with unary JSON and GET examples."
 cover: "cover.jpg"
 images: ["/posts/protoc-gen-connect-openapi/social.jpg"]
 featuredalt: ""

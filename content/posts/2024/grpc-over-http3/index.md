@@ -17,6 +17,10 @@ canonical_url: https://kmcd.dev/posts/grpc-over-http3/
 mastodonID: "112755962973336440"
 ---
 
+{{< tip-box >}}
+**Update:** `quic-go` now supports HTTP trailers natively and `buf curl` includes a `--http3` flag. See [gRPC Over HTTP/3: Followup](/posts/grpc-over-http3-followup/) for the updated Go setup without custom forks.
+{{< /tip-box >}}
+
 ## Introduction
 At the time of writing, HTTP/3 is [supported by 30.4% of the top 10 million websites](https://w3techs.com/technologies/details/ce-http3). This market penetration is astounding, but it seems like all of this progress has been possible almost exclusively by work on browsers, load balancers and CDN providers. What about the backend? How's HTTP/3 doing there? The answer, sadly, is not as incredible.
 

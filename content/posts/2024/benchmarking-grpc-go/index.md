@@ -2,7 +2,7 @@
 categories: ["article"]
 tags: ["grpc", "golang", "benchmark", "performance", "protobuf"]
 date: "2024-05-21"
-description: "Let's see how fast gRPC can go in Go."
+description: "Go gRPC server benchmarks with ghz and pprof comparing grpc-go, grpc-go ServeHTTP, and ConnectRPC on throughput, latency, and CPU bottlenecks."
 cover: "cover.jpg"
 images: ["/posts/benchmarking-go-grpc/cover.jpg"]
 featuredpath: "date"

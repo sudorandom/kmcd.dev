@@ -3,7 +3,7 @@ categories: ["article", "tutorial"]
 tags: ["networking", "grpc", "golang", "tutorial", "protobuf"]
 series: ["gRPC from Scratch"]
 date: "2024-05-07"
-description: "Let's look under the hood of gRPC by getting into the weeds of protocol buffers."
+description: "Encode and decode raw Protocol Buffer wire formats in Go using protowire: field tags, VARINT and LEN wire types, and manual marshaling with unit tests."
 cover: "cover.jpg"
 images: ["/posts/grpc-from-scratch-part-3/cover.jpg"]
 featuredalt: ""

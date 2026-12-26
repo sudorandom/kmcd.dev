@@ -2,7 +2,7 @@
 categories: ["article"]
 tags: ["http", "http2", "http3", "web", "webdev"]
 date: "2024-08-06T10:00:00Z"
-description: ""
+description: "HTTP/3 runs on QUIC over UDP to eliminate TCP head-of-line blocking, speed up TLS handshakes, and improve mobile connections across modern web stacks."
 cover: "cover.jpg"
 images: ["/posts/yall-are-sleeping-on-http3/cover.jpg"]
 featuredalt: ""

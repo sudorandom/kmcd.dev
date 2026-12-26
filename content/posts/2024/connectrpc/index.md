@@ -3,7 +3,7 @@ categories: ["article"]
 tags: ["connectrpc", "grpc", "tutorial", "golang"]
 keywords: ["buf curl"]
 date: "2024-03-05"
-description: "Unleash the power of gRPC: ConnectRPC breaks down barriers, enabling frictionless communication between gRPC, gRPC-Web, and any HTTP client."
+description: "How ConnectRPC bridges gRPC, gRPC-Web, and plain JSON over HTTP/1.1 on one Go server, comparing it against gRPC-Web proxies and HTTP transcoding."
 cover: "cover.jpg"
 images: ["/posts/connectrpc/cover.jpg"]
 featuredalt: ""
@@ -18,6 +18,10 @@ devtoSkip: false
 canonical_url: https://kmcd.dev/posts/connectrpc/
 mastodonID: "112277436177327682"
 ---
+
+{{< tip-box >}}
+**2026 follow-up:** See how ConnectRPC evolved across Buf Remote Plugins, HTTP/3, and modern Protobuf tooling in [ConnectRPC: Where is it now?](/posts/connectrpc-where-is-it-now/).
+{{< /tip-box >}}
 
 ## Introduction
 

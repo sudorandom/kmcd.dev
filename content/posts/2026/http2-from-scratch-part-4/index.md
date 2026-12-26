@@ -2,7 +2,7 @@
 categories: ["article"]
 tags: ["golang", "http2", "protocols", "networking"]
 date: "2026-03-11T10:00:00Z"
-description: "More HPACK and using http.Request and http.Response"
+description: "Finish a Go HTTP/2 client from scratch with HPACK dynamic table state, Huffman header decoding, and standard library http.Request and http.Response types."
 cover: "cover.svg"
 images: ["/posts/http2-from-scratch-part-4/cover.svg"]
 featuredalt: ""

@@ -2,7 +2,7 @@
 categories: ["article"]
 tags: ["protobuf", "grpc", "api", "rpc", "workflow", "tools"]
 date: "2024-08-27T10:00:00Z"
-description: "Tools and tricks for developing with protobuf."
+description: "Modern Protobuf tooling beyond raw protoc: Buf CLI, dependency management, linting, breaking-change checks, and cleaner codegen workflows for teams."
 cover: "cover.jpg"
 images: ["/posts/working-with-protobuf-in-2024/cover.jpg"]
 featuredalt: ""
@@ -17,6 +17,10 @@ mastodonID: "113033416973824417"
 aliases:
   - /posts/protobuf-in-2024/
 ---
+
+{{< tip-box >}}
+**2026 update:** For a newer look at Buf Remote Plugins, Protobuf SDKs, and ConnectRPC tooling, read [ConnectRPC: Where is it now?](/posts/connectrpc-where-is-it-now/).
+{{< /tip-box >}}
 
 Protocol Buffers (protobuf), Google's brainchild for efficient data serialization, have become an indispensable tool in the modern software development landscape. They offer a compact and efficient way to structure data for storage or transmission, making them ideal for applications like gRPC services, data storage, and inter-service communication. gRPC is even branching into the frontend of the web, with gRPC-Web and ConnectRPC. This means that the traditional protobuf workflow can sometimes feel a bit dated and cumbersome with tooling that isn't quite made to be easy to use and, worse, can be easy to use incorrectly. In this article, we'll explore some modern tools that address these pain points, making protobuf development more enjoyable and productive. But first, let's recap how the "traditional" protobuf workflow typically works.
 

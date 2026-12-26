@@ -4,7 +4,7 @@ tags: ["dataviz", "internet-map", "internet", "networking", "fiber-optics", "map
 keywords: ["internet infrastructure map", "internet visualized", "global internet map", "internet exchange map", "internet exchange point map", "internet map of the world", "ixp map", "internet node map", "internet hub locations"]
 series: ["Internet Map"]
 date: "2024-04-23"
-description: "Map of the Internet including undersea cables and internet exchanges."
+description: "2024 Internet infrastructure map and 2010-2024 timelapse video showing 549 undersea fiber optic cables and global Internet Exchange Points (IXPs)."
 cover: "cover.png"
 images: ["posts/internet-map-2024/the-internet-map-small.png"]
 featuredalt: ""
@@ -19,6 +19,10 @@ devtoPublished: false
 devtoSkip: false
 canonical_url: https://kmcd.dev/posts/internet-map-2024/
 ---
+
+{{< tip-box >}}
+**Newer edition available:** Explore the live interactive map at [map.kmcd.dev](https://map.kmcd.dev/) or read the latest breakdown in [Visualizing the Internet (2026)](/posts/internet-map-2026/).
+{{< /tip-box >}}
 
 I recently updated my [Map of the Internet visualization](/posts/internet-map-2023/) that shows all of the undersea Internet cables that run along the bottom of the oceans and seas and the Internet exchange points that offer peering. Together these show a pretty good view of the physical aspects of the internet. This time, I generated a video that shows the evolution of our current internet along with some interesting stats from each year. Enjoy:
 

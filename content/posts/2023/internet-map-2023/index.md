@@ -4,7 +4,7 @@ tags: ["dataviz", "internet-map", "internet", "networking", "fiber-optics", "map
 keywords: ["internet infrastructure map", "internet visualized", "global internet map", "internet exchange map", "internet exchange point map", "internet map of the world", "ixp map", "internet node map", "internet hub locations"]
 series: ["Internet Map"]
 date: "2023-08-01"
-description: "Journey into the depths of the Internet with this incredible map showcasing undersea cables and internet exchanges."
+description: "2023 global Internet map visualizing undersea submarine cables and Internet Exchange Points (IXPs) scaled by advertised peering bandwidth."
 cover: "geo-mercator-apac.png"
 images: ["posts/internet-map-2023/geo-mercator-na.png"]
 featuredalt: ""
@@ -19,6 +19,10 @@ type: "posts"
 devtoSkip: true
 mastodonID: "112277297012772799"
 ---
+
+{{< tip-box >}}
+**Newer edition available:** Explore the live interactive map at [map.kmcd.dev](https://map.kmcd.dev/) or read the latest write-up in [Visualizing the Internet (2026)](/posts/internet-map-2026/).
+{{< /tip-box >}}
 
 I recently expanded on my [Internet map visualization](/posts/internet-map-2022/) that showed all of the undersea internet cables that run along the bottom of the oceans and seas. This time, I also added dots that represent the locations of all of the advertised internet exchanges in the world. The brighter/greener/bigger the dot, the more bandwidth the internet exchange supports.
 
